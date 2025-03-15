@@ -59,11 +59,23 @@ document.addEventListener("click", () => {
 });
 // Menu controls
 
-const bullets = []; // Array to store active bullets
+window.onbeforeunload = (event) => {
+    ws.send(
+        JSON.stringify({
+            type: "sendQuitNotifier",
+            quittingPlayer: playerName,
+            quittingPlayerId: playerId,
+        })
+    );
+    ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+    setTimeout(() => {}, 100);
+};
+
+let bullets = []; // Array to store active bullets
 let lastShotTime = 0;
 let bulletDirection = "up";
 let bulletImg = "";
-const FIRE_RATE = 500; // 500ms delay between shots
+const FIRE_RATE = 2000; // 500ms delay between shots
 let playerIdList = [];
 let playerNameList = [];
 let playerId = null;
@@ -79,6 +91,7 @@ let time = 0;
 let playersAlive = null;
 let isRoundOver = false;
 let activePlayers = [];
+let inGame = false;
 
 document.addEventListener("DOMContentLoaded", () => {
     displayMenu();
@@ -205,24 +218,21 @@ ws.onmessage = (event) => {
     if (data.type === "quitNotifier") {
         setGameStatus("game");
         removePause(gamePaused);
-        if (data.quittingPlayerId === playerId) {
-            alert("You will be redirected to the lobby");
-            window.location.reload();
-        } else {
-            alert(`Player ${data.quittingPlayer} has quit the game!`);
+        if (inGame) {
+            alert(`Player ${data.quittingPlayer} has quit the game so the game will end now.`);
             let quitPlayer = document.getElementById(data.quittingPlayerId);
             console.log(quitPlayer);
             quitPlayer.remove();
             delete players[playerId];
             playersAlive--;
-            if (playersAlive === 1) {
-                setGameStatus("over");
-                displayGame();
-                ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-                setTimeout(() => {
-                    window.location.reload();
-                }, 10000); // 10,000 milliseconds = 10 seconds
-            }
+
+            setGameStatus("over");
+            displayGame();
+            ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+            setTimeout(() => {
+                window.location.reload();
+            }, 10000); // 10,000 milliseconds = 10 seconds
+            inGame = false;
         }
     }
 
@@ -273,6 +283,7 @@ ws.onmessage = (event) => {
     }
 
     if (data.type === "gameStart") {
+        inGame = true;
         setGameStatus("game");
         if (gameRunning) {
             setScoreboard(playerNameList);
@@ -348,7 +359,8 @@ ws.onmessage = (event) => {
             player.dataset.health = 100;
         });
 
-        gameLoop();
+        requestAnimationFrame(gameLoop);
+        //gameLoop();
     }
 
     if (data.type === "nextRound") {
@@ -374,12 +386,6 @@ ws.onerror = (error) => {
     ws.send(JSON.stringify({ type: "timer", status: "stop" }));
 };
 
-ws.onclose = () => {
-    console.log("WebSocket connection closed");
-    console.log("stop timer");
-    ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-};
-
 function gameLoop() {
     if (isRoundOver) {
         startNextRound();
@@ -387,8 +393,9 @@ function gameLoop() {
         updateHUDTimer(time);
         updateLocalPlayer();
         updateBullets();
-        requestAnimationFrame(gameLoop);
     }
+
+    requestAnimationFrame(gameLoop);
 }
 
 function startNextRound() {
@@ -561,16 +568,19 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
 }
 // Send player movement to the BE
 function sendPlayerMove(x, y, direction, rotation) {
-    ws.send(
-        JSON.stringify({
-            type: "move",
-            playerId: playerId,
-            x,
-            y,
-            direction: direction,
-            rotation: rotation,
-        })
-    );
+    let player = document.getElementById(playerId);
+    if (player !== null) {
+        ws.send(
+            JSON.stringify({
+                type: "move",
+                playerId: playerId,
+                x,
+                y,
+                direction: direction,
+                rotation: rotation,
+            })
+        );
+    }
 }
 // Get player movement type to be sent to the BE.
 function updateLocalPlayer() {
@@ -600,6 +610,11 @@ function movePlayer(id, direction, rotation, addX, addY) {
     let player = document.getElementById(id);
     if (id === playerId) {
         bulletDirection = direction;
+    }
+    console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
+    if (player === null) {
+        console.log("player not alive, not moving");
+        return;
     }
     let currentX = parseFloat(player.getAttribute("x"));
     let currentY = parseFloat(player.getAttribute("y"));
@@ -782,7 +797,6 @@ function shootBullet(pId, direction) {
                 explosion.remove();
             }, 500);
 
-            bullet.element.remove();
             // Remove from bullets array
             bullets = bullets.filter((b) => b.element !== bullet); // Clean up bullets array
             return;
