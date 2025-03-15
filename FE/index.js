@@ -460,7 +460,7 @@ function startNextRound() {
     });
 
     isRoundOver = false;
-    requestAnimationFrame(gameLoop);
+    //requestAnimationFrame(gameLoop);
 }
 
 const keys = {

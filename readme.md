@@ -30,7 +30,7 @@ The game will be running on localhost:/3000/
 ## Playing online
 
 To access the game go to
-`https://fe-4zaypplue-pomsgarlus-projects.vercel.app`
+`https://fe-cu6bidwfp-pomsgarlus-projects.vercel.app`
 
 # The game, "TANK"
 
@@ -50,7 +50,9 @@ The lobby is created based on the first-come first-serve basis.
 
 -   All players must submit their name, to indicate they are ready to start the match.
 
--   The leader must press " Start Game" to start the match.
+-   The leader must press "Start Game" to start the match.
+
+-   An ongoing match can not be joined.
 
 ## Gameloop
 
@@ -80,7 +82,7 @@ The pause menu brings up the following options
 
 -   Quitting the game
 
-When you Restart the game, all players will get a notification with the name of the player who did it. Scores, health, timer and your position will be set back to the starting position. <br>
+When you Restart the game, all players will get a notification with the name of the player who did it. Scores, health, timer and your position will be set back to the starting position.
 Quitting the game will end the game for everyone and again, a notification with the name who quit will be seen. All players will be redirected back to the lobby after 10 seconds have passed. <br>
 
 ## Player stats
