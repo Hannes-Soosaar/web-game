@@ -164,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // initializeNPCs(npcForm);
         // initializePlayer(npcForm[0]);// the player is always the first element
         console.log(npcForm);
+        ws.send(JSON.stringify({ type: "startGame" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
@@ -185,7 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Multiplayer start button
-
   startButton.addEventListener("click", () => {
     setGameStatus("game");
     if (
