@@ -87,7 +87,7 @@ server.on("connection", (ws) => {
     direction:
       spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
         ? "down"
-        : "up", // need to change the direction for the player on the bottom or top.
+        : "up",
     ws,
   };
 
@@ -121,6 +121,8 @@ server.on("connection", (ws) => {
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
   broadcastLobby();
 
+
+
   ws.on("message", (message) => {
     const data = JSON.parse(message);
 
@@ -135,6 +137,11 @@ server.on("connection", (ws) => {
       }
     }
 
+
+    if (data.type === "setPlayers" && singlePlayer) {
+      console.log("single player data");
+    }
+
     if (data.type === "timer") {
       timerOperations(data.status);
     }
@@ -142,33 +149,34 @@ server.on("connection", (ws) => {
     if (data.type === "selectName") {
       console.log("data");
       players[playerId].name = data.name;
-      activePlayers.forEach((player) => {
-        if (player.playerId === playerId) {
-          player.name = data.name;
-        }
-      });
+
+      // activePlayers.forEach((player) => {
+      //   if (player.playerId === playerId) {
+      //     player.name = data.name;
+      //   }
+      // });
       broadcastLobby();
     }
 
-    if (data.type === "updateHp") {
-      console.log("HP Update:", data);
-      activePlayers.forEach((player) => {
-        if (player.playerId === data.playerId) {
-          player.health = data.hp; // set new health
-          console.log("Player", player);
-          console.log("Player reduction", player.hp);
-        }
-      });
-    }
+    // if (data.type === "updateHp") {
+    //   console.log("HP Update:", data);
+    //   activePlayers.forEach((player) => {
+    //     if (player.playerId === data.playerId) {
+    //       player.health = data.hp; // set new health
+    //       console.log("Player", player);
+    //       console.log("Player reduction", player.hp);
+    //     }
+    //   });
+    // }
 
-    if (data.type === "updateScore") {
-      activePlayers.forEach((player) => {
-        if (player.playerId === data.playerId) {
-          player.score += data.score;
-          // console.log("Player stats", player);
-        }
-      });
-    }
+    // if (data.type === "updateScore") {
+    //   activePlayers.forEach((player) => {
+    //     if (player.playerId === data.playerId) {
+    //       player.score += data.score;
+    //       // console.log("Player stats", player);
+    //     }
+    //   });
+    // }
 
     if (data.type === "sendUpdateHud") {
       broadcast({
@@ -282,9 +290,9 @@ function broadcast(data) {
   });
 }
 
-function broadcastPlayers() {
-  broadcast({ type: "gameState", players });
-}
+// function broadcastPlayers() {
+//   broadcast({ type: "gameState", players });
+// }
 
 function broadcastLobby() {
   broadcast({ type: "gameState", players: getPlayersWithoutWs() });

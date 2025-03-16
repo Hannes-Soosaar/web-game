@@ -1,15 +1,41 @@
 // handles npc interactions
 import { NPC } from "./models/npc.js";
 
+class playerForm {
+  constructor(
+    isPlayer = false,
+    playerName = "",
+    npc = 0,
+    difficulty = 0,
+    strategy = 0
+  ) {
+    this.isPlayer = isPlayer;
+    this.playerName = playerName;
+    this.npc = npc;
+    this.difficulty = difficulty;
+    this.strategy = strategy;
+  }
+}
+
 /**
- * 
- * @param {NPC} npc 
- * 
+ * Initialize players from player forms.
+ * @param {playerForm[]} playerForms - Array of playerForm objects.
+ * @returns {NPC[]} Array of NPC objects.
  */
-
-
-export function initializeNPCs(){
-  
+export function initializePlayers(playerForms) {
+  /**
+   * Array of NPC objects.
+   * @type {NPC[]}
+   */
+  let singlePlayers = [];
+  let counter = 1;
+  playerForms.forEach((playerForm) => {
+    singlePlayers.push(
+      new NPC(counter, playerForm.playerName, 0, 0, 100, "", 0, playerForm.difficulty, playerForm.strategy)
+    );
+    counter++;
+  });
+  return singlePlayers;
 }
 
 // will remove the npc from the player[] array in the game

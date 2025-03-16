@@ -30,7 +30,10 @@ button {
 }
 
 form {
+}
 
+.obstacle{
+  border: 2px solid #121111;
 }
 
 #app {
@@ -77,7 +80,7 @@ form {
   margin: 20px;
   margin-top: 3px;
   max-width: fit-content;
-  display:none;
+  display: none;
 }
 
 #scoreboard {

@@ -10,10 +10,11 @@ export class NPC {
    * @param {number} hp - The npc's health points.
    * @param {string} direction - The npc's direction.
    * @param {number} score - The npc's score.
-   * @param {number} health - The npc's health.
    * @param {number} difficulty - The npc's health.
+   * @param {number} strategy - The npc's health.
    */
   constructor(
+    playerId = null,
     name = "",
     x = 0,
     y = 0,
@@ -21,7 +22,8 @@ export class NPC {
     direction = "",
     score = 0,
     health = 100,
-    difficulty = 0
+    difficulty = 0,
+    strategy = 0,
   ) {
     this.playerId = playerId; // named playerId instead of npcId to use the multiplayer structures where possible.
     this.name = name;
@@ -30,7 +32,7 @@ export class NPC {
     this.hp = hp;
     this.direction = direction;
     this.score = score;
-    this.health = health;
     this.difficulty = difficulty;
+    this.strategy = strategy;
   }
 }

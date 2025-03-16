@@ -1,20 +1,3 @@
-todo -> toggle of different modes from the front end.
-todo  ->
-todo  ->  
-
-todo  -> timer
-
-
-todo  -> Main menu
-        ->Loby OK modify the creation screen to look nice  
-todo  -> Pause Menu  
-            --> Restart 
-            --> exist
-            -->
-todo  -> Game Over screen
-
-Graphics
-
 
 DONE: It runs at a minimum of 60 FPS.
 DONE: The chosen game is appropriate.

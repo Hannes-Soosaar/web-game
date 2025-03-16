@@ -14,7 +14,7 @@ import {
   displayScoreboard,
   updateScoreboard,
 } from "./elements/scoreboard.js";
-
+import { initializePlayers } from "./src/npc.js";
 import { displayPause, removePause } from "./elements/pause.js";
 import {
   displayGameModeMenu,
@@ -30,7 +30,9 @@ bulletExplosion.volume = 1;
 const tankExplosion = new Audio("./audio/tank_exp.wav");
 tankExplosion.volume = 0.1;
 
-// make the collision boxes smaller
+
+// x, y are the top left corner of the object
+// width, height are the dimensions of the object width + x = right side of the object, height + y = bottom of the object
 const obstacles = [
   { x: 700, y: 230, width: 71.2, height: 100, image: "./images/rock_1.png" },
   { x: 220, y: 70, width: 96.6, height: 121.65, image: "./images/rock_2.png" },
@@ -47,33 +49,53 @@ function displayObstacles() {
   const arena = document.getElementById("arena");
 
   obstacles.forEach((obstacle) => {
+    // const svgWrapper = document.createElementNS(
+    //   "http://www.w3.org/2000/svg",
+    //   "svg"
+    // );
+    // svgWrapper.setAttribute("x", obstacle.x);
+    // svgWrapper.setAttribute("y", obstacle.y);
+    // svgWrapper.setAttribute("width", obstacle.width);
+    // svgWrapper.setAttribute("height", obstacle.height);
+
+    // const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    // rect.setAttribute("x", 0+5);
+    // rect.setAttribute("y", 0+5);
+    // rect.setAttribute("width", obstacle.width - 20);
+    // rect.setAttribute("height", obstacle.height - 20);
+    // rect.setAttribute("fill", "none");
+    // rect.setAttribute("stroke", "red"); // Set border color
+    // rect.setAttribute("stroke-width", "5"); // Set border width
+
+    // const image = document.createElementNS(
+    //   "http://www.w3.org/2000/svg",
+    //   "image"
+    // );
+    // image.setAttribute("x", 0);
+    // image.setAttribute("y", 0);
+    // image.setAttribute("width", obstacle.width);
+    // image.setAttribute("height", obstacle.height);
+    // image.setAttribute("href", obstacle.image);
+    // image.classList.add("obstacle"); // Assign class for easy access later
+
+    // svgWrapper.appendChild(rect);
+    // svgWrapper.appendChild(image);
+    // arena.appendChild(svgWrapper);
+
     const image = document.createElementNS(
       "http://www.w3.org/2000/svg",
-      "image"
-    );
+      "image");
     image.setAttribute("x", obstacle.x);
     image.setAttribute("y", obstacle.y);
     image.setAttribute("width", obstacle.width);
     image.setAttribute("height", obstacle.height);
     image.setAttribute("href", obstacle.image);
     image.setAttribute("fill", "gray"); // Change color as needed
+    image.setAttribute("boarder", "1px solid black");
     image.classList.add("obstacle"); // Assign class for easy access later
+
     arena.appendChild(image);
   });
-  // obstacles.forEach((obstacle) => {
-  //   const image = document.createElementNS(
-  //     "http://www.w3.org/2000/svg",
-  //     "image"
-  //   );
-  //   image.setAttribute("x", obstacle.x);
-  //   image.setAttribute("y", obstacle.y);
-  //   image.setAttribute("width", obstacle.width);
-  //   image.setAttribute("height", obstacle.height);
-  //   image.setAttribute("href", obstacle.image);
-  //   image.setAttribute("fill", "gray"); // Change color as needed
-  //   image.classList.add("obstacle"); // Assign class for easy access later
-  //   arena.appendChild(image);
-  // });
 }
 
 const ambientSound = new Audio("./audio/menu_beat_2_27.mp3");
@@ -91,8 +113,6 @@ document.addEventListener("click", () => {
   // }
 });
 
-// Menu controls
-// Menu controls
 window.onbeforeunload = (event) => {
   ws.send(
     JSON.stringify({
@@ -127,8 +147,6 @@ let playerName = null;
 let players = [];
 let playerElements = [];
 let startButton = document.getElementById("startGame");
-// let singlePlayerButton = document.getElementById("singlePlayer");
-// let multiPlayerButton = document.getElementById("multiPlayer");
 let arena = document.getElementById("arena");
 let score = 0;
 let health = 100;
@@ -136,6 +154,7 @@ let time = 0;
 let playersAlive = null;
 let isRoundOver = false;
 let activePlayers = [];
+let singlePlayers = [];
 let inGame = false;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -157,13 +176,12 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Selected mode:", selectedMode);
     if (selectedMode === C.SINGLE_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "single" }));
+      ``;
       removeGameModeMenu();
       displaySingleMenu((npcForm) => {
         removeSingleMenu();
-        // Loading screen
-        // initializeNPCs(npcForm);
-        // initializePlayer(npcForm[0]);// the player is always the first element
-        console.log(npcForm);
+        singlePlayers = initializePlayers(npcForm);
+        console.log("single players", singlePlayers);
         ws.send(JSON.stringify({ type: "startGame" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
@@ -235,7 +253,7 @@ ws.onmessage = (event) => {
   const playersInLobby = document.getElementById("playersInLobby");
   const data = JSON.parse(event.data);
 
-  if( data.type === "error") {
+  if (data.type === "error") {
     console.log(data.message);
     alert(data.message);
     displayGameModeMenu();
@@ -666,7 +684,7 @@ function isColliding(x, y, width, height) {
   }
   return false;
 }
-
+// TODO: check the collision boxes. and make them smaller
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const obstacleX = parseFloat(obstacle.getAttribute("x"));
   const obstacleY = parseFloat(obstacle.getAttribute("y"));
@@ -729,6 +747,7 @@ function sendPlayerMove(x, y, direction, rotation) {
     );
   }
 }
+
 // Get player movement type to be sent to the BE.
 function updateLocalPlayer(deltaTime) {
   const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);

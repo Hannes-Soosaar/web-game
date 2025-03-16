@@ -8,7 +8,7 @@ const content = `
         <input type="text" id="nameInput" placeholder="Enter your name" value="playerName" required/>
 
         <h3>NPC 1</h3>
-        <label><input type="checkbox" class="active-toggle" data-npc="1"> Active</label>
+        <label><input type="checkbox" class="active-toggle" data-npc="1" checked required> Active</label>
 
         <fieldset>
             <legend>Difficulty</legend>
@@ -69,7 +69,7 @@ const content = `
 `;
 
 //  This is the structure of the data that will be returned by the form
-class playerForm {
+export class playerForm {
   constructor(
     isPlayer = false,
     playerName = "",
