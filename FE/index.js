@@ -8,13 +8,6 @@ import {
   gameRunning,
   setGameStatus,
 } from "./elements/game.js";
-import {
-  displayGame,
-  gameOver,
-  gamePaused,
-  gameRunning,
-  setGameStatus,
-} from "./elements/game.js";
 import { displayHUD, updateHUD, updateHUDTimer } from "./elements/hud.js";
 import {
   setScoreboard,
