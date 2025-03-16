@@ -252,6 +252,20 @@ ws.onmessage = (event) => {
             setTimeout(() => {
                 player.style.filter = "none";
             }, 500);
+            const explosionX = player.x.baseVal.value;
+            const explosionY = player.y.baseVal.value;
+            const explosion = document.createElementNS("http://www.w3.org/2000/svg", "image");
+            explosion.setAttribute("href", "./images/Explosion52.gif");
+            explosion.setAttribute("width", "52");
+            explosion.setAttribute("height", "52");
+            explosion.setAttribute("x", explosionX);
+            explosion.setAttribute("y", explosionY);
+
+            document.getElementById("arena").appendChild(explosion);
+            // Remove explosion after 500ms
+            setTimeout(() => {
+                explosion.remove();
+            }, 500);
         }
     }
 
@@ -456,6 +470,36 @@ ws.onerror = (error) => {
   ws.send(JSON.stringify({ type: "timer", status: "stop" }));
 };
 
+let lastTime = performance.now();
+const targetFPS = 60;
+const interval = 1000 / targetFPS;
+let frameCount = 0;
+let fps = 0;
+let fpsLastUpdate = performance.now();
+
+function gameLoop(currentTime) {
+    let deltaTime = currentTime - lastTime;
+
+    if (deltaTime >= interval) {
+        lastTime = currentTime - (deltaTime % interval); // Prevents drift
+        if (isRoundOver) {
+            startNextRound();
+        } else {
+            updateHUDTimer(time);
+            updateLocalPlayer(deltaTime);
+            updateBullets(deltaTime);
+        }
+
+        frameCount++;
+        if (currentTime - fpsLastUpdate >= 1000) {
+            fps = frameCount;
+            frameCount = 0;
+            fpsLastUpdate = currentTime;
+            console.log(`FPS: ${fps}`);
+        }
+    }
+
+    requestAnimationFrame(gameLoop);
 function gameLoop() {
   if (isRoundOver) {
     startNextRound();
@@ -658,6 +702,29 @@ function sendPlayerMove(x, y, direction, rotation) {
   }
 }
 // Get player movement type to be sent to the BE.
+function updateLocalPlayer(deltaTime) {
+    const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);
+    const diagonalMoveSpeed = (C.DIAGONAL_MOVE_SPEED * deltaTime) / (1000 / 60);
+    // Handle diagonal movement first (since it's the higher-priority check)
+    if ((keys.ArrowUp && keys.ArrowLeft) || (keys.w && keys.a)) {
+        sendPlayerMove(-diagonalMoveSpeed, -diagonalMoveSpeed, "upleft", -45);
+    } else if ((keys.ArrowUp && keys.ArrowRight) || (keys.w && keys.d)) {
+        sendPlayerMove(diagonalMoveSpeed, -diagonalMoveSpeed, "upright", 45);
+    } else if ((keys.ArrowDown && keys.ArrowLeft) || (keys.s && keys.a)) {
+        sendPlayerMove(-diagonalMoveSpeed, diagonalMoveSpeed, "downleft", -135);
+    } else if ((keys.ArrowDown && keys.ArrowRight) || (keys.s && keys.d)) {
+        sendPlayerMove(diagonalMoveSpeed, diagonalMoveSpeed, "downright", 135);
+    }
+    // Now handle the regular movement (up, down, left, right, angle)
+    else if (keys.ArrowUp || keys.w) {
+        sendPlayerMove(0, -moveSpeed, "up", 0);
+    } else if (keys.ArrowDown || keys.s) {
+        sendPlayerMove(0, moveSpeed, "down", 180);
+    } else if (keys.ArrowLeft || keys.a) {
+        sendPlayerMove(-moveSpeed, 0, "left", -90);
+    } else if (keys.ArrowRight || keys.d) {
+        sendPlayerMove(moveSpeed, 0, "right", 90);
+    }
 function updateLocalPlayer() {
   // Handle diagonal movement first (since it's the higher-priority check)
   if ((keys.ArrowUp && keys.ArrowLeft) || (keys.w && keys.a)) {
@@ -702,17 +769,17 @@ function updateLocalPlayer() {
 }
 // Moves the player locally
 function movePlayer(id, direction, rotation, addX, addY) {
-  let player = document.getElementById(id);
-  if (id === playerId) {
-    bulletDirection = direction;
-  }
-  console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
-  if (player === null) {
-    console.log("player not alive, not moving");
-    return;
-  }
-  let currentX = parseFloat(player.getAttribute("x"));
-  let currentY = parseFloat(player.getAttribute("y"));
+    let player = document.getElementById(id);
+    if (id === playerId) {
+        bulletDirection = direction;
+    }
+    //console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
+    if (player === null) {
+        console.log("player not alive, not moving");
+        return;
+    }
+    let currentX = parseFloat(player.getAttribute("x"));
+    let currentY = parseFloat(player.getAttribute("y"));
 
   let newX = Math.max(
     0,
@@ -738,7 +805,9 @@ function movePlayer(id, direction, rotation, addX, addY) {
   );
 }
 // Send bullet data to the BE
+
 function shootBullet(pId, direction) {
+    if (!direction) return;
   if (!direction) {
     //console.log("Cannot shoot: No bullet direction set!");
     return;
@@ -748,113 +817,105 @@ function shootBullet(pId, direction) {
     ws.send(JSON.stringify({ type: "shoot", playerId, direction }));
   }
 
+    bulletShot.currentTime = 0;
+    bulletShot.play().catch((error) => console.log("Audio playback error:", error));
   // Play the bullet shot sound
   bulletShot.currentTime = 0; // Reset sound to allow rapid firing
   bulletShot
     .play()
     .catch((error) => console.log("Audio playback error:", error));
 
-  const player = document.getElementById(pId);
+    const player = document.getElementById(pId);
+    const bullet = document.createElementNS("http://www.w3.org/2000/svg", "image");
 
-  // Create bullet to the SVG arena
-  const bullet = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "image"
-  );
-  const explosion = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "image"
-  );
+    let bulletX = parseFloat(player.getAttribute("x")) + 8;
+    let bulletY = parseFloat(player.getAttribute("y")) - 15;
+    let velocityX = 0,
+        velocityY = 0,
+        angle = 0;
 
-  let bulletImage = bulletImg;
-
-  if (playerId === pId) {
-    bulletImage = bulletImg;
-  } else {
-    let tankImage = player.getAttribute("href");
-    //console.log(tankImage);
-    switch (tankImage) {
-      case "./images/player1tank.png":
-        bulletImage = "./images/bullet1.png";
-        break;
-      case "./images/player2tank.png":
-        bulletImage = "./images/bullet2.png";
-        break;
-      case "./images/player3tank.png":
-        bulletImage = "./images/bullet3.png";
-        break;
-      case "./images/player4tank.png":
-        bulletImage = "./images/bullet4.png";
-        break;
+    switch (direction) {
+        case "left":
+            bulletX -= 34;
+            bulletY += 34;
+            angle = -90;
+            velocityX = -C.BULLET_SPEED;
+            break;
+        case "right":
+            bulletX += 34;
+            bulletY += 34;
+            angle = 90;
+            velocityX = C.BULLET_SPEED;
+            break;
+        case "down":
+            bulletX += 0;
+            bulletY += 68;
+            angle = 180;
+            velocityY = C.BULLET_SPEED;
+            break;
+        case "upleft":
+            bulletX += -20;
+            bulletY += 15;
+            angle = -45;
+            velocityX = -C.BULLET_SPEED;
+            velocityY = -C.BULLET_SPEED;
+            break;
+        case "upright":
+            bulletX += 20;
+            bulletY += 15;
+            angle = 45;
+            velocityX = C.BULLET_SPEED;
+            velocityY = -C.BULLET_SPEED;
+            break;
+        case "downleft":
+            bulletX -= 18;
+            bulletY += 52;
+            angle = -135;
+            velocityX = -C.BULLET_SPEED;
+            velocityY = C.BULLET_SPEED;
+            break;
+        case "downright":
+            bulletX += 18;
+            bulletY += 52;
+            angle = 135;
+            velocityX = C.BULLET_SPEED;
+            velocityY = C.BULLET_SPEED;
+            break;
+        case "up":
+        default:
+            velocityY = -C.BULLET_SPEED;
+            break;
     }
-  }
 
-  bullet.setAttribute("href", bulletImage);
-  bullet.setAttribute("width", "10");
-  bullet.setAttribute("height", "14");
+    let bulletImage = bulletImg;
 
-  // Get player position
-  let bulletX = parseFloat(player.getAttribute("x")) + 8;
-  let bulletY = parseFloat(player.getAttribute("y")) - 15;
-  let shooter = player.id; // TODO make sure this is saved in the backend
-  let velocityX = 0;
-  let velocityY = 0;
-  let angle = 0; // Default is facing "up"
+    if (playerId === pId) {
+        bulletImage = bulletImg;
+    } else {
+        let tankImage = player.getAttribute("href");
+        //console.log(tankImage);
+        switch (tankImage) {
+            case "./images/player1tank.png":
+                bulletImage = "./images/bullet1.png";
+                break;
+            case "./images/player2tank.png":
+                bulletImage = "./images/bullet2.png";
+                break;
+            case "./images/player3tank.png":
+                bulletImage = "./images/bullet3.png";
+                break;
+            case "./images/player4tank.png":
+                bulletImage = "./images/bullet4.png";
+                break;
+        }
+    }
 
-  // Adjust bullet spawn position & angle based on direction
-  switch (direction) {
-    case "left":
-      bulletX -= 34;
-      bulletY += 34;
-      angle = -90;
-      velocityX = -C.BULLET_SPEED;
-      break;
-    case "right":
-      bulletX += 34;
-      bulletY += 34;
-      angle = 90;
-      velocityX = C.BULLET_SPEED;
-      break;
-    case "down":
-      bulletX += 0;
-      bulletY += 68;
-      angle = 180;
-      velocityY = C.BULLET_SPEED;
-      break;
-    case "upleft":
-      bulletX += -20;
-      bulletY += 15;
-      angle = -45;
-      velocityY = -C.BULLET_SPEED;
-      velocityX = -C.BULLET_SPEED;
-      break;
-    case "upright":
-      bulletX += 20;
-      bulletY += 15;
-      angle = 45;
-      velocityY = -C.BULLET_SPEED;
-      velocityX = C.BULLET_SPEED;
-      break;
-    case "downleft":
-      bulletX += -16;
-      bulletY += 50;
-      angle = -135;
-      velocityY = C.BULLET_SPEED;
-      velocityX = -C.BULLET_SPEED;
-      break;
-    case "downright":
-      bulletX += 16;
-      bulletY += 50;
-      angle = 135;
-      velocityY = C.BULLET_SPEED;
-      velocityX = C.BULLET_SPEED;
-      break;
-    case "up":
-    default:
-      velocityY = -C.BULLET_SPEED;
-      break;
-  }
-
+    bullet.setAttribute("href", bulletImage);
+    bullet.setAttribute("width", "10");
+    bullet.setAttribute("height", "14");
+    bullet.setAttribute("x", bulletX);
+    bullet.setAttribute("y", bulletY);
+    bullet.setAttribute("transform", `rotate(${angle} ${bulletX + 5} ${bulletY + 7})`);
   bullet.setAttribute("x", bulletX);
   bullet.setAttribute("y", bulletY);
 
@@ -865,9 +926,18 @@ function shootBullet(pId, direction) {
   // Rotate bullet
   bullet.setAttribute("transform", `rotate(${angle} ${centerX} ${centerY})`);
 
+    document.getElementById("bullet-container").appendChild(bullet);
   // Add to bullet container
   document.getElementById("bullet-container").appendChild(bullet);
 
+    bullets.push({
+        shooter: pId,
+        element: bullet,
+        x: bulletX,
+        y: bulletY,
+        vx: velocityX,
+        vy: velocityY,
+    });
   bullets.push({
     element: bullet,
     x: bulletX,
@@ -957,7 +1027,7 @@ function checkBulletCollision(bullet) {
 }
 
 function handlePlayerHit(player, bullet) {
-    console.log("Player hit:", player.id, "bullet:", bullet.shooter);
+    console.log("Player hit:", player.id, "bullet:", bullet.shooter, "I should delete bullet first!");
     // Decrease health
     // if (player.id === playerId) {
     //     health -= 20;
@@ -985,8 +1055,8 @@ function handlePlayerHit(player, bullet) {
   }, 500);
 
         // Determine explosion position based on bullet impact
-        const explosionX = bullet?.x ? bullet.x - 13 : player.x.baseVal.value;
-        const explosionY = bullet?.y ? bullet.y - 13 : player.y.baseVal.value;
+        const explosionX = player.x.baseVal.value;
+        const explosionY = player.y.baseVal.value;
 
         const explosion = document.createElementNS("http://www.w3.org/2000/svg", "image");
 
@@ -1051,49 +1121,66 @@ function handlePlayerHit(player, bullet) {
     // Create explosion image
 }
 
-function updateBullets() {
-  for (let i = bullets.length - 1; i >= 0; i--) {
-    let bullet = bullets[i];
-    bullet.x += bullet.vx;
-    let newX = bullet.x;
-    bullet.y += bullet.vy;
-    let newY = bullet.y;
-    // **Check if the bullet collides with an obstacle**
-    if (isColliding(newX, newY, 10, 14)) {
-      // Bullet size is 10x14
-      //console.log("Bullet hit an obstacle!");
-      // **Remove the bullet**
-      bullet.element.remove();
-      bullets.splice(i, 1); // Remove bullet
-      // **Play explosion sound**
-      bulletExplosion.currentTime = 0;
-      bulletExplosion
-        .play()
-        .catch((error) => console.log("Audio playback error:", error));
-      return;
+function updateBullets(deltaTime) {
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        let bullet = bullets[i];
+        let deltaFactor = deltaTime / 16.67; // Normalize frame time
+
+        bullet.x += bullet.vx * deltaFactor;
+        bullet.y += bullet.vy * deltaFactor;
+
+        // Check if bullet hits a player
+        let hitSomething = false;
+        let hitObstacle = false;
+        if (checkBulletCollision(bullet)) {
+            console.log(`Bullet hit a player! Bullet: ${bullet}`);
+            hitSomething = true;
+        }
+        // Check obstacle collision (only if it didn't hit a player)
+        else if (isColliding(bullet.x, bullet.y, 10, 14)) {
+            console.log("Bullet hit an obstacle!");
+            hitSomething = true;
+            hitObstacle = true;
+
+            bulletExplosion.currentTime = 0;
+            bulletExplosion.play().catch((error) => console.log("Audio playback error:", error));
+        }
+
+        if (hitSomething && hitObstacle) {
+            const explosionX = bullet.x - 13;
+            const explosionY = bullet.y - 13;
+            const explosion = document.createElementNS("http://www.w3.org/2000/svg", "image");
+            explosion.setAttribute("href", "./images/Explosion52.gif");
+            explosion.setAttribute("width", "52");
+            explosion.setAttribute("height", "52");
+            explosion.setAttribute("x", explosionX);
+            explosion.setAttribute("y", explosionY);
+
+            document.getElementById("arena").appendChild(explosion);
+            // Remove explosion after 500ms
+            setTimeout(() => {
+                explosion.remove();
+            }, 500);
+        }
+
+        if (hitSomething) {
+            console.log("deleting bullet");
+            bullet.element.remove();
+            bullets.splice(i, 1);
+            continue;
+        }
+
+        bullet.element.setAttribute("x", bullet.x);
+        bullet.element.setAttribute("y", bullet.y);
+        let angle = parseFloat(bullet.element.getAttribute("transform").match(/rotate\((-?\d+)/)[1]);
+        bullet.element.setAttribute("transform", `rotate(${angle} ${bullet.x + 5} ${bullet.y + 7})`);
+
+        // Remove bullet if out of bounds
+        if (bullet.x < 0 || bullet.x > 1344 || bullet.y < 0 || bullet.y > 768) {
+            bullet.element.remove();
+            bullets.splice(i, 1);
+        }
     }
-    bullet.element.setAttribute("x", bullet.x);
-    bullet.element.setAttribute("y", bullet.y);
-    // Keep bullet rotated while moving
-    const angle = parseFloat(
-      bullet.element.getAttribute("transform").match(/rotate\((-?\d+)/)[1]
-    );
-    bullet.element.setAttribute(
-      "transform",
-      `rotate(${angle} ${bullet.x + 5} ${bullet.y + 7})`
-    );
-    // Check if bullet hits a player
-    if (checkBulletCollision(bullet)) {
-      bullet.element.remove();
-      bullets.splice(i, 1); // Remove bullet
-      continue;
-    }
-    // Remove bullet if out of bounds
-    if (bullet.x < 0 || bullet.x > 1344 || bullet.y < 0 || bullet.y > 768) {
-      bullet.element.remove();
-      bullets.splice(i, 1);
-    }
-  }
 }
 
 function handlePauseAction(action) {
