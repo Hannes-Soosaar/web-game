@@ -8,9 +8,8 @@ import { NPC } from "./models/npc.js";
  */
 
 
-// will add the npc to the player[] array in the game
-function addNpcToGame(npc) {
-  //
+export function initializeNPCs(){
+  
 }
 
 // will remove the npc from the player[] array in the game

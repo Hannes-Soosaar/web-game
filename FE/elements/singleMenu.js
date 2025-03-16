@@ -1,6 +1,12 @@
 const content = `
 <form id="npcForm">
     <div class="npc-container" id="npc1">
+
+        <h1>TANKS</h1>
+
+        <h2>Select your name</h2>
+        <input type="text" id="nameInput" placeholder="Enter your name" value="playerName" required/>
+
         <h3>NPC 1</h3>
         <label><input type="checkbox" class="active-toggle" data-npc="1"> Active</label>
 
@@ -62,39 +68,72 @@ const content = `
 
 `;
 
+//  This is the structure of the data that will be returned by the form
+class playerForm {
+  constructor(
+    isPlayer = false,
+    playerName = "",
+    npc = 0,
+    difficulty = 0,
+    strategy = 0
+  ) {
+    this.isPlayer = isPlayer;
+    this.playerName = playerName;
+    this.npc = npc;
+    this.difficulty = difficulty;
+    this.strategy = strategy;
+  }
+}
+
 export function displaySingleMenu(callback) {
   document.getElementById("singleMenu").innerHTML = content;
+
   document.getElementById("npcForm").addEventListener("submit", (event) => {
     event.preventDefault();
+    const playerName = document.getElementById("nameInput").value;
     const npc1 = document.getElementById("npc1");
     const npc2 = document.getElementById("npc2");
     const npc3 = document.getElementById("npc3");
-    const npcs = [];
+    let players = [];
+
+    if (playerName) {
+      players.push(new playerForm(true, playerName, 0, 0, 0));
+    }
+
     if (npc1.querySelector(".active-toggle").checked) {
-      npcs.push(
-        new npc(
-          npc1.querySelector('input[name="difficulty-1"]:checked').value,
-          npc1.querySelector('input[name="strategy-1"]:checked').value
+      players.push(
+        new playerForm(
+          false,
+          "Bob",
+          1,
+          npc1.querySelector("[name='difficulty-1']:checked").value,
+          npc1.querySelector("[name='strategy-1']:checked").value
         )
       );
     }
     if (npc2.querySelector(".active-toggle").checked) {
-      npcs.push(
-        new npc(
-          npc2.querySelector('input[name="difficulty-2"]:checked').value,
-          npc2.querySelector('input[name="strategy-2"]:checked').value
+      players.push(
+        new playerForm(
+          false,
+          "Lee",
+          2,
+          npc2.querySelector("[name='difficulty-2']:checked").value,
+          npc2.querySelector("[name='strategy-2']:checked").value
         )
       );
     }
     if (npc3.querySelector(".active-toggle").checked) {
-      npcs.push(
-        new npc(
-          npc3.querySelector('input[name="difficulty-3"]:checked').value,
-          npc3.querySelector('input[name="strategy-3"]:checked').value
+      players.push(
+        new playerForm(
+          false,
+          "Joe",
+          3,
+          npc3.querySelector("[name='difficulty-3']:checked").value,
+          npc3.querySelector("[name='strategy-3']:checked").value
         )
       );
     }
-    callback(npcs);
+    callback(players);
   });
 }
 

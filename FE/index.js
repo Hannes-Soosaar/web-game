@@ -21,7 +21,7 @@ import {
   removeGameModeMenu,
 } from "./elements/gameMode.js";
 import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
-import { displaySingleMenu } from "./elements/singleMenu.js";
+import { displaySingleMenu, removeSingleMenu } from "./elements/singleMenu.js";
 
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
@@ -60,20 +60,20 @@ function displayObstacles() {
     image.classList.add("obstacle"); // Assign class for easy access later
     arena.appendChild(image);
   });
-  obstacles.forEach((obstacle) => {
-    const image = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "image"
-    );
-    image.setAttribute("x", obstacle.x);
-    image.setAttribute("y", obstacle.y);
-    image.setAttribute("width", obstacle.width);
-    image.setAttribute("height", obstacle.height);
-    image.setAttribute("href", obstacle.image);
-    image.setAttribute("fill", "gray"); // Change color as needed
-    image.classList.add("obstacle"); // Assign class for easy access later
-    arena.appendChild(image);
-  });
+  // obstacles.forEach((obstacle) => {
+  //   const image = document.createElementNS(
+  //     "http://www.w3.org/2000/svg",
+  //     "image"
+  //   );
+  //   image.setAttribute("x", obstacle.x);
+  //   image.setAttribute("y", obstacle.y);
+  //   image.setAttribute("width", obstacle.width);
+  //   image.setAttribute("height", obstacle.height);
+  //   image.setAttribute("href", obstacle.image);
+  //   image.setAttribute("fill", "gray"); // Change color as needed
+  //   image.classList.add("obstacle"); // Assign class for easy access later
+  //   arena.appendChild(image);
+  // });
 }
 
 const ambientSound = new Audio("./audio/menu_beat_2_27.mp3");
@@ -102,16 +102,16 @@ window.onbeforeunload = (event) => {
     })
   );
   ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-  setTimeout(() => {}, 100);
-  ws.send(
-    JSON.stringify({
-      type: "sendQuitNotifier",
-      quittingPlayer: playerName,
-      quittingPlayerId: playerId,
-    })
-  );
-  ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-  setTimeout(() => {}, 100);
+  // setTimeout(() => {}, 100);
+  // ws.send(
+  //   JSON.stringify({
+  //     type: "sendQuitNotifier",
+  //     quittingPlayer: playerName,
+  //     quittingPlayerId: playerId,
+  //   })
+  // );
+  // ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+  // setTimeout(() => {}, 100);
 };
 
 let bullets = []; // Array to store active bullets
@@ -152,26 +152,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const singlePlayerButton = document.getElementById("singlePlayer");
   const multiPlayerButton = document.getElementById("multiPlayer");
 
-  // Sellects the game mode
+  // Selects the game mode for single player.
   gameModeSelect((selectedMode) => {
     console.log("Selected mode:", selectedMode);
     if (selectedMode === C.SINGLE_PLAYER) {
+      ws.send(JSON.stringify({ type: "gameMode", mode: "single" }));
       removeGameModeMenu();
       displaySingleMenu((npcForm) => {
-        console.log("NPC form submitted");
-        //console.log(npcForm);
-        //TODO create the npc objects
+        removeSingleMenu();
+        // Loading screen
+        // initializeNPCs(npcForm);
+        // initializePlayer(npcForm[0]);// the player is always the first element
+        console.log(npcForm);
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
+      ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
-
       updateHUD.getElementById;
       console.log("Multiplayer mode selected");
     }
   });
 
-  // TODO Check what we can do with the name to make it easier to read
+  // SEND PLAYER NAME TO THE BACKEND FOR MULTIPLAYER
   nameForm.onclick = (e) => {
     e.preventDefault();
     playerName = nameInput.value.trim();
@@ -181,8 +184,9 @@ document.addEventListener("DOMContentLoaded", () => {
     ws.send(JSON.stringify({ type: "selectName", name: playerName }));
   };
 
+  // Multiplayer start button
+
   startButton.addEventListener("click", () => {
-    //console.log("startButton clicked");
     setGameStatus("game");
     if (
       playerIdList.length >= 2 &&
@@ -194,7 +198,6 @@ document.addEventListener("DOMContentLoaded", () => {
       ws.send(JSON.stringify({ type: "timer", status: "start" }));
     } else {
       alert("Not all players are ready!");
-      //console.log("playerIdList:", playerIdList, "playerNameList:", playerNameList);
     }
   });
 
@@ -223,6 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
     */
 });
 
+// WS LOGIC
 ws.onopen = () => {
   console.log("WebSocket connection established");
 };
@@ -230,6 +234,12 @@ ws.onopen = () => {
 ws.onmessage = (event) => {
   const playersInLobby = document.getElementById("playersInLobby");
   const data = JSON.parse(event.data);
+
+  if( data.type === "error") {
+    console.log(data.message);
+    alert(data.message);
+    displayGameModeMenu();
+  }
 
   // Handle time input from the backend.
   if (data.type === "time") {
