@@ -1,10 +1,44 @@
 const ws = new WebSocket("ws://localhost:8080");
 import { C } from "./src/constants.js";
 import { displayMenu, hideMenu } from "./elements/menu.js";
-import { displayGame, gameOver, gamePaused, gameRunning, setGameStatus } from "./elements/game.js";
+import {
+  displayGame,
+  gameOver,
+  gamePaused,
+  gameRunning,
+  setGameStatus,
+} from "./elements/game.js";
+import {
+  displayGame,
+  gameOver,
+  gamePaused,
+  gameRunning,
+  setGameStatus,
+} from "./elements/game.js";
 import { displayHUD, updateHUD, updateHUDTimer } from "./elements/hud.js";
-import { setScoreboard, displayScoreboard, updateScoreboard } from "./elements/scoreboard.js";
+import {
+  setScoreboard,
+  displayScoreboard,
+  updateScoreboard,
+} from "./elements/scoreboard.js";
+import {
+  setScoreboard,
+  displayScoreboard,
+  updateScoreboard,
+} from "./elements/scoreboard.js";
 import { displayPause, removePause } from "./elements/pause.js";
+import {
+  displayGameModeMenu,
+  removeGameModeMenu,
+} from "./elements/gameMode.js";
+import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
+import { displaySingleMenu } from "./elements/singleMenu.js";
+import {
+  displayGameModeMenu,
+  removeGameModeMenu,
+} from "./elements/gameMode.js";
+import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
+import { displaySingleMenu } from "./elements/singleMenu.js";
 
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
@@ -15,20 +49,34 @@ tankExplosion.volume = 0.1;
 
 // make the collision boxes smaller
 const obstacles = [
-    { x: 700, y: 230, width: 71.2, height: 100, image: "./images/rock_1.png" },
-    { x: 220, y: 70, width: 96.6, height: 121.65, image: "./images/rock_2.png" },
-    { x: 320, y: 480, width: 223.5, height: 235.5, image: "./images/rock_3.png" },
-    { x: 1000, y: 40, width: 150, height: 150, image: "./images/rock_4.png" },
-    { x: 1095, y: 250, width: 65, height: 85, image: "" },
-    { x: 854, y: 477, width: 50, height: 70, image: "" },
-    { x: 695, y: 633, width: 100, height: 35, image: "" },
-    { x: 940, y: 712, width: 135, height: 40, image: "" },
-    { x: 1048, y: 585, width: 115, height: 30, image: "" },
-    { x: 370, y: 306, width: 40, height: 35, image: "" },
+  { x: 700, y: 230, width: 71.2, height: 100, image: "./images/rock_1.png" },
+  { x: 220, y: 70, width: 96.6, height: 121.65, image: "./images/rock_2.png" },
+  { x: 320, y: 480, width: 223.5, height: 235.5, image: "./images/rock_3.png" },
+  { x: 1000, y: 40, width: 150, height: 150, image: "./images/rock_4.png" },
+  { x: 1095, y: 250, width: 65, height: 85, image: "" },
+  { x: 854, y: 477, width: 50, height: 70, image: "" },
+  { x: 695, y: 633, width: 100, height: 35, image: "" },
+  { x: 940, y: 712, width: 135, height: 40, image: "" },
+  { x: 1048, y: 585, width: 115, height: 30, image: "" },
+  { x: 370, y: 306, width: 40, height: 35, image: "" },
 ];
 function displayObstacles() {
-    const arena = document.getElementById("arena");
+  const arena = document.getElementById("arena");
 
+  obstacles.forEach((obstacle) => {
+    const image = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "image"
+    );
+    image.setAttribute("x", obstacle.x);
+    image.setAttribute("y", obstacle.y);
+    image.setAttribute("width", obstacle.width);
+    image.setAttribute("height", obstacle.height);
+    image.setAttribute("href", obstacle.image);
+    image.setAttribute("fill", "gray"); // Change color as needed
+    image.classList.add("obstacle"); // Assign class for easy access later
+    arena.appendChild(image);
+  });
     obstacles.forEach((obstacle) => {
         const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
         image.setAttribute("x", obstacle.x);
@@ -48,33 +96,43 @@ ambientSound.volume = 0.03; // Adjust volume (0.0 to 1.0)
 
 // Disabled background music for now
 window.addEventListener("load", () => {
-    // ambientSound.play().catch((error) => console.log("Audio playback error:", error));
+  // ambientSound.play().catch((error) => console.log("Audio playback error:", error));
 });
 // Play background music on user interaction
 document.addEventListener("click", () => {
-    // if (ambientSound.paused) {
-    //     ambientSound.play().catch((error) => console.log("Audio playback error:", error));
-    // }
+  // if (ambientSound.paused) {
+  //     ambientSound.play().catch((error) => console.log("Audio playback error:", error));
+  // }
 });
-// Menu controls
 
+// Menu controls
+// Menu controls
 window.onbeforeunload = (event) => {
-    ws.send(
-        JSON.stringify({
-            type: "sendQuitNotifier",
-            quittingPlayer: playerName,
-            quittingPlayerId: playerId,
-        })
-    );
-    ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-    setTimeout(() => {}, 100);
+  ws.send(
+    JSON.stringify({
+      type: "sendQuitNotifier",
+      quittingPlayer: playerName,
+      quittingPlayerId: playerId,
+    })
+  );
+  ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+  setTimeout(() => {}, 100);
+  ws.send(
+    JSON.stringify({
+      type: "sendQuitNotifier",
+      quittingPlayer: playerName,
+      quittingPlayerId: playerId,
+    })
+  );
+  ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+  setTimeout(() => {}, 100);
 };
 
 let bullets = []; // Array to store active bullets
 let lastShotTime = 0;
 let bulletDirection = "up";
 let bulletImg = "";
-const FIRE_RATE = 2000; // 500ms delay between shots
+const FIRE_RATE = 2000; // 2 seconds between shots
 let playerIdList = [];
 let playerNameList = [];
 let playerId = null;
@@ -83,6 +141,8 @@ let playerName = null;
 let players = [];
 let playerElements = [];
 let startButton = document.getElementById("startGame");
+// let singlePlayerButton = document.getElementById("singlePlayer");
+// let multiPlayerButton = document.getElementById("multiPlayer");
 let arena = document.getElementById("arena");
 let score = 0;
 let health = 100;
@@ -93,36 +153,64 @@ let activePlayers = [];
 let inGame = false;
 
 document.addEventListener("DOMContentLoaded", () => {
-    displayMenu();
-    const nameForm = document.getElementById("nameForm");
-    const nameInput = document.getElementById("nameInput");
-    const waitingMessage = document.getElementById("waitingMessage");
-    const playerNameContainer = document.getElementById("playerNameContainer");
-    arena = document.getElementById("arena");
-    startButton = document.getElementById("startGame");
+  displayMenu();
+  displayGameModeMenu();
 
-    // TODO Check what we can do with the name to make it easier to read
-    nameForm.onclick = (e) => {
-        e.preventDefault();
-        playerName = nameInput.value.trim();
-        for (let i = 6; i < playerId.length; i++) {
-            playerName += playerId[i];
-        }
-        ws.send(JSON.stringify({ type: "selectName", name: playerName }));
-    };
+  const nameForm = document.getElementById("nameForm");
+  const nameInput = document.getElementById("nameInput");
+  const waitingMessage = document.getElementById("waitingMessage");
+  const playerNameContainer = document.getElementById("playerNameContainer");
+  const gameModeMenu = document.getElementById("gameModeMenu");
+  arena = document.getElementById("arena");
+  startButton = document.getElementById("startGame");
+  const singlePlayerButton = document.getElementById("singlePlayer");
+  const multiPlayerButton = document.getElementById("multiPlayer");
 
-    startButton.addEventListener("click", () => {
-        //console.log("startButton clicked");
-        setGameStatus("game");
-        if (playerIdList.length >= 2 && playerIdList.length < 5 && playerNameList.length === playerIdList.length) {
-            ws.send(JSON.stringify({ type: "startGame" }));
-            console.log("start multiplayer timer");
-            ws.send(JSON.stringify({ type: "timer", status: "start" }));
-        } else {
-            alert("Not all players are ready!");
-            //console.log("playerIdList:", playerIdList, "playerNameList:", playerNameList);
-        }
-    });
+  // Sellects the game mode
+  gameModeSelect((selectedMode) => {
+    console.log("Selected mode:", selectedMode);
+    if (selectedMode === C.SINGLE_PLAYER) {
+      removeGameModeMenu();
+      displaySingleMenu((npcForm) => {
+        console.log("NPC form submitted");
+        //console.log(npcForm);
+        //TODO create the npc objects
+      });
+    } else if (selectedMode === C.MULTI_PLAYER) {
+      removeGameModeMenu();
+      menu.setAttribute("style", "display: block");
+
+      updateHUD.getElementById;
+      console.log("Multiplayer mode selected");
+    }
+  });
+
+  // TODO Check what we can do with the name to make it easier to read
+  nameForm.onclick = (e) => {
+    e.preventDefault();
+    playerName = nameInput.value.trim();
+    for (let i = 6; i < playerId.length; i++) {
+      playerName += playerId[i];
+    }
+    ws.send(JSON.stringify({ type: "selectName", name: playerName }));
+  };
+
+  startButton.addEventListener("click", () => {
+    //console.log("startButton clicked");
+    setGameStatus("game");
+    if (
+      playerIdList.length >= 2 &&
+      playerIdList.length < 5 &&
+      playerNameList.length === playerIdList.length
+    ) {
+      ws.send(JSON.stringify({ type: "startGame" }));
+      console.log("start multiplayer timer");
+      ws.send(JSON.stringify({ type: "timer", status: "start" }));
+    } else {
+      alert("Not all players are ready!");
+      //console.log("playerIdList:", playerIdList, "playerNameList:", playerNameList);
+    }
+  });
 
     /* timer Controls for testing NOT USED
     const pauseTimerButton = document.getElementById("pauseT");
