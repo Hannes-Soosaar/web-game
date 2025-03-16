@@ -14,8 +14,8 @@ export function displayGameModeMenu() {
         content = `
         <div id="gameModeMenu">
             <h1>Choose Game Mode</h1>
-            <button id="singlePlayer">Single Player</button>
-            <button id="multiPlayer">Multi Player</button>
+            <button type="submit" id="singlePlayer">Single Player</button>
+            <button type="submit" id="multiPlayer">Multi Player</button>
         </div>`   
     gameModeMenu.innerHTML = content;} 
     else {
@@ -23,4 +23,8 @@ export function displayGameModeMenu() {
         content = ""
         gameModeMenu.innerHTML = content;
     }
+}
+
+export function removeGameModeMenu() {
+    gameModeMenu.innerHTML = "";
 }

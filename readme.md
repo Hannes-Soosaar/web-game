@@ -88,3 +88,5 @@ Quitting the game will end the game for everyone and again, a notification with 
 ## Player stats
 
 To check the score of opponents, press the "tab" key, this will bring up the scoreboard for 5 seconds.
+
+## Single player

@@ -6,4 +6,9 @@ export const C = {
     PLAYER_SIZE_X: 26,
     PLAYER_SIZE_Y: 52,
     BULLET_SPEED: 10,
+    SINGLE_PLAYER: 1,
+    MULTI_PLAYER: 2,
+    NPC_EASY: 1,
+    NPC_MEDIUM: 2,
+    NPC_HARD: 3,
 };
