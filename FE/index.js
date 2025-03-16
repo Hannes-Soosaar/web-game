@@ -8,13 +8,31 @@ import {
   gameRunning,
   setGameStatus,
 } from "./elements/game.js";
+import {
+  displayGame,
+  gameOver,
+  gamePaused,
+  gameRunning,
+  setGameStatus,
+} from "./elements/game.js";
 import { displayHUD, updateHUD, updateHUDTimer } from "./elements/hud.js";
 import {
   setScoreboard,
   displayScoreboard,
   updateScoreboard,
 } from "./elements/scoreboard.js";
+import {
+  setScoreboard,
+  displayScoreboard,
+  updateScoreboard,
+} from "./elements/scoreboard.js";
 import { displayPause, removePause } from "./elements/pause.js";
+import {
+  displayGameModeMenu,
+  removeGameModeMenu,
+} from "./elements/gameMode.js";
+import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
+import { displaySingleMenu } from "./elements/singleMenu.js";
 import {
   displayGameModeMenu,
   removeGameModeMenu,
@@ -59,6 +77,17 @@ function displayObstacles() {
     image.classList.add("obstacle"); // Assign class for easy access later
     arena.appendChild(image);
   });
+    obstacles.forEach((obstacle) => {
+        const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+        image.setAttribute("x", obstacle.x);
+        image.setAttribute("y", obstacle.y);
+        image.setAttribute("width", obstacle.width);
+        image.setAttribute("height", obstacle.height);
+        image.setAttribute("href", obstacle.image);
+        image.setAttribute("fill", "gray"); // Change color as needed
+        image.classList.add("obstacle"); // Assign class for easy access later
+        arena.appendChild(image);
+    });
 }
 
 const ambientSound = new Audio("./audio/menu_beat_2_27.mp3");
@@ -77,7 +106,17 @@ document.addEventListener("click", () => {
 });
 
 // Menu controls
+// Menu controls
 window.onbeforeunload = (event) => {
+  ws.send(
+    JSON.stringify({
+      type: "sendQuitNotifier",
+      quittingPlayer: playerName,
+      quittingPlayerId: playerId,
+    })
+  );
+  ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+  setTimeout(() => {}, 100);
   ws.send(
     JSON.stringify({
       type: "sendQuitNotifier",
@@ -199,26 +238,26 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 ws.onopen = () => {
-  console.log("WebSocket connection established");
+    console.log("WebSocket connection established");
 };
 
 ws.onmessage = (event) => {
-  const playersInLobby = document.getElementById("playersInLobby");
-  const data = JSON.parse(event.data);
+    const playersInLobby = document.getElementById("playersInLobby");
+    const data = JSON.parse(event.data);
 
-  // Handle time input from the backend.
-  if (data.type === "time") {
-    time = data.remainingTime;
-    if (time === 0) {
-      console.log("Game Over");
-      setGameStatus("over");
-      displayGame();
-      ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-      setTimeout(() => {
-        window.location.reload();
-      }, 10000); // 10,000 milliseconds = 10 seconds
+    // Handle time input from the backend.
+    if (data.type === "time") {
+        time = data.remainingTime;
+        if (time === 0) {
+            console.log("Game Over");
+            setGameStatus("over");
+            displayGame();
+            ws.send(JSON.stringify({ type: "timer", status: "stop" }));
+            setTimeout(() => {
+                window.location.reload();
+            }, 10000); // 10,000 milliseconds = 10 seconds
+        }
     }
-  }
 
   if (data.type === "assignPlayerId") {
     playerId = data.playerId;
