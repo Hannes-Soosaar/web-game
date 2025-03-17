@@ -208,6 +208,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Multiplayer start button
   startButton.addEventListener("click", () => {
+    console.log("playerIdList", playerIdList);
+    console.log("playerNameList", playerNameList);
     setGameStatus("game");
     if (
       playerIdList.length >= 2 &&
