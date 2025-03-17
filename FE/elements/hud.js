@@ -19,12 +19,9 @@ class HUDcontent {
  */
 
 export function updateHUD(hudScore, hudHealth, hudTimer, hudName) {
-    console.log("HUD update", hudScore, hudHealth, hudTimer, hudName);
-
     const minutes = Math.floor(hudTimer / 60);
     const seconds = hudTimer % 60;
     const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
     content = `
     <div id='score'>Score: ${hudScore ? hudScore : "0"}</div>
     <div id='health' >Health: ${hudHealth ? hudHealth : "0"}</div>

@@ -3,21 +3,30 @@ DONE: create singlePlayerSession menu >
 DONE: implement singlePlayerSession menu 
 DONE: create NPC class > 
 DONE: NPC selector 
-
+DONE: timer start.
+DONE: Player name
+TODO:  
 TODO: single player game operations. timer, name ect.
+TODO: single player reload of match.
 
-TODO: crate singlePlayer Class?
+
+TODO: crate singlePlayer Class? (use the same data structure as the NPC\s with less details)
 TODO: add NPC to the game>
 TODO: remove NPC from the game>
 TODO: Draw NPC's to game
 TODO: Move NPC in game (chase)
 
+
+
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
+
+
 
 TODO: NPC health management
 TODO: NPC point management
 TODO: End game with Score for NPCs
+
 
 //CHECK 
 
@@ -38,3 +47,8 @@ TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives.
 
 DONE: Virtual opponents cannot pause/restart/quit the game.
 DONE: the kick from the same browser will kill the active and allowed connection as well. Is there a workaround, is it even needed (optional)
+
+
+// bug
+
+    - 

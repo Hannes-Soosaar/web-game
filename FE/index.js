@@ -45,6 +45,8 @@ const obstacles = [
   { x: 1048, y: 585, width: 115, height: 30, image: "" },
   { x: 370, y: 306, width: 40, height: 35, image: "" },
 ];
+
+
 function displayObstacles() {
   const arena = document.getElementById("arena");
 
@@ -143,7 +145,7 @@ let playerIdList = [];
 let playerNameList = [];
 let playerId = null;
 let isLeader = false;
-let playerName = null;
+let playerName = null; // The local players name set by the user
 let players = [];
 let playerElements = [];
 let startButton = document.getElementById("startGame");
@@ -176,20 +178,21 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("Selected mode:", selectedMode);
     if (selectedMode === C.SINGLE_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "single" }));
-      ``;
       removeGameModeMenu();
       displaySingleMenu((npcForm) => {
         removeSingleMenu();
         singlePlayers = initializePlayers(npcForm);
-        console.log("single players", singlePlayers);
-        ws.send(JSON.stringify({ type: "startGame" }));
+        console.log("Single players", singlePlayers);
+        playerName =singlePlayers[0].name;
+        ws.send(JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })); // Send the match data to the backend, to start the game.
+        ws.send(JSON.stringify({ type: "timer", status: "start" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
-      updateHUD.getElementById;
-      console.log("Multiplayer mode selected");
+      updateHUD.getElementById; // Why is this here
+      console.log("Multiplayer mode selected"); 
     }
   });
 
@@ -257,6 +260,17 @@ ws.onmessage = (event) => {
     console.log(data.message);
     alert(data.message);
     displayGameModeMenu();
+  }
+
+  if (data.type === "singlePlayerLoaded") {
+    activePlayers = data.players;
+    // set the score of all players.
+    updateHUD(null, 100, null, activePlayers[0].name);
+    //start timer
+   
+
+    //TODO: Start Timer.
+  
   }
 
   // Handle time input from the backend.
@@ -382,6 +396,7 @@ ws.onmessage = (event) => {
     shootBullet(data.playerId, data.direction);
   }
 
+  // Not used in single player
   if (data.type === "gameState" && data.players) {
     playerNameList = Object.keys(data.players)
       .map((playerId) => data.players[playerId]?.name)
@@ -417,6 +432,8 @@ ws.onmessage = (event) => {
     playersInLobby.textContent = `Connected players: ${playerIdList.length}`;
   }
 
+
+ //TODO: Need to reach here with the single player mode. 
   if (data.type === "gameStart") {
     inGame = true;
     setGameStatus("game");
@@ -499,7 +516,7 @@ ws.onmessage = (event) => {
       player.dataset.health = 100;
     });
 
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(gameLoop); 
     //gameLoop();
   }
 
@@ -539,10 +556,12 @@ function gameLoop(currentTime) {
   if (deltaTime >= interval) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
     if (isRoundOver) {
-      startNextRound();
+      startNextRound(); 
+      // TODO how to handle this in single player mode
     } else {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
+      //TODO: update npc players.
       updateBullets(deltaTime);
     }
 
@@ -773,13 +792,14 @@ function updateLocalPlayer(deltaTime) {
     sendPlayerMove(moveSpeed, 0, "right", 90);
   }
 }
+
 // Moves the player locally
 function movePlayer(id, direction, rotation, addX, addY) {
   let player = document.getElementById(id);
   if (id === playerId) {
     bulletDirection = direction;
   }
-  //console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
+  // console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
   if (player === null) {
     console.log("player not alive, not moving");
     return;
@@ -810,8 +830,7 @@ function movePlayer(id, direction, rotation, addX, addY) {
     })`
   );
 }
-// Send bullet data to the BE
-
+// Send bullet data to the BE, 
 function shootBullet(pId, direction) {
   if (!direction) return;
 
@@ -934,6 +953,7 @@ function shootBullet(pId, direction) {
   });
 }
 
+// How to tie this with the NPCs
 function checkBulletCollision(bullet) {
   for (const player of Object.values(playerElements)) {
     if (player) {

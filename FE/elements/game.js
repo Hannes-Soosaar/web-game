@@ -27,6 +27,7 @@ Bullet Container (For dynamically created bullets)
 }
 
 export function displayGameScore() {
+    //TODO: fix the scoreboard to single player session
     let scoreboard = document.getElementById("scoreboard");
     let game = document.getElementById("game");
     let hud = document.getElementById("hud");

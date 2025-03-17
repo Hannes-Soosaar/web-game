@@ -6,6 +6,8 @@ const server = new WebSocket.Server({ port });
 const GAME_TIME = 180; // number
 
 let players = {};
+let singlePlayers = {}; // TODO : Implement this for the single player mode might no be needed.
+
 let gameRunning = false; // not used at the moment
 let playerCounter = 0;
 let time = 0;
@@ -69,7 +71,10 @@ server.on("connection", (ws) => {
   // }
 
   playerCounter++;
-  const playerId = `player${playerCounter}`;
+
+  playerId = `player${playerCounter}`;
+ 
+  console.log("Player Connected", playerId);
 
   let spawnPoints = [
     { x: 1314, y: 30 },
@@ -77,6 +82,8 @@ server.on("connection", (ws) => {
     { x: 30, y: 708 },
     { x: 1314, y: 708 },
   ];
+
+
 
   players[playerId] = {
     playerId: playerId,
@@ -91,37 +98,35 @@ server.on("connection", (ws) => {
     ws,
   };
 
-  /**
-   * activePlayers holds a list of players that are currently connected to the game NOT USED IN THIS VERSION
-   *
-   * @type {Player}
-   *
-   *@param {string} playerId - The player's ID.
-   *@param {string} name - The player's name.
-   *@param {number} x - The player's x-coordinate.
-   *@param {number} y - The player's y-coordinate.
-   *@param {number} hp - The player's health points.
-   *@param {string} direction - The player's direction.
-   *@param {number} score - The player's score.
-   */
-  activePlayers.push(
-    new Player(
-      `player${playerCounter}`,
-      "",
-      spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
-      spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
-      100,
-      spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
-        ? "down"
-        : "up",
-      0
-    )
-  );
+  // /**
+  //  * activePlayers holds a list of players that are currently connected to the game NOT USED IN THIS VERSION
+  //  *
+  //  * @type {Player}
+  //  *
+  //  *@param {string} playerId - The player's ID.
+  //  *@param {string} name - The player's name.
+  //  *@param {number} x - The player's x-coordinate.
+  //  *@param {number} y - The player's y-coordinate.
+  //  *@param {number} hp - The player's health points.
+  //  *@param {string} direction - The player's direction.
+  //  *@param {number} score - The player's score.
+  //  */
+  // activePlayers.push(
+  //   new Player(
+  //     `player${playerCounter}`,
+  //     "",
+  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
+  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
+  //     100,
+  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
+  //       ? "down"
+  //       : "up",
+  //     0
+  //   )
+  // );
 
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
   broadcastLobby();
-
-
 
   ws.on("message", (message) => {
     const data = JSON.parse(message);
@@ -136,10 +141,20 @@ server.on("connection", (ws) => {
         singlePlayer = false;
       }
     }
+    
+    if (data.type === "startSinglePlayer" ) {
+      console.log("Single Player Game started");
+      singlePlayers = data.players 
+      gameRunning = true;
 
-
-    if (data.type === "setPlayers" && singlePlayer) {
-      console.log("single player data");
+      // playerName = singlePlayers[0].name;
+      // console.log("Single Player Names", playerName);
+      singlePlayers.forEach((player,i) => {
+        addNewNpcPlayer(player);
+        console.log("Tank has been spawned", player.name);
+      });
+      let playersWithoutWs = getPlayersWithoutWs();
+      broadcast({ type: "gameStart", players: playersWithoutWs});
     }
 
     if (data.type === "timer") {
@@ -147,14 +162,12 @@ server.on("connection", (ws) => {
     }
 
     if (data.type === "selectName") {
-      console.log("data");
       players[playerId].name = data.name;
-
-      // activePlayers.forEach((player) => {
-      //   if (player.playerId === playerId) {
-      //     player.name = data.name;
-      //   }
-      // });
+      activePlayers.forEach((player) => {
+        if (player.playerId === playerId) {
+          player.name = data.name;
+        }
+      });
       broadcastLobby();
     }
 
@@ -186,11 +199,12 @@ server.on("connection", (ws) => {
       });
     }
 
+
+    // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
       // console.log("Next Round");
       activePlayers = []; // clear the active players
       let playersWithoutWs = getPlayersWithoutWs();
-      console.log("Players Without WS", playersWithoutWs);
       broadcast({
         type: "nextRound",
         players: playersWithoutWs,
@@ -261,13 +275,19 @@ server.on("connection", (ws) => {
       });
     }
 
+
+    // TODO: How to pass in the single player data 
     if (data.type === "startGame") {
       gameRunning = true;
       console.log("Game Started");
+      if (!singlePlayer) {
       let playersWithoutWs = getPlayersWithoutWs();
+      } else {
+        // let playersWithoutWs = getSinglePlayers();
+      }
       console.log("Players Without WS", playersWithoutWs);
       console.log("Game Started");
-      broadcast({ type: "gameStart", players: getPlayersWithoutWs() });
+      broadcast({ type: "gameStart", players: playersWithoutWs }); 
     }
   });
 
@@ -307,6 +327,11 @@ function getPlayersWithoutWs() {
   return playersWithoutWs;
 }
 
+
+function getSinglePlayers() {
+  // TODO figure out what goes here.
+}
+
 function timerOperations(timerSwitch) {
   // console.log("Timer Switch", timerSwitch);
   if (timerSwitch === "start" && !runningTimer && !pausedTimer) {
@@ -335,4 +360,31 @@ function timerOperations(timerSwitch) {
     pausedTimer = false;
     timer.stopTimer();
   }
+}
+
+// SINGLE PLAYER MODE PLAYER CREATION
+function addNewNpcPlayer(singlePlayer){
+  
+  const playerId = `player${playerCounter}`;
+  const spawnPoints = [
+    { x: 1314, y: 30 },
+    { x: 30, y: 30 },
+    { x: 30, y: 708 },
+    { x: 1314, y: 708 },
+  ];
+
+  players[playerId] = {
+    playerId: playerId,
+    name: singlePlayer.name,
+    x: spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
+    y: spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
+    hp: 100,
+    direction:
+      spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
+        ? "down"
+        : "up",
+    // ws, 
+  };
+  playerCounter++;
+  console.log("Player object ", players[playerId]);
 }
