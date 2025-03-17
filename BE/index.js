@@ -55,20 +55,20 @@ server.on("connection", (ws) => {
     return;
   }
 
-  // if (!singlePlayer) {
-  //     if (Object.keys(players).length >= 4) {
-  //         ws.close();
-  //         console.log("Game is full"); // should send a message to the front end
-  //         return;
-  //     }
-  // } else {
-  //     if (Object.keys(players).length > 1) {
-  //         // if single player mode then only allow 1 player should be redundant however, it might be needed.
-  //         ws.close();
-  //         console.log("Game is full"); // should send a message to the front end
-  //         return;
-  //     }
-  // }
+  if (!singlePlayer) {
+      if (Object.keys(players).length >= 4) {
+          ws.close();
+          console.log("Game is full"); // should send a message to the front end
+          return;
+      }
+  } else {
+      if (Object.keys(players).length > 1) {
+          // if single player mode then only allow 1 player should be redundant however, it might be needed.
+          ws.close();
+          console.log("Game is full"); // should send a message to the front end
+          return;
+      }
+  }
 
   playerCounter++;
 
@@ -82,8 +82,6 @@ server.on("connection", (ws) => {
     { x: 30, y: 708 },
     { x: 1314, y: 708 },
   ];
-
-
 
   players[playerId] = {
     playerId: playerId,
@@ -146,9 +144,6 @@ server.on("connection", (ws) => {
       console.log("Single Player Game started");
       singlePlayers = data.players 
       gameRunning = true;
-
-      // playerName = singlePlayers[0].name;
-      // console.log("Single Player Names", playerName);
       singlePlayers.forEach((player,i) => {
         addNewNpcPlayer(player);
         console.log("Tank has been spawned", player.name);
@@ -202,6 +197,7 @@ server.on("connection", (ws) => {
 
     // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
+      //TODO: Implement this for the single player mode
       // console.log("Next Round");
       activePlayers = []; // clear the active players
       let playersWithoutWs = getPlayersWithoutWs();
@@ -242,12 +238,13 @@ server.on("connection", (ws) => {
     }
 
     if (data.type === "updateScoreboard") {
+      // TODO: Implement this for the single player mode
       broadcast({
         type: "globalUpdateScoreboard",
         playerName: data.playerName,
         playerScore: data.score,
       });
-      // console.log("Scoreboard Updated", data.playerName, "Score", data.score);
+
     }
 
     if (data.type === "move") {
@@ -275,16 +272,10 @@ server.on("connection", (ws) => {
       });
     }
 
-
-    // TODO: How to pass in the single player data 
     if (data.type === "startGame") {
       gameRunning = true;
       console.log("Game Started");
-      if (!singlePlayer) {
       let playersWithoutWs = getPlayersWithoutWs();
-      } else {
-        // let playersWithoutWs = getSinglePlayers();
-      }
       console.log("Players Without WS", playersWithoutWs);
       console.log("Game Started");
       broadcast({ type: "gameStart", players: playersWithoutWs }); 
@@ -310,9 +301,9 @@ function broadcast(data) {
   });
 }
 
-// function broadcastPlayers() {
-//   broadcast({ type: "gameState", players });
-// }
+function broadcastPlayers() {
+  broadcast({ type: "gameState", players });
+}
 
 function broadcastLobby() {
   broadcast({ type: "gameState", players: getPlayersWithoutWs() });
@@ -325,11 +316,6 @@ function getPlayersWithoutWs() {
     playersWithoutWs[playerId] = playerData;
   }
   return playersWithoutWs;
-}
-
-
-function getSinglePlayers() {
-  // TODO figure out what goes here.
 }
 
 function timerOperations(timerSwitch) {
