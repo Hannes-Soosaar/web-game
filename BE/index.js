@@ -52,7 +52,7 @@ server.on("connection", (ws) => {
 
   playerCounter++;
 
-  playerId = `player${playerCounter}`;
+  const playerId = `player${playerCounter}`;
 
   let spawnPoints = [
     { x: 1314, y: 30 },
@@ -118,6 +118,8 @@ server.on("connection", (ws) => {
       }
     }
 
+
+    
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
       singlePlayers = data.players;

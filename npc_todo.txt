@@ -5,16 +5,19 @@ DONE: create NPC class >
 DONE: NPC selector 
 DONE: timer start.
 DONE: Player name
-TODO:  
-TODO: single player game operations. timer, name ect.
+DONE: Virtual opponents cannot pause/restart/quit the game.
+DONE: the kick from the same browser will kill the active and allowed connection as well. Is there a workaround, is it even needed (optional)
+
+
+
+ 
+
 TODO: single player reload of match.
-
-
-TODO: crate singlePlayer Class? (use the same data structure as the NPC\s with less details)
 TODO: add NPC to the game>
 TODO: remove NPC from the game>
 TODO: Draw NPC's to game
 TODO: Move NPC in game (chase)
+
 
 
 
@@ -39,16 +42,17 @@ DONE: When offline mode is enabled, only the lead player can play against comput
 DONE: Allow the lead player to customize the behavior and characteristics of each virtual opponents. This can include specific strategies, speed, strength, rate of success etc.
 DONE: The lead player currently has a menu screen which has functionality to start games.
 
-TODO: These virtual opponents will need to compete against each other too, and not only play against the real human player. Their game play will need to be diverse to avoid ending up in an infinite loop.
-TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-TODO: Easy: Weak strategy, occasionally fails to complete its objectives.
-TODO: Medium: Good strategy, high chance of implementing their plan.
-TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives.
 
-DONE: Virtual opponents cannot pause/restart/quit the game.
-DONE: the kick from the same browser will kill the active and allowed connection as well. Is there a workaround, is it even needed (optional)
+
+
+TODO: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)
+TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (spice up with rnd actions) 
+TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
+TODO: Easy: Weak strategy, occasionally fails to complete its objectives. (charges straight, misses, does not dodge)
+TODO: Medium: Good strategy, high chance of implementing their plan. (keeps medium distance, does a loop after a shot)
+TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (keep long distance, goes to cover shoots and goes to cover)
 
 
 // bug
 
-    - 
+TODO: do not rename first player if in multiplayer mode 

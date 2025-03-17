@@ -46,10 +46,23 @@ const obstacles = [
   { x: 370, y: 306, width: 40, height: 35, image: "" },
 ];
 
+//TODO implement better hit-boxes for the obstacles
+const obstacleHitBoxes = [
+  { x: 705, y: 235, width: 66.2, height: 95, image: "./images/rock_1.png" },
+  { x: 225, y: 75, width: 91.6, height: 116.65, image: "./images/rock_2.png" },
+  { x: 325, y: 485, width: 218.5, height: 230.5, image: "./images/rock_3.png" },
+  { x: 1005, y: 45, width: 145, height: 145, image: "./images/rock_4.png" },
+  { x: 1100, y: 255, width: 60, height: 80, image: "" },
+  { x: 859, y: 482, width: 45, height: 65, image: "" },
+  { x: 700, y: 638, width: 95, height: 30, image: "" },
+  { x: 945, y: 717, width: 130, height: 35, image: "" },
+  { x: 1053, y: 590, width: 110, height: 25, image: "" },
+  { x: 375, y: 311, width: 35, height: 30, image: "" },
+];
+
 
 function displayObstacles() {
   const arena = document.getElementById("arena");
-
   obstacles.forEach((obstacle) => {
     // const svgWrapper = document.createElementNS(
     //   "http://www.w3.org/2000/svg",
@@ -182,7 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
       displaySingleMenu((npcForm) => {
         removeSingleMenu();
         singlePlayers = initializePlayers(npcForm);
-        console.log("Single players", singlePlayers);
         playerName =singlePlayers[0].name;
         ws.send(JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })); // Send the match data to the backend, to start the game.
         ws.send(JSON.stringify({ type: "timer", status: "start" }));
@@ -261,18 +273,17 @@ ws.onmessage = (event) => {
   if (data.type === "error") {
     console.log(data.message);
     alert(data.message);
+    //TODO Test if this is needed. or do we do a reload of the whole page?
+    ws.close()
     displayGameModeMenu();
+
+    ;
   }
 
   if (data.type === "singlePlayerLoaded") {
+    console.log("does this even run? ")
     activePlayers = data.players;
-    // set the score of all players.
     updateHUD(null, 100, null, activePlayers[0].name);
-    //start timer
-   
-
-    //TODO: Start Timer.
-  
   }
 
   // Handle time input from the backend.
