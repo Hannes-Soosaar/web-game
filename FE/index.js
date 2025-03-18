@@ -30,7 +30,6 @@ bulletExplosion.volume = 1;
 const tankExplosion = new Audio("./audio/tank_exp.wav");
 tankExplosion.volume = 0.1;
 
-
 // x, y are the top left corner of the object
 // width, height are the dimensions of the object width + x = right side of the object, height + y = bottom of the object
 const obstacles = [
@@ -59,7 +58,6 @@ const obstacleHitBoxes = [
   { x: 1053, y: 590, width: 110, height: 25, image: "" },
   { x: 375, y: 311, width: 35, height: 30, image: "" },
 ];
-
 
 function displayObstacles() {
   const arena = document.getElementById("arena");
@@ -99,7 +97,8 @@ function displayObstacles() {
 
     const image = document.createElementNS(
       "http://www.w3.org/2000/svg",
-      "image");
+      "image"
+    );
     image.setAttribute("x", obstacle.x);
     image.setAttribute("y", obstacle.y);
     image.setAttribute("width", obstacle.width);
@@ -195,8 +194,10 @@ document.addEventListener("DOMContentLoaded", () => {
       displaySingleMenu((npcForm) => {
         removeSingleMenu();
         singlePlayers = initializePlayers(npcForm);
-        playerName =singlePlayers[0].name;
-        ws.send(JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })); // Send the match data to the backend, to start the game.
+        playerName = singlePlayers[0].name;
+        ws.send(
+          JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })
+        ); // Send the match data to the backend, to start the game.
         ws.send(JSON.stringify({ type: "timer", status: "start" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
@@ -204,7 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
       updateHUD.getElementById; // Why is this here
-      console.log("Multiplayer mode selected"); 
+      console.log("Multiplayer mode selected");
     }
   });
 
@@ -235,30 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
       alert("Not all players are ready!");
     }
   });
-
-  /* timer Controls for testing NOT USED
-    const pauseTimerButton = document.getElementById("pauseT");
-    const startTimerButton = document.getElementById("startT");
-    const stopTimerButton = document.getElementById("stopT");
-    const resumeTimerButton = document.getElementById("resumeT");
-
-    pauseTimerButton.addEventListener("click", () => {
-        console.log("pause timer");
-        ws.send(JSON.stringify({ type: "timer", status:"pause"}));
-    });
-    startTimerButton.addEventListener("click", () => {
-        console.log("start timer"); 
-        ws.send(JSON.stringify({ type: "timer", status:"start"}));
-    });
-    stopTimerButton.addEventListener("click", () => {
-        console.log("stop timer");
-        ws.send(JSON.stringify({ type: "timer", status:"stop"}));
-    });
-    resumeTimerButton.addEventListener("click", () => {
-        console.log("resume timer");
-        ws.send(JSON.stringify({ type: "timer", status:"resume"}));
-    });
-    */
 });
 
 // WS LOGIC
@@ -274,17 +251,15 @@ ws.onmessage = (event) => {
     console.log(data.message);
     alert(data.message);
     //TODO Test if this is needed. or do we do a reload of the whole page?
-    ws.close()
+    ws.close();
     displayGameModeMenu();
-
-    ;
   }
 
-  if (data.type === "singlePlayerLoaded") {
-    console.log("does this even run? ")
-    activePlayers = data.players;
-    updateHUD(null, 100, null, activePlayers[0].name);
-  }
+  // if (data.type === "singlePlayerLoaded") {
+  //   console.log("does this even run? ")
+  //   activePlayers = data.players;
+  //   updateHUD(null, 100, null, activePlayers[0].name);
+  // }
 
   // Handle time input from the backend.
   if (data.type === "time") {
@@ -409,48 +384,54 @@ ws.onmessage = (event) => {
     shootBullet(data.playerId, data.direction);
   }
 
-  // Not used in single player
+  // Needed to set the lobby for single player mode.) THE list is created too late in the single player version
   if (data.type === "gameState" && data.players) {
+    console.log("FE gameState", data.players); // THIS DATA IS OK
     playerNameList = Object.keys(data.players)
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
+
+    console.log("Extracted playerNameList", playerNameList); // THIS LIST IS OK
 
     playerIdList = Object.keys(data.players);
     if (playerIdList[0] === playerId) {
       isLeader = true;
     }
 
-    if (isLeader) {
-      startButton.style.display = "block";
-    } else {
-      startButton.style.display = "none";
-    }
-    if (isLeader) {
-      if (playerName) {
-        playerNameContainer.textContent = `Your name is ${playerName} .`;
-        waitingMessage.textContent = `You are the lobby leader.`;
-        updateHUD(null, 100, null, playerName);
+    if (!isSinglePlayer) {
+      if (isLeader) {
+        startButton.style.display = "block";
       } else {
-        waitingMessage.textContent = `You are the lobby leader. Please set your name!`;
+        startButton.style.display = "none";
       }
-    } else {
-      if (playerName) {
-        playerNameContainer.textContent = `Your name is ${playerName} .`;
-        waitingMessage.textContent = `Waiting for the lobby leader to start the game.`;
-        updateHUD(null, 100, null, playerName);
+
+      if (isLeader) {
+        if (playerName) {
+          playerNameContainer.textContent = `Your name is ${playerName} .`;
+          waitingMessage.textContent = `You are the lobby leader.`;
+          updateHUD(null, 100, null, playerName);
+        } else {
+          waitingMessage.textContent = `You are the lobby leader. Please set your name!`;
+        }
       } else {
-        waitingMessage.textContent = `Please set your name!`;
+        if (playerName) {
+          playerNameContainer.textContent = `Your name is ${playerName} .`;
+          waitingMessage.textContent = `Waiting for the lobby leader to start the game.`;
+          updateHUD(null, 100, null, playerName);
+        } else {
+          waitingMessage.textContent = `Please set your name!`;
+        }
       }
+      playersInLobby.textContent = `Connected players: ${playerIdList.length}`;
     }
-    playersInLobby.textContent = `Connected players: ${playerIdList.length}`;
   }
 
-
- //TODO: Need to reach here with the single player mode. 
+  //TODO: Need to reach here with the single player mode.
   if (data.type === "gameStart") {
     inGame = true;
     setGameStatus("game");
     if (gameRunning) {
+      console.log("game already running");
       setScoreboard(playerNameList);
       hideMenu();
       displayGame();
@@ -461,8 +442,6 @@ ws.onmessage = (event) => {
     displayObstacles();
 
     let players = Object.values(data.players);
-
-    console.log("Players on the front end:", players);
 
     const playerData = [
       { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
@@ -529,7 +508,7 @@ ws.onmessage = (event) => {
       player.dataset.health = 100;
     });
 
-    requestAnimationFrame(gameLoop); 
+    requestAnimationFrame(gameLoop);
     //gameLoop();
   }
 
@@ -569,7 +548,7 @@ function gameLoop(currentTime) {
   if (deltaTime >= interval) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
     if (isRoundOver) {
-      startNextRound(); 
+      startNextRound();
       // TODO how to handle this in single player mode
     } else {
       updateHUDTimer(time);
@@ -843,7 +822,7 @@ function movePlayer(id, direction, rotation, addX, addY) {
     })`
   );
 }
-// Send bullet data to the BE, 
+// Send bullet data to the BE,
 function shootBullet(pId, direction) {
   if (!direction) return;
 

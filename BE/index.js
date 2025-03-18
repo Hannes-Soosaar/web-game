@@ -74,34 +74,9 @@ server.on("connection", (ws) => {
     ws,
   };
 
-  /**
-   * activePlayers holds a list of players that are currently connected to the game NOT USED IN THIS VERSION
-   *
-   * @type {Player}
-   *
-   *@param {string} playerId - The player's ID.
-   *@param {string} name - The player's name.
-   *@param {number} x - The player's x-coordinate.
-   *@param {number} y - The player's y-coordinate.
-   *@param {number} hp - The player's health points.
-   *@param {string} direction - The player's direction.
-   *@param {number} score - The player's score.
-   */
-  // activePlayers.push(
-  //   new Player(
-  //     `player${playerCounter}`,
-  //     "",
-  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
-  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
-  //     100,
-  //     spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
-  //       ? "down"
-  //       : "up",
-  //     0
-  //   )
-  // );
-
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
+
+  // It will brodcast the player data but only the real player
   broadcastLobby();
 
   ws.on("message", (message) => {
@@ -129,7 +104,12 @@ server.on("connection", (ws) => {
         console.log("Tank has been spawned", player.name);
       });
       let playersWithoutWs = getPlayersWithoutWs();
-      broadcast({ type: "gameStart", players: playersWithoutWs });
+      setTimeout(() => { 
+        console.log("broadcasting single player lobby");
+        broadcastLobby();
+      },100);
+      broadcast({ type: "gameStart", players: getPlayersWithoutWs() });
+     
     }
 
     if (data.type === "timer") {
@@ -263,6 +243,21 @@ server.on("connection", (ws) => {
   ws.on("close", () => {
     console.log("Player Disconnected");
     delete players[playerId];
+    console.log("Player Disconnected", playerId);
+    if (singlePlayer) {
+      playerCounter --;
+    }
+    players= {};
+    players = {};
+    activePlayers = [];
+    singlePlayers = {};
+    singlePlayer = false; // Reset single-player mode
+  
+    console.log("Single Player Mode", singlePlayer);
+    console.log("All players cleared");
+    singlePlayer = false; // reset the single player mode
+    console.log("Single Player Mode", singlePlayer);
+    console.log("Player left", playerId);
     broadcastLobby();
   });
 });
@@ -288,6 +283,10 @@ function broadcastLobby() {
 }
 
 function getPlayersWithoutWs() {
+  if (Object.keys(players).length === 0) {
+    console.log("No players in players object");
+    return {};
+  }
   const playersWithoutWs = {};
   for (const playerId in players) {
     const { ws, ...playerData } = players[playerId];
@@ -328,6 +327,7 @@ function timerOperations(timerSwitch) {
 
 // SINGLE PLAYER MODE PLAYER CREATION
 function addNewNpcPlayer(singlePlayer) {
+
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
     { x: 1314, y: 30 },

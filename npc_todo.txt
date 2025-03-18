@@ -56,3 +56,4 @@ TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. 
 // bug
 
 TODO: do not rename first player if in multiplayer mode 
+TODO: does not reset the ws. once game is quit
