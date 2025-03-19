@@ -542,7 +542,6 @@ function gameLoop(currentTime) {
     } else {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
-
       updateBullets(deltaTime);
     }
 
@@ -964,11 +963,6 @@ function handlePlayerHit(player, bullet) {
     bullet.shooter,
     "I should delete bullet first!"
   );
-  // Decrease health
-  // if (player.id === playerId) {
-  //     health -= 20;
-  //     updateHUD(score, health, time, playerName);
-  // }
 
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
