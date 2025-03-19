@@ -98,19 +98,31 @@ server.on("connection", (ws) => {
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
       singlePlayers = data.players;
-      gameRunning = true;
+      // gameRunning = true;
       singlePlayers.forEach((player, i) => {
         addNewNpcPlayer(player);
         console.log("Tank has been spawned", player.name);
       });
-      let playersWithoutWs = getPlayersWithoutWs();
       setTimeout(() => { 
         console.log("broadcasting single player lobby");
         broadcastLobby();
       },100);
-      broadcast({ type: "gameStart", players: getPlayersWithoutWs() });
-     
+      broadcast({ type: "singlePlayersToDraw", players: getPlayersWithoutWs()}); 
+
     }
+
+    if (data.type === "singlePlayersCreated"){
+
+    }
+
+    if (data.type === "singlePlayerLoadedFE") {
+      gameRunning = true;
+      console.log("Single Player Game Started with ", data.players);
+      broadcast({ type: "singlePlayerLoaded"});
+    }
+
+
+
 
     if (data.type === "timer") {
       timerOperations(data.status);
@@ -126,25 +138,25 @@ server.on("connection", (ws) => {
       broadcastLobby();
     }
 
-    if (data.type === "updateHp") {
-      console.log("HP Update:", data);
-      activePlayers.forEach((player) => {
-        if (player.playerId === data.playerId) {
-          player.health = data.hp; // set new health
-          console.log("Player", player);
-          console.log("Player reduction", player.hp);
-        }
-      });
-    }
+    // if (data.type === "updateHp") {
+    //   console.log("HP Update:", data);
+    //   activePlayers.forEach((player) => {
+    //     if (player.playerId === data.playerId) {
+    //       player.health = data.hp; // set new health
+    //       console.log("Player", player);
+    //       console.log("Player reduction", player.hp);
+    //     }
+    //   });
+    // }
 
-    if (data.type === "updateScore") {
-      activePlayers.forEach((player) => {
-        if (player.playerId === data.playerId) {
-          player.score += data.score;
-          // console.log("Player stats", player);
-        }
-      });
-    }
+    // if (data.type === "updateScore") {
+    //   activePlayers.forEach((player) => {
+    //     if (player.playerId === data.playerId) {
+    //       player.score += data.score;
+    //       // console.log("Player stats", player);
+    //     }
+    //   });
+    // }
 
     if (data.type === "sendUpdateHud") {
       broadcast({
@@ -233,10 +245,7 @@ server.on("connection", (ws) => {
     if (data.type === "startGame") {
       gameRunning = true;
       console.log("Game Started");
-      let playersWithoutWs = getPlayersWithoutWs();
-      console.log("Players Without WS", playersWithoutWs);
-      console.log("Game Started");
-      broadcast({ type: "gameStart", players: playersWithoutWs }); // original version call the function
+      broadcast({ type: "gameStart", players: getPlayersWithoutWs()}); 
     }
   });
 
@@ -274,11 +283,12 @@ function broadcast(data) {
   });
 }
 
-function broadcastPlayers() {
-  broadcast({ type: "gameState", players });
-}
+// function broadcastPlayers() {
+//   broadcast({ type: "gameState", players });
+// }
 
 function broadcastLobby() {
+  console.log("Broadcasting Lobby players in lobby", players.length); // It gets undefined.
   broadcast({ type: "gameState", players: getPlayersWithoutWs() });
 }
 
@@ -328,12 +338,14 @@ function timerOperations(timerSwitch) {
 // SINGLE PLAYER MODE PLAYER CREATION
 function addNewNpcPlayer(singlePlayer) {
 
+// TODO : Implement the spawn points for the single player mode, hard code them
+
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
-    { x: 1314, y: 30 },
-    { x: 30, y: 30 },
-    { x: 30, y: 708 },
-    { x: 1314, y: 708 },
+    { x: 1314, y: 30 },    // Allways player 1
+    { x: 30, y: 30 },     // always player 2
+    { x: 30, y: 708 },    // always player 3
+    { x: 1314, y: 708 }, // always player 4
   ];
 
   players[playerId] = {
@@ -348,6 +360,12 @@ function addNewNpcPlayer(singlePlayer) {
         : "up",
     // ws,
   };
+
+
+
+
+
+
   playerCounter++;
   console.log("Player object ", players[playerId]);
 }

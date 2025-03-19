@@ -198,7 +198,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ws.send(
           JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })
         ); // Send the match data to the backend, to start the game.
-        ws.send(JSON.stringify({ type: "timer", status: "start" }));
+        playerIdList = []; // Restarts the player list
+
+        // ws.send(JSON.stringify({ type: "timer", status: "start" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
@@ -250,16 +252,26 @@ ws.onmessage = (event) => {
   if (data.type === "error") {
     console.log(data.message);
     alert(data.message);
-    //TODO Test if this is needed. or do we do a reload of the whole page?
     ws.close();
     displayGameModeMenu();
   }
 
-  // if (data.type === "singlePlayerLoaded") {
-  //   console.log("does this even run? ")
-  //   activePlayers = data.players;
-  //   updateHUD(null, 100, null, activePlayers[0].name);
-  // }
+  if (data.type === "singlePlayersToDraw") {
+    playerNameList = Object.keys(data.players)   // populates this list OK
+      .map((playerId) => data.players[playerId]?.name)
+      .filter((name) => name !== null && name !== undefined);
+    playerIdList = Object.keys(data.players);   // Populates the list OK
+    // console.log("playerNameList", playerIdList); 
+    ws.send(
+      JSON.stringify({ type: "singlePlayerLoadedFE", players: playerNameList })
+    );
+  }
+
+  if (data.type === "singlePlayerLoaded") {
+    console.log("PlayerIds before starting the game ", playerIdList); // THIS IS NOT OK, need to have the list loaded by this time.
+    ws.send(JSON.stringify({ type: "timer", status: "start" }));
+    ws.send(JSON.stringify({ type: "startGame" }));
+  }
 
   // Handle time input from the backend.
   if (data.type === "time") {
@@ -271,23 +283,13 @@ ws.onmessage = (event) => {
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
         window.location.reload();
-      }, 10000); // 10,000 milliseconds = 10 seconds
+      }, 3000); // 10,000 milliseconds = 10 seconds TODO change to 10 000 before deployment
     }
   }
 
   if (data.type === "assignPlayerId") {
     playerId = data.playerId;
   }
-
-  // if (data.type === "updateHp") {
-  //     playerId = data.playerId;
-  //     let newHp = data.health;
-  //     // Update Player health;
-  // }
-
-  // if (data.type === "updateScoreboard") {
-  //     updateScoreboard(data.playerName, data.playerScore);
-  // }
 
   if (data.type === "move") {
     movePlayer(data.playerId, data.direction, data.rotation, data.x, data.y);
@@ -384,7 +386,6 @@ ws.onmessage = (event) => {
     shootBullet(data.playerId, data.direction);
   }
 
-  // Needed to set the lobby for single player mode.) THE list is created too late in the single player version
   if (data.type === "gameState" && data.players) {
     console.log("FE gameState", data.players); // THIS DATA IS OK
     playerNameList = Object.keys(data.players)
@@ -392,19 +393,19 @@ ws.onmessage = (event) => {
       .filter((name) => name !== null && name !== undefined);
 
     console.log("Extracted playerNameList", playerNameList); // THIS LIST IS OK
-
+    console.log("Data players to list", data.players); // What I need to get
     playerIdList = Object.keys(data.players);
+
     if (playerIdList[0] === playerId) {
       isLeader = true;
     }
 
+    if (isLeader) {
+      startButton.style.display = "block";
+    } else {
+      startButton.style.display = "none";
+    }
     if (!isSinglePlayer) {
-      if (isLeader) {
-        startButton.style.display = "block";
-      } else {
-        startButton.style.display = "none";
-      }
-
       if (isLeader) {
         if (playerName) {
           playerNameContainer.textContent = `Your name is ${playerName} .`;
@@ -426,30 +427,26 @@ ws.onmessage = (event) => {
     }
   }
 
-  //TODO: Need to reach here with the single player mode.
   if (data.type === "gameStart") {
+
     inGame = true;
     setGameStatus("game");
     if (gameRunning) {
-      console.log("game already running");
-      setScoreboard(playerNameList);
+      setScoreboard(playerNameList); 
       hideMenu();
       displayGame();
       displayHUD();
       updateHUD(score, 100, time, playerName);
     }
-
     displayObstacles();
-
     let players = Object.values(data.players);
-
+    console.log("players Starting the game", players);
     const playerData = [
       { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
       { href: "./images/player2tank.png", x: 30, y: 30, rotation: 0 },
       { href: "./images/player3tank.png", x: 30, y: 708, rotation: 180 },
       { href: "./images/player4tank.png", x: 1314, y: 708, rotation: 180 },
     ];
-
     playersAlive = 0;
     players.forEach((player, index) => {
       console.log("creating player", player, "index", index);
@@ -472,8 +469,6 @@ ws.onmessage = (event) => {
           })`
         );
         img.classList.add("player");
-        //console.log("Player", img);
-
         if (playerId === player.playerId) {
           if (playerData[index].href === "./images/player1tank.png") {
             bulletImg = "./images/bullet1.png";
@@ -488,30 +483,25 @@ ws.onmessage = (event) => {
             bulletImg = "./images/bullet4.png";
           }
         }
-
         arena = document.getElementById("arena");
         if (arena) {
           arena.appendChild(img);
         } else {
           console.log("Arena does not exist");
         }
-
         arena.appendChild(img);
       }
     });
-
     playerIdList.forEach((player) => {
       playerElements.push(document.getElementById(player));
+      console.log("players Id getting drawn", playerElements);
     });
-
     playerElements.forEach((player) => {
       player.dataset.health = 100;
     });
-
     requestAnimationFrame(gameLoop);
-    //gameLoop();
   }
-
+  // ROUND OVER
   if (data.type === "nextRound") {
     for (let bullet of bullets) {
       bullet.element.remove();
@@ -549,11 +539,10 @@ function gameLoop(currentTime) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
     if (isRoundOver) {
       startNextRound();
-      // TODO how to handle this in single player mode
     } else {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
-      //TODO: update npc players.
+
       updateBullets(deltaTime);
     }
 
