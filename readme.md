@@ -30,13 +30,23 @@ The game will be running on localhost:/3000/
 ## Playing online
 
 To access the game go to
-`https://fe-cu6bidwfp-pomsgarlus-projects.vercel.app`
+`https://fe-pomsgarlus-projects.vercel.app`
 
 # The game, "TANK"
 
 The game is a free for all tank shooter.
 
 Once the game starts it will last for 3 minutes. There are infinite rounds during this time. <br>
+
+Controls:
+
+-   `wasd` or `arrow keys` to move
+
+-   `spacebar` to shoot
+
+-   `tab` to see the scoreboard
+
+-   `esc` to pause the game
 
 ## Lobby
 

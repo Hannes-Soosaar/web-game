@@ -160,11 +160,11 @@ server.on("connection", (ws) => {
 
     if (data.type === "sendUpdateHud") {
       broadcast({
-        type: "updateHud",
-        playerId: data.playerId,
-        healthLost: data.healthLost,
+          type: "updateHud",
+          playerId: data.playerId,
+          healthLost: data.healthLost,
       });
-    }
+  }
 
     // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
