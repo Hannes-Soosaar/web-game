@@ -1,3 +1,13 @@
+
+// BUGS
+
+TODO: do not rename first player if in multiplayer mode 
+TODO: does not reset the ws. once game is quit
+TODO: bullets are not drawing.
+
+
+// Micro Tasks
+
 DONE: make selection type selection menu > Multiplayer works.
 DONE: create singlePlayerSession menu >
 DONE: implement singlePlayerSession menu 
@@ -14,25 +24,16 @@ DONE: add NPC to the game
 TODO: single player reload of match. --> Bug starting positions can overlap 
 TODO: Hard code player start position
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
-
 TODO: add NPC brain to to the game element
 TODO: remove NPC brain from the game
-
 TODO: Move NPC in game (chase)
-
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
-
-
-
-
-
 TODO: End game with Score for NPCs
 
 
 //CHECK 
-
 DONE: Multiplayer works
 DONE: Only one person can join the session
 DONE: Can select number of NPC's
@@ -43,19 +44,9 @@ DONE: Allow the lead player to customize the behavior and characteristics of eac
 DONE: The lead player currently has a menu screen which has functionality to start games.
 
 
-
-
 TODO: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (spice up with rnd actions) 
-
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. (charges straight, misses, does not dodge)
 TODO: Medium: Good strategy, high chance of implementing their plan. (keeps medium distance, does a loop after a shot)
 TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (keep long distance, goes to cover shoots and goes to cover)
-
-
-// bug
-
-TODO: do not rename first player if in multiplayer mode 
-TODO: does not reset the ws. once game is quit

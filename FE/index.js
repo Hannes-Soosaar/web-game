@@ -500,6 +500,7 @@ ws.onmessage = (event) => {
     });
     requestAnimationFrame(gameLoop);
   }
+
   // ROUND OVER
   if (data.type === "nextRound") {
     for (let bullet of bullets) {
@@ -783,6 +784,7 @@ function movePlayer(id, direction, rotation, addX, addY) {
     console.log("player not alive, not moving");
     return;
   }
+
   let currentX = parseFloat(player.getAttribute("x"));
   let currentY = parseFloat(player.getAttribute("y"));
 
@@ -889,10 +891,12 @@ function shootBullet(pId, direction) {
 
   let bulletImage = bulletImg;
 
+  console.log("bulletImage", bulletImage);
+
   if (playerId === pId) {
     bulletImage = bulletImg;
   } else {
-    let tankImage = player.getAttribute("href");
+    let tankImage = player.getAttribute("href"); // CHECK THIS IS OK
     //console.log(tankImage);
     switch (tankImage) {
       case "./images/player1tank.png":
@@ -920,7 +924,9 @@ function shootBullet(pId, direction) {
     `rotate(${angle} ${bulletX + 5} ${bulletY + 7})`
   );
 
-  document.getElementById("bullet-container").appendChild(bullet);
+  console.log("bullet before appending ", bullet); // this is ok
+
+  document.getElementById("bullet-container").appendChild(bullet); // is this Ok?
 
   bullets.push({
     shooter: pId,
@@ -934,6 +940,8 @@ function shootBullet(pId, direction) {
 
 // How to tie this with the NPCs
 function checkBulletCollision(bullet) {
+  console.log("bullet hit something before check", hitSomething); // this is ok
+
   for (const player of Object.values(playerElements)) {
     if (player) {
       const bulletBox = bullet.element.getBBox();
@@ -949,14 +957,14 @@ function checkBulletCollision(bullet) {
           console.log("Id test:", player.id, playerId);
           ws.send;
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
-          return { hitSomething: true, deleteBullet: true }; 
+          return { hitSomething: true, deleteBullet: true };
         }
       } else {
-        return { hitSomething: true, deleteBullet: true }; 
+        return { hitSomething: true, deleteBullet: true };
       }
     }
   }
-  return { hitSomething: true, deleteBullet: true }; 
+  return { hitSomething: true, deleteBullet: true };
 }
 
 function handlePlayerHit(player, bullet) {
@@ -1075,9 +1083,11 @@ function updateBullets(deltaTime) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
     let deltaFactor = deltaTime / 16.67; // Normalize frame time
-
     bullet.x += bullet.vx * deltaFactor;
     bullet.y += bullet.vy * deltaFactor;
+
+    // bullet.x += bullet.vx ;
+    // bullet.y += bullet.vy ;
 
     // Check if bullet hits a player
 
@@ -1086,15 +1096,15 @@ function updateBullets(deltaTime) {
     let { hitSomething, deleteBullet } = checkBulletCollision(bullet);
     if (hitSomething) {
       console.log(`Bullet hit a player! Bullet: ${bullet}`);
-    }  else if (deleteBullet) {
+    } else if (deleteBullet) {
       console.log("Bullet hit player, deleting it.");
     }
+
     // Check obstacle collision (only if it didn't hit a player)
     else if (isColliding(bullet.x, bullet.y, 10, 14)) {
       console.log("Bullet hit an obstacle!");
       hitSomething = true;
       hitObstacle = true;
-
       bulletExplosion.currentTime = 0;
       bulletExplosion
         .play()

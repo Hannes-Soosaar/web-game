@@ -81,7 +81,6 @@ server.on("connection", (ws) => {
 
   ws.on("message", (message) => {
     const data = JSON.parse(message);
-
     if (data.type === "gameMode") {
       if (data.mode === "single") {
         console.log("Single Player Mode selected ");
@@ -108,7 +107,6 @@ server.on("connection", (ws) => {
         broadcastLobby();
       },100);
       broadcast({ type: "singlePlayersToDraw", players: getPlayersWithoutWs()}); 
-
     }
 
     if (data.type === "singlePlayersCreated"){
@@ -120,9 +118,6 @@ server.on("connection", (ws) => {
       console.log("Single Player Game Started with ", data.players);
       broadcast({ type: "singlePlayerLoaded"});
     }
-
-
-
 
     if (data.type === "timer") {
       timerOperations(data.status);
@@ -337,12 +332,10 @@ function timerOperations(timerSwitch) {
 
 // SINGLE PLAYER MODE PLAYER CREATION
 function addNewNpcPlayer(singlePlayer) {
-
 // TODO : Implement the spawn points for the single player mode, hard code them
-
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
-    { x: 1314, y: 30 },    // Allways player 1
+    { x: 1314, y: 30 },    // always player 1
     { x: 30, y: 30 },     // always player 2
     { x: 30, y: 708 },    // always player 3
     { x: 1314, y: 708 }, // always player 4
@@ -360,11 +353,6 @@ function addNewNpcPlayer(singlePlayer) {
         : "up",
     // ws,
   };
-
-
-
-
-
 
   playerCounter++;
   console.log("Player object ", players[playerId]);
