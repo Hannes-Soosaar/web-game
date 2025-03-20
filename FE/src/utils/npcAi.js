@@ -1,16 +1,16 @@
 // holds the logic for AI movement and actions
 // create a map that holds the logic that the NPC will follow until the next move
+let playerElements = [];
 
-
-function moveNpc () {
-// move right
-// move left
-// move up
-// move down
-// move up right
-// move up left
-// move down right
-// move down left
+export function moveNpc (deltaTime, playerElements) {
+console.log("moving npc");
+    //get player elements from the screen
+    const testPlayers = Object.values(playerElements);
+    // extract the npc's from the player elements
+    testPlayers.forEach(element => {
+    console.log("attempting to move npc", element);
+    });
+    
 }
 
 function attackTarget (target) {
@@ -26,7 +26,21 @@ function selectTarget (opponents) {
 
 }
 
+function moveLeft () {
 
+}
+
+function moveRight () {
+
+}
+
+function moveUp () {
+
+}
+
+function moveDown () {
+
+}
 
 
 

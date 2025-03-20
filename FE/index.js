@@ -22,6 +22,7 @@ import {
 } from "./elements/gameMode.js";
 import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
 import { displaySingleMenu, removeSingleMenu } from "./elements/singleMenu.js";
+import { moveNpc } from "./src/utils/npcAi.js";
 
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
@@ -170,6 +171,8 @@ let isRoundOver = false;
 let activePlayers = [];
 let singlePlayers = [];
 let inGame = false;
+// let hitSomething = false;
+// let hitObstacle = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   displayMenu();
@@ -261,7 +264,8 @@ ws.onmessage = (event) => {
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
     playerIdList = Object.keys(data.players); // Populates the list OK
-    // console.log("playerNameList", playerIdList);
+    
+    console.log("playerNameList", playerIdList);
     ws.send(
       JSON.stringify({ type: "singlePlayerLoadedFE", players: playerNameList })
     );
@@ -368,7 +372,7 @@ ws.onmessage = (event) => {
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
         window.location.reload();
-      }, 10000); // 10,000 milliseconds = 10 seconds
+      }, 3000); // 10,000 milliseconds = 10 seconds
       inGame = false;
     }
   }
@@ -392,8 +396,6 @@ ws.onmessage = (event) => {
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
 
-    console.log("Extracted playerNameList", playerNameList); // THIS LIST IS OK
-    console.log("Data players to list", data.players); // What I need to get
     playerIdList = Object.keys(data.players);
 
     if (playerIdList[0] === playerId) {
@@ -448,7 +450,6 @@ ws.onmessage = (event) => {
     ];
     playersAlive = 0;
     players.forEach((player, index) => {
-      console.log("creating player", player, "index", index);
       playersAlive++;
       if (index < playerData.length) {
         const img = document.createElementNS(
@@ -493,7 +494,7 @@ ws.onmessage = (event) => {
     });
     playerIdList.forEach((player) => {
       playerElements.push(document.getElementById(player));
-      console.log("players Id getting drawn", playerElements);
+      console.log("players Id getting drawn", playerElements);//THIS WORKS
     });
     playerElements.forEach((player) => {
       player.dataset.health = 100;
@@ -501,7 +502,7 @@ ws.onmessage = (event) => {
     requestAnimationFrame(gameLoop);
   }
 
-  // ROUND OVER
+  // ROUND OVER --RELOAD OK FOR SINGLE PLAYER
   if (data.type === "nextRound") {
     for (let bullet of bullets) {
       bullet.element.remove();
@@ -543,6 +544,7 @@ function gameLoop(currentTime) {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
       updateBullets(deltaTime);
+      moveNpc(deltaTime, playerElements);
     }
 
     frameCount++;
@@ -556,7 +558,7 @@ function gameLoop(currentTime) {
 
   requestAnimationFrame(gameLoop);
 }
-
+//TODO Modify for single player.
 function startNextRound() {
   document
     .querySelectorAll("#arena image.player")
@@ -889,9 +891,7 @@ function shootBullet(pId, direction) {
       break;
   }
 
-  let bulletImage = bulletImg;
-
-  console.log("bulletImage", bulletImage);
+  let bulletImage = bulletImg; 
 
   if (playerId === pId) {
     bulletImage = bulletImg;
@@ -928,6 +928,8 @@ function shootBullet(pId, direction) {
 
   document.getElementById("bullet-container").appendChild(bullet); // is this Ok?
 
+  console.log(document.getElementById("bullet-container")); 
+
   bullets.push({
     shooter: pId,
     element: bullet,
@@ -940,12 +942,18 @@ function shootBullet(pId, direction) {
 
 // How to tie this with the NPCs
 function checkBulletCollision(bullet) {
-  console.log("bullet hit something before check", hitSomething); // this is ok
+const testPlayerElements = Object.values(playerElements);
+testPlayerElements.forEach((player) => {
+//  console.log("Player id", player.id);}
+//   );
 
-  for (const player of Object.values(playerElements)) {
+//   for (const player of Object.values(playerElements)) {
+    console.log("Player id", player.id);
     if (player) {
       const bulletBox = bullet.element.getBBox();
       const playerBox = player.getBBox();
+      console.log("player box", playerBox);
+      console.log("bullet box", bulletBox);
       if (
         bulletBox.x < playerBox.x + playerBox.width &&
         bulletBox.x + bulletBox.width > playerBox.x &&
@@ -959,13 +967,14 @@ function checkBulletCollision(bullet) {
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
           return { hitSomething: true, deleteBullet: true };
         }
-      } else {
-        return { hitSomething: true, deleteBullet: true };
       }
     }
-  }
-  return { hitSomething: true, deleteBullet: true };
+  });
+
+  // If no collision was detected after checking all players
+  return { hitSomething: false, deleteBullet: false };
 }
+
 
 function handlePlayerHit(player, bullet) {
   console.log(
@@ -1094,6 +1103,7 @@ function updateBullets(deltaTime) {
     let hitObstacle = false;
 
     let { hitSomething, deleteBullet } = checkBulletCollision(bullet);
+    // console.log("We have hit something", hitSomething, deleteBullet);
     if (hitSomething) {
       console.log(`Bullet hit a player! Bullet: ${bullet}`);
     } else if (deleteBullet) {
