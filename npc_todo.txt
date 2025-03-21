@@ -3,11 +3,12 @@
 
 TODO: do not rename first player if in multiplayer mode 
 TODO: does not reset the ws. once game is quit
-TODO: bullets are not drawing.
+DONE: bullets are not drawing.
+TODO: number of hits is wrong.
+DONE: make collision boxes smaller
 
 
 // Micro Tasks
-
 DONE: make selection type selection menu > Multiplayer works.
 DONE: create singlePlayerSession menu >
 DONE: implement singlePlayerSession menu 
@@ -21,16 +22,20 @@ DONE: Draw NPC's to game
 DONE: add NPC to the game
 
 
-TODO: single player reload of match. --> Bug starting positions can overlap 
-TODO: Hard code player start position
+TODO: single player reload of match. --> Bug starting positions can overlap  > 
+TODO: Hard code player start position > sunday
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
-TODO: add NPC brain to to the game element
+
+TODO: add NPC brain to to the game element >switch case > Saturday
+
 TODO: remove NPC brain from the game
+
 TODO: Move NPC in game (chase)
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
-TODO: End game with Score for NPCs
+
+TODO: End game with Score for NPCs > Saturday
 
 
 //CHECK 

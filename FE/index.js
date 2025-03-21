@@ -22,7 +22,7 @@ import {
 } from "./elements/gameMode.js";
 import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
 import { displaySingleMenu, removeSingleMenu } from "./elements/singleMenu.js";
-import { moveNpc } from "./src/utils/npcAi.js";
+import { moveNpc, restartCounter } from "./src/utils/npcAi.js";
 
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
@@ -48,53 +48,21 @@ const obstacles = [
 
 //TODO implement better hit-boxes for the obstacles
 const obstacleHitBoxes = [
-  { x: 705, y: 235, width: 66.2, height: 95, image: "./images/rock_1.png" },
-  { x: 225, y: 75, width: 91.6, height: 116.65, image: "./images/rock_2.png" },
-  { x: 325, y: 485, width: 218.5, height: 230.5, image: "./images/rock_3.png" },
-  { x: 1005, y: 45, width: 145, height: 145, image: "./images/rock_4.png" },
-  { x: 1100, y: 255, width: 60, height: 80, image: "" },
-  { x: 859, y: 482, width: 45, height: 65, image: "" },
-  { x: 700, y: 638, width: 95, height: 30, image: "" },
-  { x: 945, y: 717, width: 130, height: 35, image: "" },
-  { x: 1053, y: 590, width: 110, height: 25, image: "" },
-  { x: 375, y: 311, width: 35, height: 30, image: "" },
+  { x: 705, y: 235, width: 60.2, height: 80, image: "./images/rock_1.png" },
+  { x: 225, y: 75, width: 85, height: 100, image: "./images/rock_2.png" },
+  { x: 325, y: 485, width: 210.5, height: 210, image: "./images/rock_3.png" },
+  { x: 1005, y: 45, width: 140, height: 130, image: "./images/rock_4.png" },
+  { x: 1100, y: 255, width: 55, height: 70, image: "" },
+  { x: 859, y: 482, width: 40, height: 55, image: "" },
+  { x: 700, y: 638, width: 90, height: 20, image: "" },
+  { x: 945, y: 717, width: 125, height: 25, image: "" },
+  { x: 1053, y: 590, width: 105, height: 15, image: "" },
+  { x: 375, y: 311, width: 25, height: 20, image: "" },
 ];
 
 function displayObstacles() {
   const arena = document.getElementById("arena");
   obstacles.forEach((obstacle) => {
-    // const svgWrapper = document.createElementNS(
-    //   "http://www.w3.org/2000/svg",
-    //   "svg"
-    // );
-    // svgWrapper.setAttribute("x", obstacle.x);
-    // svgWrapper.setAttribute("y", obstacle.y);
-    // svgWrapper.setAttribute("width", obstacle.width);
-    // svgWrapper.setAttribute("height", obstacle.height);
-
-    // const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    // rect.setAttribute("x", 0+5);
-    // rect.setAttribute("y", 0+5);
-    // rect.setAttribute("width", obstacle.width - 20);
-    // rect.setAttribute("height", obstacle.height - 20);
-    // rect.setAttribute("fill", "none");
-    // rect.setAttribute("stroke", "red"); // Set border color
-    // rect.setAttribute("stroke-width", "5"); // Set border width
-
-    // const image = document.createElementNS(
-    //   "http://www.w3.org/2000/svg",
-    //   "image"
-    // );
-    // image.setAttribute("x", 0);
-    // image.setAttribute("y", 0);
-    // image.setAttribute("width", obstacle.width);
-    // image.setAttribute("height", obstacle.height);
-    // image.setAttribute("href", obstacle.image);
-    // image.classList.add("obstacle"); // Assign class for easy access later
-
-    // svgWrapper.appendChild(rect);
-    // svgWrapper.appendChild(image);
-    // arena.appendChild(svgWrapper);
 
     const image = document.createElementNS(
       "http://www.w3.org/2000/svg",
@@ -169,7 +137,7 @@ let time = 0;
 let playersAlive = null;
 let isRoundOver = false;
 let activePlayers = [];
-let singlePlayers = [];
+export let singlePlayers = [];
 let inGame = false;
 // let hitSomething = false;
 // let hitObstacle = false;
@@ -190,7 +158,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Selects the game mode for single player.
   gameModeSelect((selectedMode) => {
-    console.log("Selected mode:", selectedMode);
     if (selectedMode === C.SINGLE_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "single" }));
       removeGameModeMenu();
@@ -200,17 +167,14 @@ document.addEventListener("DOMContentLoaded", () => {
         playerName = singlePlayers[0].name;
         ws.send(
           JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })
-        ); // Send the match data to the backend, to start the game.
+        ); 
         playerIdList = []; // Restarts the player list
-
-        // ws.send(JSON.stringify({ type: "timer", status: "start" }));
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
       updateHUD.getElementById; // Why is this here
-      console.log("Multiplayer mode selected");
     }
   });
 
@@ -226,16 +190,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Multiplayer start button
   startButton.addEventListener("click", () => {
-    console.log("playerIdList", playerIdList);
-    console.log("playerNameList", playerNameList);
     setGameStatus("game");
     if (
       playerIdList.length >= 2 &&
       playerIdList.length < 5 &&
       playerNameList.length === playerIdList.length
     ) {
-      ws.send(JSON.stringify({ type: "startGame" }));
-      console.log("start multiplayer timer");
+      ws.send(JSON.stringify({ type: "startGame" }));;
       ws.send(JSON.stringify({ type: "timer", status: "start" }));
     } else {
       alert("Not all players are ready!");
@@ -264,15 +225,14 @@ ws.onmessage = (event) => {
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
     playerIdList = Object.keys(data.players); // Populates the list OK
-    
-    console.log("playerNameList", playerIdList);
+    // TODO add correct the player ID's for the single  player objects need to implement a call back.
     ws.send(
       JSON.stringify({ type: "singlePlayerLoadedFE", players: playerNameList })
     );
   }
 
   if (data.type === "singlePlayerLoaded") {
-    console.log("PlayerIds before starting the game ", playerIdList); // THIS IS NOT OK, need to have the list loaded by this time.
+    //TODO implement a check
     ws.send(JSON.stringify({ type: "timer", status: "start" }));
     ws.send(JSON.stringify({ type: "startGame" }));
   }
@@ -284,6 +244,8 @@ ws.onmessage = (event) => {
       console.log("Game Over");
       setGameStatus("over");
       displayGame();
+      restartCounter(); // Resets the multiplayer counter.
+      singlePlayers = {} // Resets the single player object.
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
         window.location.reload();
@@ -291,14 +253,17 @@ ws.onmessage = (event) => {
     }
   }
 
+  // multiplayer
   if (data.type === "assignPlayerId") {
     playerId = data.playerId;
   }
 
+  // moves the player
   if (data.type === "move") {
     movePlayer(data.playerId, data.direction, data.rotation, data.x, data.y);
   }
 
+  // multiplayer score
   if (data.type === "globalUpdateScoreboard") {
     updateScoreboard(data.playerName, data.playerScore);
   }
@@ -513,6 +478,7 @@ ws.onmessage = (event) => {
       setGameStatus("game");
       removePause(gamePaused);
       score = 0;
+      restartCounter();
       ws.send(JSON.stringify({ type: "updateScoreboard", playerName, score }));
       alert(`Game was restarted by player: ${data.resetBy}`);
     }
@@ -540,11 +506,12 @@ function gameLoop(currentTime) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
     if (isRoundOver) {
       startNextRound();
+      restartCounter();
     } else {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
       updateBullets(deltaTime);
-      moveNpc(deltaTime, playerElements);
+      moveNpc(playerIdList);
     }
 
     frameCount++;
@@ -689,7 +656,7 @@ document.addEventListener("keyup", (e) => {
 
 
 function isColliding(x, y, width, height) {
-  for (const obstacle of obstacleHitBoxes  {
+  for (const obstacle of obstacleHitBoxes ) {
     if (checkRectCollision(x, y, width, height, obstacle)) {
       return true;
     }
@@ -700,10 +667,16 @@ function isColliding(x, y, width, height) {
 
 // TODO: check the collision boxes. and make them smaller
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
-  const obstacleX = parseFloat(obstacle.getAttribute("x"));
-  const obstacleY = parseFloat(obstacle.getAttribute("y"));
-  const obstacleWidth = parseFloat(obstacle.getAttribute("width"));
-  const obstacleHeight = parseFloat(obstacle.getAttribute("height"));
+  const obstacleX = parseFloat(obstacle.x);
+  const obstacleY = parseFloat(obstacle.y);
+  const obstacleWidth = parseFloat(obstacle.width);
+  const obstacleHeight = parseFloat(obstacle.height);
+
+//TODO remove after multiplayer test
+  // const obstacleX = parseFloat(obstacle.getAttribute("x"));
+  // const obstacleY = parseFloat(obstacle.getAttribute("y"));
+  // const obstacleWidth = parseFloat(obstacle.getAttribute("width"));
+  // const obstacleHeight = parseFloat(obstacle.getAttribute("height"));
 
   const obstacleLeft = obstacleX;
   const obstacleRight = obstacleX + obstacleWidth;

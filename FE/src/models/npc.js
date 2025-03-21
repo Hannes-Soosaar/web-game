@@ -1,4 +1,4 @@
-// holds the NPC model
+// holds the NPC models for the singlePlayerGame mode
 
 export class NPC {
   /**
@@ -12,7 +12,8 @@ export class NPC {
    * @param {number} score - The npc's score.
    * @param {number} difficulty - The npc's health.
    * @param {number} strategy - The npc's health.
-   * @param {string} target - The npc's target.
+   * @param {string} target - The npc's next targets playerID
+   * @param {number} actionSequence[] - The npc's sequence of actions // nee to remove the first object after each move.
    */
   constructor(
     playerId = null,
@@ -26,6 +27,7 @@ export class NPC {
     difficulty = 0,
     strategy = 0,
     target = null,
+    actionSequence = []
   ) {
     this.playerId = playerId; // named playerId instead of npcId to use the multiplayer structures where possible.
     this.name = name;
@@ -37,5 +39,6 @@ export class NPC {
     this.difficulty = difficulty;
     this.strategy = strategy;
     this.target = target;
+    this.actionSequence = actionSequence;
   }
 }
