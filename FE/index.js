@@ -14,7 +14,7 @@ import {
   displayScoreboard,
   updateScoreboard,
 } from "./elements/scoreboard.js";
-import { initializePlayers } from "./src/npc.js";
+import { initializePlayers, setSinglePlayerPlayerId } from "./src/npc.js";
 import { displayPause, removePause } from "./elements/pause.js";
 import {
   displayGameModeMenu,
@@ -225,7 +225,7 @@ ws.onmessage = (event) => {
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
     playerIdList = Object.keys(data.players); // Populates the list OK
-    // TODO add correct the player ID's for the single  player objects need to implement a call back.
+    setSinglePlayerPlayerId(singlePlayers, playerIdList);
     ws.send(
       JSON.stringify({ type: "singlePlayerLoadedFE", players: playerNameList })
     );
@@ -511,7 +511,9 @@ function gameLoop(currentTime) {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
       updateBullets(deltaTime);
-      moveNpc(playerIdList);
+      if(isSinglePlayer){
+      moveNpc(singlePlayers);
+      }
     }
 
     frameCount++;
@@ -519,7 +521,7 @@ function gameLoop(currentTime) {
       fps = frameCount;
       frameCount = 0;
       fpsLastUpdate = currentTime;
-      console.log(`FPS: ${fps}`);
+      // console.log(`FPS: ${fps}`); //TODO: reactivate log.
     }
   }
 
@@ -763,7 +765,7 @@ function updateLocalPlayer(deltaTime) {
 
 // Moves the player locally
 function movePlayer(id, direction, rotation, addX, addY) {
-  let player = document.getElementById(id);
+
   if (id === playerId) {
     bulletDirection = direction;
   }

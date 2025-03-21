@@ -73,3 +73,10 @@ export function initializePlayers(playerForms) {
 
 
 
+export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
+  singlePlayers.forEach((player, index) => {
+    player.playerId = playerIdList[index];
+  })
+  console.log("single Players", singlePlayers);
+  return singlePlayers;
+}

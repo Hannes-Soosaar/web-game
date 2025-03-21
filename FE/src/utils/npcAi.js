@@ -14,18 +14,19 @@ import {singlePlayers} from '../../index.js';
  */
 
 // pass in the single players element
-export function moveNpc (playerIdList) {
+export function moveNpc (singlePlayers){
 
 
-  let player = document.getElementById(id);
+  let player = document.getElementById(playerIdList[0]);
+
   if (counter === 0 ){
-      console.log("moving npc" , playerIdList);
-      /**
+/**
  * Import the list of single-player NPCs.
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
-      console.log ("inital players", singlePlayers);
-    counter++;
+    console.log("single players in the loop", singlePlayers);
+
+counter++;
   }
 }
 
@@ -77,11 +78,16 @@ function moveDown () {
  * @param {number} [attributes.width] - The width of the element.
  * @param {number} [attributes.height] - The height of the element.
  * @param {number} [attributes.x] - needs to be a float
- * @param {number} [attributes.y] - The y-coordinate of the element.
+ * @param {number} [attributes.y] - needs to be a float
  * @param {string} [attributes.transform] - The transform attribute (e.g., rotation).
  * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
  * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
  */
+
+function sendPlayerMove(x, y, direction, rotation, playerId) {
+  let player = document.getElementById(playerId);
+
+}
 
 
 

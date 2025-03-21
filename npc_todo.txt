@@ -20,9 +20,11 @@ DONE: Virtual opponents cannot pause/restart/quit the game.
 DONE: the kick from the same browser will kill the active and allowed connection as well. Is there a workaround, is it even needed (optional)
 DONE: Draw NPC's to game
 DONE: add NPC to the game
+DONE: NPC ids work for new game and after quit game
 
 
 TODO: single player reload of match. --> Bug starting positions can overlap  > 
+TODO: check if single player restart --> leaves the Ids intact
 TODO: Hard code player start position > sunday
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
 
