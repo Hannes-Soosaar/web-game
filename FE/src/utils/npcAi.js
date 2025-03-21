@@ -2,8 +2,8 @@
 // the health and score will be handled in the index file.
 // create a map that holds the logic that the NPC will follow until the next move
 let counter = 0;
-const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);
-const diagonalMoveSpeed = (C.DIAGONAL_MOVE_SPEED * deltaTime) / (1000 / 60);
+const moveSpeed = 2;
+const diagonalMoveSpeed = 1.5;
 
 /**
  * Import the list of single-player NPCs.
@@ -24,9 +24,7 @@ export function moveNpc(singlePlayers) {
     // skip the first player that is the user
     if (index !== 0) {
       singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
-      console.log(" single players with targets", singlePlayers);
-
-      // movePlayer(player);
+      movePlayer(player, singlePlayers);
       // npcFire(player);
     }
   });
@@ -98,8 +96,36 @@ export function removeTarget(targetId, singlePlayers) {
   return singlePlayers;
 }
 
-function movePlayer(player) {
-  player.
+function movePlayer(player, singlePlayers) {
+  if (player.target !== "") {
+    // move towards the target
+    // get the target coordinates
+    let target = getTarget(player.target, singlePlayers);
+    let x = target.x - player.x;
+    let y = target.y - player.y;
+    let distance = Math.sqrt(x * x + y * y);
+    let angle = Math.atan2(y, x);
+    let moveX = Math.cos(angle) * diagonalMoveSpeed;
+    let moveY = Math.sin(angle) * diagonalMoveSpeed;
+    player.x += moveX;
+    player.y += moveY;
+
+    let playerElement = document.getElementById(player.playerId);
+    playerElement.setAttribute("x", player.x.toString());
+    playerElement.setAttribute("y", player.y.toString());
+  }
+
+  return player;
+}
+
+function getTarget(targetId, singlePlayers) {
+  let target = {};
+  singlePlayers.forEach((player, index) => {
+    if (player.target === targetId) {
+      target = player;
+    }
+  });
+  return target;
 }
 
 function moveLeft() {}
