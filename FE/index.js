@@ -574,6 +574,7 @@ function startNextRound() {
   ];
 
   playersAlive = 0;
+
   players.forEach((player, index) => {
     console.log("creating player", player, "index", index);
     playersAlive++;
@@ -676,15 +677,27 @@ document.addEventListener("keyup", (e) => {
   keys[e.key] = false;
 });
 
+// function isColliding(x, y, width, height) {
+//   let obstacles = document.querySelectorAll(".obstacle"); // Select only obstacles
+//   for (let obstacle of obstacles) {
+//     if (checkRectCollision(x, y, width, height, obstacle)) {
+//       return true;
+//     }
+//   }
+//   return false;
+// }
+
+
 function isColliding(x, y, width, height) {
-  let obstacles = document.querySelectorAll(".obstacle"); // Select only obstacles
-  for (let obstacle of obstacles) {
+  for (const obstacle of obstacleHitBoxes  {
     if (checkRectCollision(x, y, width, height, obstacle)) {
       return true;
     }
   }
   return false;
 }
+
+
 // TODO: check the collision boxes. and make them smaller
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const obstacleX = parseFloat(obstacle.getAttribute("x"));
