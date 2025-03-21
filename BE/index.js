@@ -133,26 +133,6 @@ server.on("connection", (ws) => {
       broadcastLobby();
     }
 
-    // if (data.type === "updateHp") {
-    //   console.log("HP Update:", data);
-    //   activePlayers.forEach((player) => {
-    //     if (player.playerId === data.playerId) {
-    //       player.health = data.hp; // set new health
-    //       console.log("Player", player);
-    //       console.log("Player reduction", player.hp);
-    //     }
-    //   });
-    // }
-
-    // if (data.type === "updateScore") {
-    //   activePlayers.forEach((player) => {
-    //     if (player.playerId === data.playerId) {
-    //       player.score += data.score;
-    //       // console.log("Player stats", player);
-    //     }
-    //   });
-    // }
-
     if (data.type === "sendUpdateHud") {
       broadcast({
           type: "updateHud",
@@ -353,7 +333,6 @@ function addNewNpcPlayer(singlePlayer) {
         : "up",
     // ws,
   };
-
   playerCounter++;
   console.log("Player object ", players[playerId]);
 }

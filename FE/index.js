@@ -46,18 +46,18 @@ const obstacles = [
   { x: 370, y: 306, width: 40, height: 35, image: "" },
 ];
 
-//TODO implement better hit-boxes for the obstacles
+//TODO move y down by about 15 px after redo the image height.
 const obstacleHitBoxes = [
-  { x: 705, y: 235, width: 60.2, height: 80, image: "./images/rock_1.png" },
-  { x: 225, y: 75, width: 85, height: 100, image: "./images/rock_2.png" },
-  { x: 325, y: 485, width: 210.5, height: 210, image: "./images/rock_3.png" },
-  { x: 1005, y: 45, width: 140, height: 130, image: "./images/rock_4.png" },
-  { x: 1100, y: 255, width: 55, height: 70, image: "" },
-  { x: 859, y: 482, width: 40, height: 55, image: "" },
-  { x: 700, y: 638, width: 90, height: 20, image: "" },
-  { x: 945, y: 717, width: 125, height: 25, image: "" },
-  { x: 1053, y: 590, width: 105, height: 15, image: "" },
-  { x: 375, y: 311, width: 25, height: 20, image: "" },
+  { x: 705, y: 235, width: 60.2, height: 60, image: "./images/rock_1.png" },
+  { x: 225, y: 75, width: 85, height: 80, image: "./images/rock_2.png" },
+  { x: 325, y: 485, width: 210.5, height: 190, image: "./images/rock_3.png" },
+  { x: 1005, y: 45, width: 140, height: 110, image: "./images/rock_4.png" },
+  { x: 1100, y: 255, width: 55, height: 50, image: "" },
+  { x: 859, y: 482, width: 40, height: 35, image: "" },
+  { x: 700, y: 638, width: 90, height: 15, image: "" },
+  { x: 945, y: 717, width: 125, height: 15, image: "" },
+  { x: 1053, y: 590, width: 105, height: 10, image: "" },
+  { x: 375, y: 311, width: 25, height: 15, image: "" },
 ];
 
 function displayObstacles() {
@@ -271,7 +271,6 @@ ws.onmessage = (event) => {
   if (data.type === "updateHud") {
     if (playerId === data.playerId) {
       health -= data.healthLost;
-      console.log("hud update from another client");
       updateHUD(score, health, time, playerName);
       let player = document.getElementById(playerId);
       player.style.filter = "brightness(2)";
@@ -356,17 +355,13 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "gameState" && data.players) {
-    console.log("FE gameState", data.players); // THIS DATA IS OK
     playerNameList = Object.keys(data.players)
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
-
     playerIdList = Object.keys(data.players);
-
     if (playerIdList[0] === playerId) {
       isLeader = true;
     }
-
     if (isLeader) {
       startButton.style.display = "block";
     } else {
@@ -415,6 +410,11 @@ ws.onmessage = (event) => {
     ];
     playersAlive = 0;
     players.forEach((player, index) => {
+
+      singlePlayers[index].x = player.x;
+      singlePlayers[index].y = player.y;
+      singlePlayers[index].direction = player.direction;
+
       playersAlive++;
       if (index < playerData.length) {
         const img = document.createElementNS(
@@ -459,11 +459,15 @@ ws.onmessage = (event) => {
     });
     playerIdList.forEach((player) => {
       playerElements.push(document.getElementById(player));
-      console.log("players Id getting drawn", playerElements);//THIS WORKS
+      // console.log("players Id getting drawn", playerElements);//THIS WORKS
     });
     playerElements.forEach((player) => {
       player.dataset.health = 100;
+      // already set for the single player
+
     });
+
+
     requestAnimationFrame(gameLoop);
   }
 
@@ -545,10 +549,10 @@ function startNextRound() {
   playersAlive = 0;
 
   players.forEach((player, index) => {
-    console.log("creating player", player, "index", index);
+    // console.log("creating player", player, "index", index);
     playersAlive++;
     if (index < playerData.length) {
-      console.log("creating player", playerData[index]);
+      // console.log("creating player", playerData[index]);
       const img = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image"
@@ -560,7 +564,7 @@ function startNextRound() {
       img.setAttribute("y", playerData[index].y);
       img.setAttribute("id", player.playerId);
       img.classList.add("player");
-      console.log("Player", playerData[index].href);
+      // console.log("Player", playerData[index].href);
 
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {
@@ -631,11 +635,10 @@ document.addEventListener("keydown", (e) => {
       if (now - lastShotTime > FIRE_RATE) {
         if (bulletDirection) {
           // Ensure a valid direction before shooting
-          //console.log("Shooting bullet...");
           lastShotTime = now; // Update before shooting
           shootBullet(playerId, bulletDirection);
         } else {
-          //console.log("Cannot shoot: No bullet direction set!");
+          console.log("Cannot shoot: No bullet direction set!");
         }
       }
     }
@@ -674,42 +677,15 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const obstacleWidth = parseFloat(obstacle.width);
   const obstacleHeight = parseFloat(obstacle.height);
 
-//TODO remove after multiplayer test
-  // const obstacleX = parseFloat(obstacle.getAttribute("x"));
-  // const obstacleY = parseFloat(obstacle.getAttribute("y"));
-  // const obstacleWidth = parseFloat(obstacle.getAttribute("width"));
-  // const obstacleHeight = parseFloat(obstacle.getAttribute("height"));
-
   const obstacleLeft = obstacleX;
   const obstacleRight = obstacleX + obstacleWidth;
   const obstacleTop = obstacleY;
   const obstacleBottom = obstacleY + obstacleHeight;
 
-  /*console.log(
-        "obstacle left:",
-        obstacleLeft,
-        "obstacle right:",
-        obstacleRight,
-        "obstacle top:",
-        obstacleTop,
-        "obstacle bottom:",
-        obstacleBottom
-    );*/
-
   const objectLeft = x1;
   const objectRight = x1 + width1;
   const objectTop = y1;
   const objectBottom = y1 + height1;
-  /*console.log(
-        "obstacle left",
-        obstacleLeft,
-        "obstacle right:",
-        obstacleRight,
-        "obstacle top:",
-        obstacleTop,
-        "obstacle bottom:",
-        obstacleBottom
-    );*/
 
   // Check for intersection between the bullet and the obstacle
   const isColliding = !(
@@ -765,7 +741,7 @@ function updateLocalPlayer(deltaTime) {
 
 // Moves the player locally
 function movePlayer(id, direction, rotation, addX, addY) {
-
+  let player = document.getElementById(id);
   if (id === playerId) {
     bulletDirection = direction;
   }
@@ -774,10 +750,8 @@ function movePlayer(id, direction, rotation, addX, addY) {
     console.log("player not alive, not moving");
     return;
   }
-
   let currentX = parseFloat(player.getAttribute("x"));
   let currentY = parseFloat(player.getAttribute("y"));
-
   let newX = Math.max(
     0,
     Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, currentX + addX)
@@ -786,7 +760,6 @@ function movePlayer(id, direction, rotation, addX, addY) {
     0,
     Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, currentY + addY)
   );
-
   // **Check if the new position collides with an obstacle**
   if (!isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
     player.setAttribute("x", newX);
@@ -801,31 +774,26 @@ function movePlayer(id, direction, rotation, addX, addY) {
     })`
   );
 }
-// Send bullet data to the BE,
+
 function shootBullet(pId, direction) {
   if (!direction) return;
-
   if (pId === playerId) {
     ws.send(JSON.stringify({ type: "shoot", playerId, direction }));
   }
-
   bulletShot.currentTime = 0;
   bulletShot
     .play()
     .catch((error) => console.log("Audio playback error:", error));
-
   const player = document.getElementById(pId);
   const bullet = document.createElementNS(
     "http://www.w3.org/2000/svg",
     "image"
   );
-
   let bulletX = parseFloat(player.getAttribute("x")) + 8;
   let bulletY = parseFloat(player.getAttribute("y")) - 15;
   let velocityX = 0,
     velocityY = 0,
     angle = 0;
-
   switch (direction) {
     case "left":
       bulletX -= 34;
@@ -885,7 +853,6 @@ function shootBullet(pId, direction) {
     bulletImage = bulletImg;
   } else {
     let tankImage = player.getAttribute("href"); // CHECK THIS IS OK
-    //console.log(tankImage);
     switch (tankImage) {
       case "./images/player1tank.png":
         bulletImage = "./images/bullet1.png";
@@ -911,13 +878,7 @@ function shootBullet(pId, direction) {
     "transform",
     `rotate(${angle} ${bulletX + 5} ${bulletY + 7})`
   );
-
-  console.log("bullet before appending ", bullet); // this is ok
-
-  document.getElementById("bullet-container").appendChild(bullet); // is this Ok?
-
-  console.log(document.getElementById("bullet-container")); 
-
+  document.getElementById("bullet-container").appendChild(bullet); 
   bullets.push({
     shooter: pId,
     element: bullet,
@@ -928,20 +889,15 @@ function shootBullet(pId, direction) {
   });
 }
 
-// How to tie this with the NPCs
+// How to tie this with the NPCs TODO: bug here
 function checkBulletCollision(bullet) {
 const testPlayerElements = Object.values(playerElements);
 testPlayerElements.forEach((player) => {
-//  console.log("Player id", player.id);}
-//   );
-
-//   for (const player of Object.values(playerElements)) {
-    console.log("Player id", player.id);
     if (player) {
       const bulletBox = bullet.element.getBBox();
       const playerBox = player.getBBox();
-      console.log("player box", playerBox);
-      console.log("bullet box", bulletBox);
+      // console.log("player box", playerBox);
+      // console.log("bullet box", bulletBox);
       if (
         bulletBox.x < playerBox.x + playerBox.width &&
         bulletBox.x + bulletBox.width > playerBox.x &&
@@ -949,8 +905,8 @@ testPlayerElements.forEach((player) => {
         bulletBox.y + bulletBox.height > playerBox.y
       ) {
         if (player.id !== playerId) {
-          console.log(`Bullet hit ${player.id}!`);
-          console.log("Id test:", player.id, playerId);
+          // console.log(`Bullet hit ${player.id}!`);
+          // console.log("Id test:", player.id, playerId);
           ws.send;
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
           return { hitSomething: true, deleteBullet: true };
@@ -958,12 +914,10 @@ testPlayerElements.forEach((player) => {
       }
     }
   });
-
-  // If no collision was detected after checking all players
   return { hitSomething: false, deleteBullet: false };
 }
 
-
+// TODO: bug here
 function handlePlayerHit(player, bullet) {
   console.log(
     "Player hit:",
@@ -972,11 +926,9 @@ function handlePlayerHit(player, bullet) {
     bullet.shooter,
     "I should delete bullet first!"
   );
-
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
-
     // Apply glow effect
     player.style.filter = "brightness(2)";
     setTimeout(() => {
@@ -991,7 +943,6 @@ function handlePlayerHit(player, bullet) {
         healthLost: 20,
       })
     );
-
     ws.send(JSON.stringify({ type: "updateScoreboard", playerName, score }));
 
     // Determine explosion position based on bullet impact
@@ -1010,7 +961,6 @@ function handlePlayerHit(player, bullet) {
         "bullet:",
         bullet.shooter
       );
-
       const tankExplosion = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image"
@@ -1021,7 +971,6 @@ function handlePlayerHit(player, bullet) {
       // Center explosion on tank
       const tankX = player.x.baseVal.value - 25; // Offset to center
       const tankY = player.y.baseVal.value - 25; // Offset to center
-
       tankExplosion.setAttribute("x", tankX);
       tankExplosion.setAttribute("y", tankY);
       // Add explosion to the arena
@@ -1060,7 +1009,6 @@ function handlePlayerHit(player, bullet) {
           score: 10,
         })
       );
-
       ws.send(
         JSON.stringify({ type: "updateHp", playerId: player.id, hp: 20 })
       ); // reduce health by 20
@@ -1073,9 +1021,10 @@ function handlePlayerHit(player, bullet) {
     }
   }
 
-  // Create explosion image
 }
 
+
+// the npcAI should sent the bullet to the FE and it will be drawn and updated in the index file
 function updateBullets(deltaTime) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
@@ -1083,10 +1032,6 @@ function updateBullets(deltaTime) {
     bullet.x += bullet.vx * deltaFactor;
     bullet.y += bullet.vy * deltaFactor;
 
-    // bullet.x += bullet.vx ;
-    // bullet.y += bullet.vy ;
-
-    // Check if bullet hits a player
 
     let hitObstacle = false;
 
@@ -1159,7 +1104,6 @@ function handlePauseAction(action) {
     ws.send(JSON.stringify({ type: "sendResumeGame" }));
     ws.send(JSON.stringify({ type: "timer", status: "resume" }));
   }
-
   if (action === "restart") {
     ws.send(
       JSON.stringify({
@@ -1170,7 +1114,6 @@ function handlePauseAction(action) {
     );
     ws.send(JSON.stringify({ type: "timer", status: "reset" }));
   }
-
   if (action === "quit") {
     ws.send(
       JSON.stringify({

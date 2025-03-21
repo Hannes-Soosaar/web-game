@@ -9,6 +9,7 @@ export class NPC {
    * @param {number} y - The npc's y-coordinate.
    * @param {number} hp - The npc's health points.
    * @param {string} direction - The npc's direction.
+   * @param {number} rotation - The npc's direction.
    * @param {number} score - The npc's score.
    * @param {number} difficulty - The npc's health.
    * @param {number} strategy - The npc's health.
@@ -22,11 +23,11 @@ export class NPC {
     y = 0,
     hp = 100,
     direction = "",
+    rotation = 0,
     score = 0,
-    health = 100,
     difficulty = 0,
     strategy = 0,
-    target = null,
+    target = "",
     actionSequence = []
   ) {
     this.playerId = playerId; // named playerId instead of npcId to use the multiplayer structures where possible.
@@ -35,6 +36,7 @@ export class NPC {
     this.y = y;
     this.hp = hp;
     this.direction = direction;
+    this.rotation = rotation;
     this.score = score;
     this.difficulty = difficulty;
     this.strategy = strategy;
