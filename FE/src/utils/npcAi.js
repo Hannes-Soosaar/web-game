@@ -9,14 +9,8 @@ const diagonalMoveSpeed = 1.5;
  * Import the list of single-player NPCs.
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
-// import {singlePlayers} from '../../index.js';
-// pass in the single players element
 export function moveNpc(singlePlayers) {
   if (counter === 0) {
-    /**
-     * Import the list of single-player NPCs.
-     * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
-     */
     console.log("single players in the loop", singlePlayers);
     counter++;
   }
@@ -39,7 +33,6 @@ function selectTarget(npcPlayerId, singlePlayers) {
   let closestPlayer = -1;
   let playerDistance = -1;
   let npcPlayerObject = {};
-
   //See if there is a target
   singlePlayers.forEach((player, index) => {
     if (player.playerId === npcPlayerId) {
@@ -65,12 +58,6 @@ function selectTarget(npcPlayerId, singlePlayers) {
 }
 
 function getTargetDistance(npcPlayerObject, player) {
-  // console.log(
-  //   "npcPlayerObject cooridnates",
-  //   npcPlayerObject.x,
-  //   npcPlayerObject.y
-  // );
-  // console.log("player coordinates ", player.x, player.y);
   let x = npcPlayerObject.x - player.x;
   let y = npcPlayerObject.y - player.y;
   let distance = Math.sqrt(x * x + y * y);
@@ -101,13 +88,8 @@ function movePlayer(player, singlePlayers) {
   let moveY = moveSpeed;
   let target = [];
 
-  // console.log("Moving player", player);
-
   if (player.target !== "") {
-    // move towards the target
-    // get the target coordinates
     target = getTarget(player.target, singlePlayers);
-
     if (target === null) {
       console.log("target is null");
       return;
@@ -115,28 +97,54 @@ function movePlayer(player, singlePlayers) {
 
     let x = player.x - target.x;
     let y = player.y - target.y;
-    // Check the
-
-    if (x < 0) {
-      player.x += moveX;
-    }
-    if (x > 0) {
-      player.x -= moveX;
-    }
-    if (y < 0) {
-      player.y += moveY;
-    }
-    if (y > 0) {
-      player.y -= moveY;
-    }
+    let attackRange = 300;
+    let inRange = false;
 
     let distance = Math.sqrt(x * x + y * y);
     console.log("distance", distance);
-    if (distance < 100) {
-      // stop the player
-    } else {
-      // move the player
+    if (distance < attackRange) {
+      // at range do nothing
+      inRange = true;
+      console.log("at range do nothing");
     }
+    console.log("Player: ", player.playerId, "Target: ", target.playerId);
+    if (x < 0 && !inRange) {
+      console.log("enemy on the right  moving right ", player.x);
+      player.rotation = 90;
+      player.direction = "right";
+      player.x += moveX;
+    }
+    if (x > 0 && !inRange) {
+      console.log("enemy on the  left  moving right ", player.x);
+      player.rotation = -90;
+      player.direction = "left";
+      player.x -= moveX;
+    }
+    if (x === target.x) {
+      console.log("centered on x axis and in range");
+      player.x = player.x; // does not move on the x axis
+    }
+    if (y < 0 && !inRange) {
+      console.log("enemy below moving down ", player.y);
+      player.direction = "down";
+      player.rotation = -180;
+      player.y += moveY;
+    }
+    if (y > 0 && !inRange) {
+      console.log("enemy above moving up ", player.y);
+      player.direction = "up";
+      player.rotation = 0;
+      player.y -= moveY;
+    }
+    if (y === target.y) {
+      console.log("centered on y axis and in range");
+      player.y = player.y; // does not move on the y axis
+      // direction of the player
+    }
+
+    // Check collision
+    
+    // Check out of bounds
 
     let playerElement = document.getElementById(player.playerId);
 
@@ -145,8 +153,11 @@ function movePlayer(player, singlePlayers) {
       return;
     }
 
-    // playerElement.setAttribute("x", player.x.toString());
-    // playerElement.setAttribute("y", player.y.toString());
+    playerElement.setAttribute("x", player.x.toString());
+    playerElement.setAttribute("y", player.y.toString());
+    // playerElement.setAttribute("transform", `rotate(${player.rotation})`);
+    playerElement.setAttribute("direction", player.direction)
+
   }
 
   return player;
@@ -202,34 +213,6 @@ function setElementAttributesById(id, attributes) {
   }
 
   //DO collision detection here.
-
-  if (attributes.className) {
-    element.setAttribute("class", attributes.className);
-  }
-  if (attributes.href) {
-    element.setAttribute("href", attributes.href);
-  }
-  if (attributes.width !== undefined) {
-    element.setAttribute("width", attributes.width.toString());
-  }
-  if (attributes.height !== undefined) {
-    element.setAttribute("height", attributes.height.toString());
-  }
-  if (attributes.x !== undefined) {
-    element.setAttribute("x", attributes.x.toString());
-  }
-  if (attributes.y !== undefined) {
-    element.setAttribute("y", attributes.y.toString());
-  }
-  if (attributes.transform) {
-    element.setAttribute("transform", attributes.transform);
-  }
-  if (attributes.dataHealth !== undefined) {
-    element.setAttribute("data-health", attributes.dataHealth.toString());
-  }
-
-  return true;
-}
 
 // Get player movement type to be sent to the BE.
 function updateLocalPlayer(deltaTime) {

@@ -26,7 +26,7 @@ DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
 DONE: fix restart and quit for singlePlayer
 
-
+TODO: Move NPC in game (chase)
 TODO: target select
 TODO: keep distance
 TODO: shoot
@@ -39,6 +39,7 @@ TODO: Move NPC in game (chase)
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
+
 TODO: End game with Score for NPCs > Saturday
 
 
