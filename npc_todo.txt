@@ -23,13 +23,15 @@ DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
 
 
+
+
 TODO: single player reload of match. --> Bug starting positions can overlap  > 
 TODO: check if single player restart --> leaves the Ids intact
 TODO: Hard code player start position > sunday
+TODO: When restarts, need to restart the singlePlayer Array positions as well.
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
 
 TODO: add NPC brain to to the game element >switch case > Saturday
-
 TODO: remove NPC brain from the game
 
 TODO: Move NPC in game (chase)

@@ -99,17 +99,20 @@ export function removeTarget(targetId, singlePlayers) {
 function movePlayer(player, singlePlayers) {
   let moveX = moveSpeed;
   let moveY = moveSpeed;
+  let target = [];
 
   // console.log("Moving player", player);
 
   if (player.target !== "") {
     // move towards the target
     // get the target coordinates
-    let target = getTarget(player.target, singlePlayers);
+    target = getTarget(player.target, singlePlayers);
+
     if (target === null) {
+      console.log("target is null");
       return;
     }
-    console.log("target X: ", target.x, "Y:", target.y);
+
     let x = player.x - target.x;
     let y = player.y - target.y;
     // Check the
@@ -137,6 +140,11 @@ function movePlayer(player, singlePlayers) {
 
     let playerElement = document.getElementById(player.playerId);
 
+    if (!playerElement) {
+      console.error(`Element with ID "${player.playerId}" not found.`);
+      return;
+    }
+
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
   }
@@ -145,11 +153,14 @@ function movePlayer(player, singlePlayers) {
 }
 
 function getTarget(targetId, singlePlayers) {
-  const target = singlePlayers.find((player) => player.playerId === targetId);
-  if (target) {
-    console.log("player to move to", target);
-    return target;
+  const targetPlayer = singlePlayers.find((player) => player.playerId === targetId);
+
+  if (targetPlayer) {
+    // console.log("player returning to get target", targetPlayer);
+    return targetPlayer;
   }
+
+  console.log("No player found with targetId:", targetId);
   return null;
 }
 
