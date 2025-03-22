@@ -7,6 +7,8 @@ DONE: bullets are not drawing.
 TODO: number of hits is wrong.
 DONE: make collision boxes smaller
 DONE Hard code player start position > sunday
+TODO: on restart the bottom players are turned wrong 
+DONE: the first player spawns on the second.
 
 
 // Micro Tasks
@@ -22,15 +24,8 @@ DONE: the kick from the same browser will kill the active and allowed connection
 DONE: Draw NPC's to game
 DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
+DONE: fix restart and quit for singlePlayer
 
-
-
-TODO: fix restart and quit for singlePlayer
-
-
-
-
-TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
 
 TODO: target select
 TODO: keep distance
@@ -39,6 +34,7 @@ TODO: collisions
 TODO: add NPC brain to to the game element >switch case > Saturday
 TODO: remove NPC brain from the game
 
+TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
 TODO: Move NPC in game (chase)
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()

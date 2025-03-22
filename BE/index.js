@@ -109,10 +109,9 @@ server.on("connection", (ws) => {
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
       singlePlayers = data.players;
-      console.log("Single Players", singlePlayers);
       // gameRunning = true;
       singlePlayers.forEach((player, i) => {
-        addNewNpcPlayer(player);
+        addNewNpcPlayer(player,i);
         console.log("Tank has been spawned", player.name);
       });
       setTimeout(() => {
@@ -274,10 +273,6 @@ function broadcast(data) {
   });
 }
 
-// function broadcastPlayers() {
-//   broadcast({ type: "gameState", players });
-// }
-
 function broadcastLobby() {
   console.log("Broadcasting Lobby players in lobby", players.length); // It gets undefined.
   broadcast({ type: "gameState", players: getPlayersWithoutWs() });
@@ -327,7 +322,7 @@ function timerOperations(timerSwitch) {
 }
 
 // SINGLE PLAYER MODE PLAYER CREATION
-function addNewNpcPlayer(singlePlayer) {
+function addNewNpcPlayer(singlePlayer,i) {
   // TODO : Implement the spawn points for the single player mode, hard code them
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
@@ -337,17 +332,19 @@ function addNewNpcPlayer(singlePlayer) {
     { x: 1314, y: 708 }, // always player 4
   ];
 
+  const playerIndex = i // Get the current number of players
+  console.log("Player Index, as from the singPlayer", i);
+
+  const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
+  console.log("Spawn Point", spawnPoint, "for player:", playerId);
+
   players[playerId] = {
     playerId: playerId,
     name: singlePlayer.name,
-    x: spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
-    y: spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
+    x: spawnPoint.x,
+    y: spawnPoint.y,
     hp: 100,
-    direction:
-      spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
-        ? "down"
-        : "up",
-    // ws,
+    direction: spawnPoint.y < 100 ? "down" : "up",
   };
   playerCounter++;
   console.log("Player object ", players[playerId]);
