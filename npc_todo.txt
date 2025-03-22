@@ -6,6 +6,7 @@ TODO: does not reset the ws. once game is quit
 DONE: bullets are not drawing.
 TODO: number of hits is wrong.
 DONE: make collision boxes smaller
+DONE Hard code player start position > sunday
 
 
 // Micro Tasks
@@ -24,13 +25,17 @@ DONE: NPC ids work for new game and after quit game
 
 
 
+TODO: fix restart and quit for singlePlayer
 
-TODO: single player reload of match. --> Bug starting positions can overlap  > 
-TODO: check if single player restart --> leaves the Ids intact
-TODO: Hard code player start position > sunday
-TODO: When restarts, need to restart the singlePlayer Array positions as well.
+
+
+
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
 
+TODO: target select
+TODO: keep distance
+TODO: shoot
+TODO: collisions
 TODO: add NPC brain to to the game element >switch case > Saturday
 TODO: remove NPC brain from the game
 
@@ -38,7 +43,6 @@ TODO: Move NPC in game (chase)
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
-
 TODO: End game with Score for NPCs > Saturday
 
 

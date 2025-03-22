@@ -106,3 +106,16 @@ export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   })
   return singlePlayers;
 }
+
+export function resetSinglePlayers(singlePlayers) {
+  singlePlayers.forEach((player) => {
+    player.x = 0;
+    player.y = 0;
+    player.hp = 100;
+    player.rotation = 0;
+    player.score = 0;
+    player.target = "";
+    player.actionSequence = [];
+  })
+  return singlePlayers;
+}

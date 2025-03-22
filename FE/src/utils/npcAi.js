@@ -145,15 +145,17 @@ function movePlayer(player, singlePlayers) {
       return;
     }
 
-    playerElement.setAttribute("x", player.x.toString());
-    playerElement.setAttribute("y", player.y.toString());
+    // playerElement.setAttribute("x", player.x.toString());
+    // playerElement.setAttribute("y", player.y.toString());
   }
 
   return player;
 }
 
 function getTarget(targetId, singlePlayers) {
-  const targetPlayer = singlePlayers.find((player) => player.playerId === targetId);
+  const targetPlayer = singlePlayers.find(
+    (player) => player.playerId === targetId
+  );
 
   if (targetPlayer) {
     // console.log("player returning to get target", targetPlayer);
@@ -194,7 +196,6 @@ function sendPlayerMove(x, y, direction, rotation, playerId) {
 
 function setElementAttributesById(id, attributes) {
   const element = document.getElementById(id);
-
   if (!element) {
     console.error(`Element with ID "${id}" not found.`);
     return false;

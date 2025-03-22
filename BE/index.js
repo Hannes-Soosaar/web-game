@@ -25,7 +25,7 @@ setInterval(() => {
     if (remainingTime == 0) {
       timer.resetTimer();
     }
-    console.log("Time Remaining", remainingTime);
+    // console.log("Time Remaining", remainingTime);
     broadcast({ type: "time", remainingTime, activePlayers }); // send the time to the front end if -1 meaning the timer is not running, this sends also the active player data we are interested in the health and score
   }
 }, 1000);
@@ -76,7 +76,7 @@ server.on("connection", (ws) => {
   } else {
     const playerIndex = Object.keys(players).length; // Get the current number of players
     const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
-
+    console.log("Spawn Point", spawnPoint, "for player:", playerId);
     players[playerId] = {
       playerId: playerId,
       name: null,
@@ -105,10 +105,11 @@ server.on("connection", (ws) => {
         singlePlayer = false;
       }
     }
-
+    // SINGLE PLAYER MODE
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
       singlePlayers = data.players;
+      console.log("Single Players", singlePlayers);
       // gameRunning = true;
       singlePlayers.forEach((player, i) => {
         addNewNpcPlayer(player);
@@ -157,8 +158,7 @@ server.on("connection", (ws) => {
 
     // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
-      //TODO: Implement this for the single player mode
-      // console.log("Next Round");
+      console.log("Next Round");
       activePlayers = []; // clear the active players
       let playersWithoutWs = getPlayersWithoutWs();
       broadcast({
@@ -167,6 +167,8 @@ server.on("connection", (ws) => {
         fullReset: data.fullReset,
         resetBy: data.resetBy,
       });
+
+      //TODO: start the next round
     }
 
     if (data.type === "sendPauseGame") {

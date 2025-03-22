@@ -14,7 +14,11 @@ import {
   displayScoreboard,
   updateScoreboard,
 } from "./elements/scoreboard.js";
-import { initializePlayers, setSinglePlayerPlayerId } from "./src/npc.js";
+import {
+  initializePlayers,
+  resetSinglePlayers,
+  setSinglePlayerPlayerId,
+} from "./src/npc.js";
 import { displayPause, removePause } from "./elements/pause.js";
 import {
   displayGameModeMenu,
@@ -483,6 +487,10 @@ ws.onmessage = (event) => {
       alert(`Game was restarted by player: ${data.resetBy}`);
     }
     isRoundOver = true;
+
+    if (isSinglePlayer) {
+      console.log("single players after reset", singlePlayers);
+    }
   }
 };
 
@@ -535,7 +543,6 @@ function startNextRound() {
     .forEach((player) => player.remove());
   health = 100;
   updateHUD(score, health, time, playerName);
-
   const playerData = [
     { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
     { href: "./images/player2tank.png", x: 30, y: 30, rotation: 0 },
@@ -1110,6 +1117,7 @@ function handlePauseAction(action) {
         resetBy: playerName,
       })
     );
+    singlePlayers = resetSinglePlayers(singlePlayers);
     ws.send(JSON.stringify({ type: "timer", status: "reset" }));
   }
   if (action === "quit") {
