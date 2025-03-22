@@ -25,21 +25,25 @@ DONE: Draw NPC's to game
 DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
 DONE: fix restart and quit for singlePlayer
+DONE: Move NPC in game (chase) works for two players without collision detection
+DONE: Move NPC in game (chase) >BUG>  gets stuck on obstacles
 
-TODO: Move NPC in game (chase) works for two players without colliding.
 
 
-TODO: keep distance > Semi done
+TODO: keep distance > Semi done > 
 
 TODO: shoot
-TODO: collisions > bounds
-TODO: collisions > objects
+
+TODO: collisions > bounds > might get stuck
+
+TODO: collisions > objects > gets stuck needs push back
 
 TODO: add NPC brain to to the game element >switch case > Saturday
+
 TODO: remove NPC brain from the game
 
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
-TODO: Move NPC in game (chase)
+
 TODO: Unload NPC movement object
 TODO: Avoid obstacles in game ()
 TODO: Shoot NPC in game ()
