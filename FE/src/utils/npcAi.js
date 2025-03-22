@@ -157,7 +157,7 @@ function movePlayer(player, singlePlayers) {
       console.log("enemy below moving down ", player.y);
       player.direction = "down";
       player.rotation = -180;
-      newY -= moveY;
+      newY += moveY;
       console.log("newY", newY);
     }
     if (y > 0 && !inRange) {
@@ -176,8 +176,6 @@ function movePlayer(player, singlePlayers) {
       return player; // does not move the player
     }
 
-    newY = parseFloat(newY);
-    newX = parseFloat(newX);
     console.log("newX Parsed to Float X:", newX);
 
     let playerElement = document.getElementById(player.playerId);
@@ -194,13 +192,13 @@ function movePlayer(player, singlePlayers) {
 
     console.log("Set player x", player.x);
     console.log("Set player y", player.y);
-    console.log("Set player rotation", player.rotation);
+    // console.log("Set player rotation", player.rotation);
 
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
     playerElement.setAttribute(
       "transform",
-      `rotate(${player.rotation}${player.x + C.PLAYER_CENTER_X}${
+      `rotate(${player.rotation} ${player.x + C.PLAYER_CENTER_X} ${
         player.y + C.PLAYER_CENTER_Y
       })`
     );
