@@ -26,7 +26,7 @@ DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
 DONE: fix restart and quit for singlePlayer
 
-TODO: Move NPC in game (chase) works for two players without colisons.
+TODO: Move NPC in game (chase) works for two players without colliding.
 
 
 TODO: keep distance > Semi done

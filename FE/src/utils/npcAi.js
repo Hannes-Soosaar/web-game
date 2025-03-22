@@ -94,6 +94,7 @@ function movePlayer(player, singlePlayers) {
   let moveX = moveSpeed;
   let moveY = moveSpeed;
   let target = [];
+  console.log("Calculating move for:", player);
 
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
@@ -113,67 +114,71 @@ function movePlayer(player, singlePlayers) {
     let inRange = false;
 
     let distance = Math.sqrt(x * x + y * y);
-    console.log("distance", distance);
+
+    if (Math.abs(y) < 5) {
+      console.log("centered on y ");
+      //  can fire left or right
+    }
+    if (Math.abs(x) < 5) {
+      console.log("centered on x axis");
+      // can fire up or down
+    }
 
     if (distance < attackRange) {
       inRange = true;
       console.log("at range do nothing");
     }
-    console.log("Player: ", player.playerId, "Target: ", target.playerId);
+
+    console.log(
+      "Player: ",
+      player.playerId,
+      "Target: ",
+      target.playerId,
+      "Distance: ",
+      distance
+    );
     if (x < 0 && !inRange) {
       console.log("enemy on the right  moving right ", player.x);
       player.rotation = 90;
       player.direction = "right";
       newX += moveX;
+      console.log("newX", newX);
     }
+
     if (x > 0 && !inRange) {
       console.log("enemy on the  left  moving right ", player.x);
       player.rotation = -90;
       player.direction = "left";
       newX -= moveX;
+      console.log("newX", newX);
     }
-    if (x === target.x) {
-      console.log("centered on x axis and in range");
-      newX = player.x; // does not move on the x axis
-    }
+
     if (y < 0 && !inRange) {
       console.log("enemy below moving down ", player.y);
       player.direction = "down";
       player.rotation = -180;
-      newY += moveY;
+      newY -= moveY;
+      console.log("newY", newY);
     }
     if (y > 0 && !inRange) {
       console.log("enemy above moving up ", player.y);
       player.direction = "up";
       player.rotation = 0;
-      console.log("player y last", player.y);
-      console.log("moveY moving up ", moveY);
       newY -= moveY;
-    }
-    if (y === target.y) {
-      console.log("centered on y axis and in range");
-      newY = player.y; // does not move on the y axis
-      // direction of the player
+      console.log("newY", newY);
     }
 
     // Check collision
     if (isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
       console.log("collision detected");
-      newX += moveSpeed;
-      newY += moveSpeed;
+      // newX += moveSpeed;
+      // newY += moveSpeed;
+      return player; // does not move the player
     }
 
-    if (isOutOfBoundsX(newX)) {
-      console.log("out of bounds x");
-      newX = player.x; // does not move the X axis
-    }
-
-    if (isOutOfBoundsY(newY)) {
-      console.log("out of bounds x");
-      newY = player.y; // does not move the Y axis
-    }
-
-    // Check out of bounds
+    newY = parseFloat(newY);
+    newX = parseFloat(newX);
+    console.log("newX Parsed to Float X:", newX);
 
     let playerElement = document.getElementById(player.playerId);
 
@@ -183,14 +188,24 @@ function movePlayer(player, singlePlayers) {
     }
     console.log("newX", newX);
     console.log("newY", newY);
-    player.x = newX;
-    player.y = newY;
+
+    player.x = isOutOfBoundsX(newX); // sets the x coordinate on the player element  set the value to bounds
+    player.y = isOutOfBoundsY(newY); // sets the y coordinate on the player element set the value to bounds
+
+    console.log("Set player x", player.x);
+    console.log("Set player y", player.y);
+    console.log("Set player rotation", player.rotation);
+
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
-    // playerElement.setAttribute("transform", `rotate(${player.rotation})`);
-    playerElement.setAttribute("direction", player.direction);
+    playerElement.setAttribute(
+      "transform",
+      `rotate(${player.rotation}${player.x + C.PLAYER_CENTER_X}${
+        player.y + C.PLAYER_CENTER_Y
+      })`
+    );
+    // playerElement.setAttribute("direction", player.direction);
   }
-
   return player;
 }
 
@@ -198,23 +213,13 @@ function getTarget(targetId, singlePlayers) {
   const targetPlayer = singlePlayers.find(
     (player) => player.playerId === targetId
   );
-
   if (targetPlayer) {
     // console.log("player returning to get target", targetPlayer);
     return targetPlayer;
   }
-
   console.log("No player found with targetId:", targetId);
   return null;
 }
-
-function moveLeft() {}
-
-function moveRight() {}
-
-function moveUp() {}
-
-function moveDown() {}
 
 // Move use counter  60  move is 1 second
 /**

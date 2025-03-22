@@ -90,7 +90,7 @@ server.on("connection", (ws) => {
 
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
 
-  // It will brodcast the player data but only the real player
+  // It will broadcast the player data but only the real player
   broadcastLobby();
 
   ws.on("message", (message) => {

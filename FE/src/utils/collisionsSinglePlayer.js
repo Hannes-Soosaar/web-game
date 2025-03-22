@@ -66,9 +66,17 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
 }
 
 export function isOutOfBoundsY(value) {
-  return Math.max(0, Math.min(C.GAME_HEIGHT - C.PLAYER_SIZE_Y, value));
+  console.log("isOutOfBoundsY", value);
+  console.log("C.GAME_HEIGHT:", C.ARENA_SIZE_X);
+  console.log("C.PLAYER_SIZE_Y:", C.PLAYER_SIZE_Y);
+
+  console.log(Math.max(0, Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, value)));
+
+  return Math.max(0, Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, value));
 }
 
 export function isOutOfBoundsX(value) {
-  return Math.max(0, Math.min(C.GAME_WIDTH - C.PLAYER_SIZE_X, value));
+  console.log("isOutOfBoundsX", value);
+  console.log(Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value)));
+  return Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value));
 }
