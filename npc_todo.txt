@@ -26,11 +26,15 @@ DONE: add NPC to the game
 DONE: NPC ids work for new game and after quit game
 DONE: fix restart and quit for singlePlayer
 
-TODO: Move NPC in game (chase)
-TODO: target select
-TODO: keep distance
+TODO: Move NPC in game (chase) works for two players without colisons.
+
+
+TODO: keep distance > Semi done
+
 TODO: shoot
-TODO: collisions
+TODO: collisions > bounds
+TODO: collisions > objects
+
 TODO: add NPC brain to to the game element >switch case > Saturday
 TODO: remove NPC brain from the game
 
@@ -52,6 +56,8 @@ DONE: You'll need to implement additional functionality which toggles between si
 DONE: When offline mode is enabled, only the lead player can play against computer-controlled virtual opponents. Whether the lead player's computer is connected to the internet or not, incoming connections from additional players must be refused.
 DONE: Allow the lead player to customize the behavior and characteristics of each virtual opponents. This can include specific strategies, speed, strength, rate of success etc.
 DONE: The lead player currently has a menu screen which has functionality to start games.
+DONE: target select
+
 
 
 TODO: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)

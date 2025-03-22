@@ -501,7 +501,7 @@ ws.onerror = (error) => {
 };
 
 let lastTime = performance.now();
-const targetFPS = 60;
+const targetFPS = 1; // 5 FPS for now
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -652,16 +652,6 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keyup", (e) => {
   keys[e.key] = false;
 });
-
-// function isColliding(x, y, width, height) {
-//   let obstacles = document.querySelectorAll(".obstacle"); // Select only obstacles
-//   for (let obstacle of obstacles) {
-//     if (checkRectCollision(x, y, width, height, obstacle)) {
-//       return true;
-//     }
-//   }
-//   return false;
-// }
 
 function isColliding(x, y, width, height) {
   for (const obstacle of obstacleHitBoxes) {

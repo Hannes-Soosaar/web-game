@@ -1,6 +1,13 @@
 // holds the logic for AI movement and actions
 // the health and score will be handled in the index file.
 // create a map that holds the logic that the NPC will follow until the next move
+
+import { C } from "../constants.js";
+import {
+  isColliding,
+  isOutOfBoundsX,
+  isOutOfBoundsY,
+} from "../utils/collisionsSinglePlayer.js";
 let counter = 0;
 const moveSpeed = 2;
 const diagonalMoveSpeed = 1.5;
@@ -94,16 +101,21 @@ function movePlayer(player, singlePlayers) {
       console.log("target is null");
       return;
     }
-
+    // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
+    // holds the new coordinate to move to if OK to move. saves and implements the new coordinates.
+    let newX = player.x;
+    let newY = player.y;
+
+    //TODO: based on the input from the second option change the  attack range.
     let attackRange = 300;
     let inRange = false;
 
     let distance = Math.sqrt(x * x + y * y);
     console.log("distance", distance);
+
     if (distance < attackRange) {
-      // at range do nothing
       inRange = true;
       console.log("at range do nothing");
     }
@@ -112,38 +124,55 @@ function movePlayer(player, singlePlayers) {
       console.log("enemy on the right  moving right ", player.x);
       player.rotation = 90;
       player.direction = "right";
-      player.x += moveX;
+      newX += moveX;
     }
     if (x > 0 && !inRange) {
       console.log("enemy on the  left  moving right ", player.x);
       player.rotation = -90;
       player.direction = "left";
-      player.x -= moveX;
+      newX -= moveX;
     }
     if (x === target.x) {
       console.log("centered on x axis and in range");
-      player.x = player.x; // does not move on the x axis
+      newX = player.x; // does not move on the x axis
     }
     if (y < 0 && !inRange) {
       console.log("enemy below moving down ", player.y);
       player.direction = "down";
       player.rotation = -180;
-      player.y += moveY;
+      newY += moveY;
     }
     if (y > 0 && !inRange) {
       console.log("enemy above moving up ", player.y);
       player.direction = "up";
       player.rotation = 0;
-      player.y -= moveY;
+      console.log("player y last", player.y);
+      console.log("moveY moving up ", moveY);
+      newY -= moveY;
     }
     if (y === target.y) {
       console.log("centered on y axis and in range");
-      player.y = player.y; // does not move on the y axis
+      newY = player.y; // does not move on the y axis
       // direction of the player
     }
 
     // Check collision
-    
+    if (isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
+      console.log("collision detected");
+      newX += moveSpeed;
+      newY += moveSpeed;
+    }
+
+    if (isOutOfBoundsX(newX)) {
+      console.log("out of bounds x");
+      newX = player.x; // does not move the X axis
+    }
+
+    if (isOutOfBoundsY(newY)) {
+      console.log("out of bounds x");
+      newY = player.y; // does not move the Y axis
+    }
+
     // Check out of bounds
 
     let playerElement = document.getElementById(player.playerId);
@@ -152,12 +181,14 @@ function movePlayer(player, singlePlayers) {
       console.error(`Element with ID "${player.playerId}" not found.`);
       return;
     }
-
+    console.log("newX", newX);
+    console.log("newY", newY);
+    player.x = newX;
+    player.y = newY;
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
     // playerElement.setAttribute("transform", `rotate(${player.rotation})`);
-    playerElement.setAttribute("direction", player.direction)
-
+    playerElement.setAttribute("direction", player.direction);
   }
 
   return player;
@@ -214,40 +245,40 @@ function setElementAttributesById(id, attributes) {
 
   //DO collision detection here.
 
-// Get player movement type to be sent to the BE.
-function updateLocalPlayer(deltaTime) {
-  const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);
-  const diagonalMoveSpeed = (C.DIAGONAL_MOVE_SPEED * deltaTime) / (1000 / 60);
-  // Handle diagonal movement first (since it's the higher-priority check)
-  if ((keys.ArrowUp && keys.ArrowLeft) || (keys.w && keys.a)) {
-    // Moves up-left
-    sendPlayerMove(-diagonalMoveSpeed, -diagonalMoveSpeed, "upleft", -45);
-  } else if ((keys.ArrowUp && keys.ArrowRight) || (keys.w && keys.d)) {
-    // Moves up-right
-    sendPlayerMove(diagonalMoveSpeed, -diagonalMoveSpeed, "upright", 45);
-  } else if ((keys.ArrowDown && keys.ArrowLeft) || (keys.s && keys.a)) {
-    // Moves down-left
-    sendPlayerMove(-diagonalMoveSpeed, diagonalMoveSpeed, "downleft", -135);
-  } else if ((keys.ArrowDown && keys.ArrowRight) || (keys.s && keys.d)) {
-    // Moves down-right
-    sendPlayerMove(diagonalMoveSpeed, diagonalMoveSpeed, "downright", 135);
-  }
-  // Now handle the regular movement (up, down, left, right, angle)
-  else if (keys.ArrowUp || keys.w) {
-    // Moves up
-    sendPlayerMove(0, -moveSpeed, "up", 0);
-  } else if (keys.ArrowDown || keys.s) {
-    // Moves down
-    sendPlayerMove(0, moveSpeed, "down", 180);
-  } else if (keys.ArrowLeft || keys.a) {
-    // Moves left
-    sendPlayerMove(-moveSpeed, 0, "left", -90);
-  } else if (keys.ArrowRight || keys.d) {
-    // Moves right
-    sendPlayerMove(moveSpeed, 0, "right", 90);
+  // Get player movement type to be sent to the BE.
+  function updateLocalPlayer(deltaTime) {
+    const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);
+    const diagonalMoveSpeed = (C.DIAGONAL_MOVE_SPEED * deltaTime) / (1000 / 60);
+    // Handle diagonal movement first (since it's the higher-priority check)
+    if ((keys.ArrowUp && keys.ArrowLeft) || (keys.w && keys.a)) {
+      // Moves up-left
+      sendPlayerMove(-diagonalMoveSpeed, -diagonalMoveSpeed, "upleft", -45);
+    } else if ((keys.ArrowUp && keys.ArrowRight) || (keys.w && keys.d)) {
+      // Moves up-right
+      sendPlayerMove(diagonalMoveSpeed, -diagonalMoveSpeed, "upright", 45);
+    } else if ((keys.ArrowDown && keys.ArrowLeft) || (keys.s && keys.a)) {
+      // Moves down-left
+      sendPlayerMove(-diagonalMoveSpeed, diagonalMoveSpeed, "downleft", -135);
+    } else if ((keys.ArrowDown && keys.ArrowRight) || (keys.s && keys.d)) {
+      // Moves down-right
+      sendPlayerMove(diagonalMoveSpeed, diagonalMoveSpeed, "downright", 135);
+    }
+    // Now handle the regular movement (up, down, left, right, angle)
+    else if (keys.ArrowUp || keys.w) {
+      // Moves up
+      sendPlayerMove(0, -moveSpeed, "up", 0);
+    } else if (keys.ArrowDown || keys.s) {
+      // Moves down
+      sendPlayerMove(0, moveSpeed, "down", 180);
+    } else if (keys.ArrowLeft || keys.a) {
+      // Moves left
+      sendPlayerMove(-moveSpeed, 0, "left", -90);
+    } else if (keys.ArrowRight || keys.d) {
+      // Moves right
+      sendPlayerMove(moveSpeed, 0, "right", 90);
+    }
   }
 }
-
 // Difficulty 0: Easy player moves towards the player and attacks if in range ( range is close) does no move just tracks the player at medium distance.
 // Difficulty 1: Medium player moves towards the player and attacks if in range (range is medium). after a shot does a random move
 // Difficulty 2: Hard player moves towards the player and attacks if in range (range is far) after a shot does a random move and then takes cover.
