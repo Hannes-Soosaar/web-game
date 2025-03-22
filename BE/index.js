@@ -31,7 +31,6 @@ setInterval(() => {
 }, 1000);
 
 server.on("connection", (ws) => {
-  
   if (singlePlayer && Object.keys(players).length > 0) {
     ws.send(
       JSON.stringify({
@@ -61,18 +60,33 @@ server.on("connection", (ws) => {
     { x: 1314, y: 708 },
   ];
 
-  players[playerId] = {
-    playerId: playerId,
-    name: null,
-    x: spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
-    y: spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
-    hp: 100,
-    direction:
-      spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
-        ? "down"
-        : "up",
-    ws,
-  };
+  if (!singlePlayer) {
+    players[playerId] = {
+      playerId: playerId,
+      name: null,
+      x: spawnPoints[(playerCounter - 1) % spawnPoints.length].x,
+      y: spawnPoints[(playerCounter - 1) % spawnPoints.length].y,
+      hp: 100,
+      direction:
+        spawnPoints[(playerCounter - 1) % spawnPoints.length].y < 100
+          ? "down"
+          : "up",
+      ws,
+    };
+  } else {
+    const playerIndex = Object.keys(players).length; // Get the current number of players
+    const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
+
+    players[playerId] = {
+      playerId: playerId,
+      name: null,
+      x: spawnPoint.x,
+      y: spawnPoint.y,
+      hp: 100,
+      direction: spawnPoint.y < 100 ? "down" : "up",
+      ws,
+    };
+  }
 
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
 
@@ -92,8 +106,6 @@ server.on("connection", (ws) => {
       }
     }
 
-
-    
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
       singlePlayers = data.players;
@@ -102,21 +114,23 @@ server.on("connection", (ws) => {
         addNewNpcPlayer(player);
         console.log("Tank has been spawned", player.name);
       });
-      setTimeout(() => { 
+      setTimeout(() => {
         console.log("broadcasting single player lobby");
         broadcastLobby();
-      },100);
-      broadcast({ type: "singlePlayersToDraw", players: getPlayersWithoutWs()}); 
+      }, 100);
+      broadcast({
+        type: "singlePlayersToDraw",
+        players: getPlayersWithoutWs(),
+      });
     }
 
-    if (data.type === "singlePlayersCreated"){
-
+    if (data.type === "singlePlayersCreated") {
     }
 
     if (data.type === "singlePlayerLoadedFE") {
       gameRunning = true;
       console.log("Single Player Game Started with ", data.players);
-      broadcast({ type: "singlePlayerLoaded"});
+      broadcast({ type: "singlePlayerLoaded" });
     }
 
     if (data.type === "timer") {
@@ -135,11 +149,11 @@ server.on("connection", (ws) => {
 
     if (data.type === "sendUpdateHud") {
       broadcast({
-          type: "updateHud",
-          playerId: data.playerId,
-          healthLost: data.healthLost,
+        type: "updateHud",
+        playerId: data.playerId,
+        healthLost: data.healthLost,
       });
-  }
+    }
 
     // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
@@ -220,7 +234,7 @@ server.on("connection", (ws) => {
     if (data.type === "startGame") {
       gameRunning = true;
       console.log("Game Started");
-      broadcast({ type: "gameStart", players: getPlayersWithoutWs()}); 
+      broadcast({ type: "gameStart", players: getPlayersWithoutWs() });
     }
   });
 
@@ -229,14 +243,14 @@ server.on("connection", (ws) => {
     delete players[playerId];
     console.log("Player Disconnected", playerId);
     if (singlePlayer) {
-      playerCounter --;
+      playerCounter--;
     }
-    players= {};
+    players = {};
     players = {};
     activePlayers = [];
     singlePlayers = {};
     singlePlayer = false; // Reset single-player mode
-  
+
     console.log("Single Player Mode", singlePlayer);
     console.log("All players cleared");
     singlePlayer = false; // reset the single player mode
@@ -312,12 +326,12 @@ function timerOperations(timerSwitch) {
 
 // SINGLE PLAYER MODE PLAYER CREATION
 function addNewNpcPlayer(singlePlayer) {
-// TODO : Implement the spawn points for the single player mode, hard code them
+  // TODO : Implement the spawn points for the single player mode, hard code them
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
-    { x: 1314, y: 30 },    // always player 1
-    { x: 30, y: 30 },     // always player 2
-    { x: 30, y: 708 },    // always player 3
+    { x: 1314, y: 30 }, // always player 1
+    { x: 30, y: 30 }, // always player 2
+    { x: 30, y: 708 }, // always player 3
     { x: 1314, y: 708 }, // always player 4
   ];
 

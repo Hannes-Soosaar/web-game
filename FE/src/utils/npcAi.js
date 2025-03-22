@@ -106,11 +106,10 @@ function movePlayer(player, singlePlayers) {
     // move towards the target
     // get the target coordinates
     let target = getTarget(player.target, singlePlayers);
-    console.log("target X: ", target.x, "Y:", target.y);
     if (target === null) {
       return;
     }
-
+    console.log("target X: ", target.x, "Y:", target.y);
     let x = player.x - target.x;
     let y = player.y - target.y;
     // Check the
@@ -146,12 +145,11 @@ function movePlayer(player, singlePlayers) {
 }
 
 function getTarget(targetId, singlePlayers) {
-  singlePlayers.forEach((player) => {
-    if (player.playerId === targetId) {
-      console.log("player to move to", player);
-      return player;
-    }
-  });
+  const target = singlePlayers.find((player) => player.playerId === targetId);
+  if (target) {
+    console.log("player to move to", target);
+    return target;
+  }
   return null;
 }
 
