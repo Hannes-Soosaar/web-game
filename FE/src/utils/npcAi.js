@@ -97,20 +97,47 @@ export function removeTarget(targetId, singlePlayers) {
 }
 
 function movePlayer(player, singlePlayers) {
+  let moveX = moveSpeed;
+  let moveY = moveSpeed;
+
+  // console.log("Moving player", player);
+
   if (player.target !== "") {
     // move towards the target
     // get the target coordinates
     let target = getTarget(player.target, singlePlayers);
-    let x = target.x - player.x;
-    let y = target.y - player.y;
+    console.log("target X: ", target.x, "Y:", target.y);
+    if (target === null) {
+      return;
+    }
+
+    let x = player.x - target.x;
+    let y = player.y - target.y;
+    // Check the
+
+    if (x < 0) {
+      player.x += moveX;
+    }
+    if (x > 0) {
+      player.x -= moveX;
+    }
+    if (y < 0) {
+      player.y += moveY;
+    }
+    if (y > 0) {
+      player.y -= moveY;
+    }
+
     let distance = Math.sqrt(x * x + y * y);
-    let angle = Math.atan2(y, x);
-    let moveX = Math.cos(angle) * diagonalMoveSpeed;
-    let moveY = Math.sin(angle) * diagonalMoveSpeed;
-    player.x += moveX;
-    player.y += moveY;
+    console.log("distance", distance);
+    if (distance < 100) {
+      // stop the player
+    } else {
+      // move the player
+    }
 
     let playerElement = document.getElementById(player.playerId);
+
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
   }
@@ -119,13 +146,13 @@ function movePlayer(player, singlePlayers) {
 }
 
 function getTarget(targetId, singlePlayers) {
-  let target = {};
-  singlePlayers.forEach((player, index) => {
-    if (player.target === targetId) {
-      target = player;
+  singlePlayers.forEach((player) => {
+    if (player.playerId === targetId) {
+      console.log("player to move to", player);
+      return player;
     }
   });
-  return target;
+  return null;
 }
 
 function moveLeft() {}
