@@ -15,7 +15,8 @@ const moveSpeed = 2;
  * Import the list of single-player NPCs.
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
-export function moveNpc(singlePlayers) {
+export function moveNpc(singlePlayers, deltaTime) {
+  console.log("delta time", deltaTime);
   if (counter === 0) {
     // console.log("single players in the loop", singlePlayers);
     counter++;
@@ -24,7 +25,6 @@ export function moveNpc(singlePlayers) {
     if (index !== 0) {
       singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
       movePlayer(player, singlePlayers);
-      // npcFire(player);
     }
   });
 }
@@ -67,11 +67,57 @@ function movePlayer(player, singlePlayers) {
 
   let moveY = C.MOVE_SPEED;
   let moveDiag = C.DIAGONAL_MOVE_SPEED;
+  let speedCoefficient = 1;
+  let fireAccuracy = 1;
+  let fireAngle = 0;
+  let fireSpeed = 1;
+  let fireAngleAccuracy = 0;
   let isCollidingObjectX = false;
   let isCollidingObjectY = false;
   let isCollidingObjectXY = false;
   let inRange = false;
   let target = [];
+
+  if (player.difficulty === "1") {
+    speedCoefficient = 0.75;
+    fireAccuracy = 0.75;
+    fireAngleAccuracy = 0;
+    fireSpeed = 0.75;
+  } else if (player.difficulty === "2") {
+    speedCoefficient = 1;
+    fireAccuracy = 1;
+    fireAngleAccuracy = 0.75;
+    fireSpeed = 1;
+  } else if (player.difficulty === "3") {
+    speedCoefficient = 1.25;
+    fireAccuracy = 1;
+    fireAngleAccuracy = 1;
+    fireSpeed = 1.25;
+  }
+
+  let fireCoolDown = player.actionSequence.find(
+    (item) => item.name === "actionSequence"
+  ).value;
+
+  if (fireCoolDown < 100) {
+    fireCoolDown.value += fireSpeed;
+  }
+
+  console.log(
+    "difficulty for :",
+    player,
+    "is",
+    player.difficulty,
+    "speed coefficient",
+    speedCoefficient,
+    "fire accuracy",
+    fireAccuracy,
+    "fire angle accuracy",
+    fireAngleAccuracy,
+    "fire speed",
+    fireSpeed
+  );
+
   console.log("Calculating move for:", player);
 
   if (player.target !== "") {
@@ -84,12 +130,11 @@ function movePlayer(player, singlePlayers) {
     let x = player.x - target.x;
     let y = player.y - target.y;
     // holds the new coordinate to move to if OK to move. saves and implements the new coordinates.
-    let newX = player.x;
-    let newY = player.y;
+    // let newX = player.x;
+    // let newY = player.y;
     let centeredOnX = false;
     let centeredOnY = false;
 
-    //TODO: based on the input from the second option change the  attack range.
     let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
     console.log("attack range", attackRange, "for player:", player.playerId);
     let inRange = false;
@@ -114,7 +159,8 @@ function movePlayer(player, singlePlayers) {
     // -x is enemy on right
     // -y is enemy below
     // +y is enemy above
-    // If the player is in range of the target then the npc player will turn twoards the target and attack
+    // If the player is in range of the target then the npc player will turn to the target and attack
+
     if (distance < attackRange) {
       inRange = true;
       if (centeredOnX && y < 10) {
@@ -134,8 +180,6 @@ function movePlayer(player, singlePlayers) {
         player.rotation = -90;
       }
     }
-
-    // Shoot
 
     if (x < 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveDownRight(player);
@@ -166,7 +210,6 @@ function movePlayer(player, singlePlayers) {
     }
 
     // DRAWS THE PLAYER ELEMENT
-
     let playerElement = document.getElementById(player.playerId);
     if (!playerElement) {
       console.error(`Element with ID "${player.playerId}" not found.`);
@@ -182,13 +225,21 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    if (inRange) {
+    if (inRange && fireCoolDown.value === 100) {
       emit("shootNpcBullet", player.playerId, player.direction);
-      inRange = false;
+      player.attributes[0].value = 60;
+      fireCoolDown.value = 0;
     }
   }
   return player;
 }
+
+//
+
+// player.attributes[0]; holds the fire cool down value for the player each pass will reduce the cool-down rate by 1 x difficulty modifier TODO: the bigger the moddifirer the faster the recovery
+// player.attributes[1]; holds the action  "1"- move left, "2"- move right, "3"- move up, "4"- move down, "5"- move up right, "6"- move up left, "7"- move down right, "8"- move down left
+// player.attributes[2]; holds action duration.
+// player.attributes[3]; holds the sequence of actions.
 
 function getTarget(targetId, singlePlayers) {
   const targetPlayer = singlePlayers.find(
@@ -256,7 +307,7 @@ function moveUpLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveRight(player); 
+    return moveRight(player);
     // mover right
   }
   player.x -= C.DIAGONAL_MOVE_SPEED;
@@ -390,7 +441,6 @@ function moveRight(player) {
  * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
  * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
  */
-
 
 export function restartCounter() {
   counter = 0;

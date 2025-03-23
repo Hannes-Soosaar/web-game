@@ -503,7 +503,7 @@ ws.onerror = (error) => {
 };
 
 let lastTime = performance.now();
-const targetFPS = 10; // 10 FPS for now
+const targetFPS = 5; // 5 FPS for now
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -523,7 +523,7 @@ function gameLoop(currentTime) {
       updateLocalPlayer(deltaTime);
       updateBullets(deltaTime);
       if (isSinglePlayer) {
-        moveNpc(singlePlayers);
+        moveNpc(singlePlayers, deltaTime);
       }
     }
 

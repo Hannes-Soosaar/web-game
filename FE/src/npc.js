@@ -103,6 +103,13 @@ export function initializePlayers(playerForms) {
 export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   singlePlayers.forEach((player, index) => {
     player.playerId = playerIdList[index];
+    //Sets the base values for the player actions.
+    player.actionSequence= [
+      {name: "fireRate", value: 100},
+      {name: "action", value: 1},
+      {name: "actionDuration", value: 60},
+      {name: "actionSequence", value: 5638945},
+    ];
   })
   return singlePlayers;
 }
