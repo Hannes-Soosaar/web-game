@@ -5,7 +5,7 @@ DONE: bullets are not drawing.
 TODO: number of hits is wrong.
 DONE: make collision boxes smaller
 DONE Hard code player start position > sunday
-TODO: on restart the bottom players are turned wrong 
+DONE: on restart the bottom players are turned wrong 
 DONE: the first player spawns on the second.
 DONE: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)
 //CHECK 
@@ -43,29 +43,19 @@ DONE: engagement distance
 DONE: rotate to left and right
 DONE: shoot > if in right direction > if in range > if nothing between 
 
-TODO: Avoid obstacles in game () > Crashes
+TODO: Avoid obstacles in game () > Crashes.
+TODO: Limit the shots for the NPC.
+TODO: Handle death.
+TODO: Handle re-spawn target selection.
 
-TODO: Limit the shots for the NPC
-TODO: Handle death
-
-
-TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
-TODO: Unload NPC movement object
-
-TODO: End game with Score for NPCs > Saturday
+TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management.
+TODO: Unload NPC movement object.
+TODO: End game with Score for NPCs > Saturday.
 
 
-
-
-
-
-
-TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (spice up with rnd actions) 
-
+TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-
-TODO: Easy: Weak strategy, occasionally fails to complete its objectives. (charges straight, misses, does not dodge)
-
-TODO: Medium: Good strategy, high chance of implementing their plan. (does a loop after a shot)
-
-TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (keep long distance, goes to cover shoots and goes to cover)
+---
+TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
+TODO: Medium: Good strategy, high chance of implementing their plan. 
+TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives.

@@ -100,3 +100,15 @@ Quitting the game will end the game for everyone and again, a notification with 
 To check the score of opponents, press the "tab" key, this will bring up the scoreboard for 5 seconds.
 
 ## Single player
+
+In the single player mode you can choose to play against up to 3 NPC opponents. With the following difficulty settings
+
+Easy -  slower speed, sometimes forgets to shoot. only shoots, when either left, right, below or above. moves to range and stops.
+Medium - normal speed, always shoots if above or to the side, sometimes shoots when at an angle.
+Hard - faster speed , very accurate always shoots, with a hight rate of fire.
+
+in addition you can choose the engagement distance for each NPC opponent.
+
+Close - 300 du
+Medium - 400 du
+Long - 500 du
