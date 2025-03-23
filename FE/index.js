@@ -27,7 +27,9 @@ import {
 import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
 import { displaySingleMenu, removeSingleMenu } from "./elements/singleMenu.js";
 import { moveNpc, restartCounter } from "./src/utils/npcAi.js";
-
+import { on, emit } from "./src/utils/eventSystem.js";
+// Triggers the shootBullet(pId, direction) function.
+on("shootNpcBullet", shootBullet);
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
 const bulletExplosion = new Audio("./audio/shell_exp.wav");
@@ -688,6 +690,7 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   );
   return isColliding;
 }
+
 // Send player movement to the BE
 function sendPlayerMove(x, y, direction, rotation) {
   let player = document.getElementById(playerId);
@@ -778,7 +781,8 @@ function movePlayer(id, direction, rotation, addX, addY) {
 function shootBullet(pId, direction) {
   if (!direction) return;
   if (pId === playerId) {
-    ws.send(JSON.stringify({ type: "shoot", playerId, direction }));
+    w
+    s.send(JSON.stringify({ type: "shoot", playerId, direction }));
   }
   bulletShot.currentTime = 0;
   bulletShot
