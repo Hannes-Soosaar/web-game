@@ -35,7 +35,7 @@ export function isColliding(x, y, width, height) {
     counter++;
     let collision = checkRectCollision(x, y, width, height, obstacle);
     if (collision !== "0") {
-      console.log("collision type:", collision);
+      console.log("collision type Returned:", collision);
       return collision;
     }
   }
@@ -73,6 +73,8 @@ export function isColliding(x, y, width, height) {
 
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
   // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
+  // Determine if the collision is on the X-axis or Y-axis
+
   const obstacleX = parseFloat(obstacle.x);
   const obstacleY = parseFloat(obstacle.y);
   const obstacleWidth = parseFloat(obstacle.width);
@@ -90,31 +92,33 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
 
   // Check for intersection
   const isColliding = !(
-    objectRight < obstacleLeft ||
-    objectLeft > obstacleRight ||
-    objectBottom < obstacleTop ||
-    objectTop > obstacleBottom
+    objectRight <= obstacleLeft ||
+    objectLeft >= obstacleRight ||
+    objectBottom <= obstacleTop ||
+    objectTop >= obstacleBottom
   );
+
+  const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
+  const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
+
+  console.log("isColliding Check : ", isColliding);
 
   if (!isColliding) {
     return "0"; // No collision
   }
-  // Determine if the collision is on the X-axis or Y-axis
-  const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
-  const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
 
-  if (collisionOnX && !collisionOnY) {
-    return "X"; // Collision on the X-axis
-  } 
-  
-  if (collisionOnY && !collisionOnX) {
-    return "Y"; // Collision on the Y-axis
-  }
-//  TODO: try to understand this.
-  if(collisionOnX && collisionOnY) {
+  if (collisionOnX && collisionOnY) {
     return "XY"; // Collision on both axes
   }
 
+  if (collisionOnX && !collisionOnY) {
+    return "X"; // Collision on the X-axis
+  }
+
+  if (collisionOnY && !collisionOnX) {
+    return "Y"; // Collision on the Y-axis
+  }
+  //  TODO: try to understand this.
 }
 
 export function isOutOfBoundsY(value) {

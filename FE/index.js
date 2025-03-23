@@ -501,7 +501,7 @@ ws.onerror = (error) => {
 };
 
 let lastTime = performance.now();
-const targetFPS = 30; // 30 FPS for now
+const targetFPS = 10; // 10 FPS for now
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
