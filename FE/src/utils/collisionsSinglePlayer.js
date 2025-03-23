@@ -98,6 +98,15 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
     objectTop >= obstacleBottom
   );
 
+  // console.log("objectRight:", objectRight);
+  // console.log("obstacleLeft:", obstacleLeft);
+  // console.log("objectLeft:", objectLeft);
+  // console.log("obstacleRight:", obstacleRight);
+  // console.log("objectBottom:", objectBottom);
+  // console.log("obstacleTop:", obstacleTop);
+  // console.log("objectTop:", objectTop);
+  // console.log("obstacleBottom:", obstacleBottom);
+
   const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
   const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
 
@@ -106,19 +115,15 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   if (!isColliding) {
     return "0"; // No collision
   }
-
   if (collisionOnX && collisionOnY) {
     return "XY"; // Collision on both axes
   }
-
   if (collisionOnX && !collisionOnY) {
     return "X"; // Collision on the X-axis
   }
-
   if (collisionOnY && !collisionOnX) {
     return "Y"; // Collision on the Y-axis
   }
-  //  TODO: try to understand this.
 }
 
 export function isOutOfBoundsY(value) {

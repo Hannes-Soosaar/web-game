@@ -98,10 +98,13 @@ function movePlayer(player, singlePlayers) {
     }
 
     if (distance < attackRange) {
-      inRange = true;
-      console.log("at range do nothing", attackRange);
-      // do nothing
+      inRange = true;ng
     }
+
+
+
+
+
     if (x < 0 && !inRange) {
       player.direction = "right";
       player.rotation = 90;
@@ -112,29 +115,24 @@ function movePlayer(player, singlePlayers) {
         "rotation",
         player.rotation
       );
-      // console.log("newX", newX);
+      console.log("Set player rotation X in Range: ", player.rotation);
     }
 
     if (x > 0 && !inRange) {
-      console.log("enemy on the  left  moving right ", player.x);
+      console.log("enemy on the  left  moving left ", player.x);
       player.direction = "left";
       player.rotation = -90;
       newX -= moveX;
       // console.log("newX", newX);
-      console.log(
-        "enemy on the  left  moving right ",
-        player.x,
-        "rotation",
-        player.rotation
-      );
+      console.log("Set player rotation X in Range: ", player.rotation);
     }
-
     if (y < 0 && !inRange) {
       console.log("enemy below moving down ", player.y);
       player.direction = "down";
       player.rotation = -180;
       newY += moveY;
       // console.log("newY", newY);
+      console.log("Set player rotation Y in Range: ", player.rotation);
     }
     if (y > 0 && !inRange) {
       console.log("enemy above moving up ", player.y);
@@ -142,85 +140,95 @@ function movePlayer(player, singlePlayers) {
       player.rotation = 0;
       newY -= moveY;
       // console.log("newY", newY);
+      console.log("Set player rotation Y in Range: ", player.rotation);
     }
 
     // COLLISION DETECTION
     const collision = isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
     console.log("Collision from check function", collision);
     if (collision !== "0") {
-      // console.log("collision on X");
-      if (collision === "X") {
-        // console.log("collision on X");
-        isCollidingObjectX = true;
-      } else if (collision === "Y") {
-        // console.log("collision on Y");
-        isCollidingObjectY = true;
-      } else if (collision === "XY") {
-        isCollidingObjectXY = true;
-      } else {
-        console.log("no collision");
+      if (isCollidingObjectXY) {
+        if (player.direction === "up") {
+          console.log("enemy below moving down ", player.y);
+          player.direction = "down";
+          player.rotation = -180;
+          newY += moveY;
+          console.log("Set player rotation Collision: ", player.rotation);
+          // move player down and left
+        }
+        if (player.direction === "down") {
+          // move player up and right
+          console.log("enemy above moving up ", player.y);
+          player.direction = "up";
+          player.rotation = 0;
+          newY -= moveY;
+          console.log("Set player rotation Collision: ", player.rotation);
+        }
+        if (player.direction === "left") {
+          player.direction = "right";
+          player.rotation = 90;
+          newX += moveX;
+
+          console.log("Set player rotation Collision: ", player.rotation);
+          // move player right and down
+        }
+        if (player.direction === "right") {
+          console.log("enemy on the  left  moving right ", player.x);
+          player.direction = "left";
+          player.rotation = -90;
+          newX -= moveX;
+          console.log("Set player rotation Collision: ", player.rotation);
+          // move player left and up
+        }
       }
     }
     // COLLISION AVOIDANCE
     // you collided moving
-    if (isCollidingObjectXY) {
-      if (player.direction === "up") {
-        // move player down and left
-      }
-      if (player.direction === "down") {
-        // move player up and right
-      }
-      if (player.direction === "left") {
-        // move player right and down
-      }
-      if (player.direction === "right") {
-        // move player left and up
-      }
-    }
 
-    if (isCollidingObjectX) {
-      console.log("collision on X");
-      if (y < 0 && !inRange) {
-        player.direction = "down";
-        player.rotation = -180;
-        newY += moveY;
-        newX = player.x;
-      }
-      if (y > 0 && !inRange) {
-        player.direction = "up";
-        player.rotation = 0;
-        newY -= moveY;
-        newX = player.x;
-      }
-    }
-    if (isCollidingObjectY) {
-      {
-        console.log("collision on Y");
-        if (x < 0 && !inRange) {
-          player.rotation = 90;
-          player.direction = "right";
-          newX += moveX;
-          newY = player.y;
-        }
-        if (x > 0 && !inRange) {
-          player.rotation = -90;
-          player.direction = "left";
-          newX -= moveX;
-          newY = player.y;
-        }
-      }
-    }
+    // if (isCollidingObjectX) {
+    //   console.log("collision on X");
+    //   if (y < 0 && !inRange) {
+    //     player.direction = "down";
+    //     player.rotation = -180;
+    //     newY += moveY;
+    //     newX = player.x;
+    //   }
+    //   if (y > 0 && !inRange) {
+    //     player.direction = "up";
+    //     player.rotation = 0;
+    //     newY -= moveY;
+    //     newX = player.x;
+    //   }
+    // }
+    // if (isCollidingObjectY) {
+    //   {
+    //     console.log("collision on Y");
+    //     if (x < 0 && !inRange) {
+    //       player.rotation = 90;
+    //       player.direction = "right";
+    //       newX += moveX;
+    //       newY = player.y;
+    //     }
+    //     if (x > 0 && !inRange) {
+    //       player.rotation = -90;
+    //       player.direction = "left";
+    //       newX -= moveX;
+    //       newY = player.y;
+    //     }
+    //   }
+    // }
+
     let playerElement = document.getElementById(player.playerId);
 
     if (!playerElement) {
       console.error(`Element with ID "${player.playerId}" not found.`);
       return;
     }
-    // console.log("newX", newX);
-    // console.log("newY", newY);
+    console.log("newX", newX);
+    console.log("newY", newY);
 
     player.x = isOutOfBoundsX(newX); // sets the x coordinate on the player element  set the value to bounds
-    player.y = isOutOfBoundsY(newY); // sets the y coordinate on the player element set the value to bounds
+    player.y = isOutOfBoundsY(newY); // sets the y coordinate on the player element  set the value to bounds
 
     console.log("Set player x", player.x);
     console.log("Set player y", player.y);
@@ -248,6 +256,7 @@ function movePlayer(player, singlePlayers) {
       })`
     );
   }
+
   isCollidingObjectX = false;
   isCollidingObjectY = false;
   isCollidingObjectXY = false;
@@ -292,41 +301,136 @@ export function removeTarget(targetId, singlePlayers) {
   return singlePlayers;
 }
 
-function movePlayer(id, direction, rotation, addX, addY) {
-  let player = document.getElementById(id);
-  if (id === playerId) {
-    bulletDirection = direction;
-  }
-  // console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
-  if (player === null) {
-    console.log("player not alive, not moving");
-    return;
-  }
-  let currentX = parseFloat(player.getAttribute("x"));
-  let currentY = parseFloat(player.getAttribute("y"));
 
-  let newX = Math.max(
-    0,
-    Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, currentX + addX)
-  );
-  let newY = Math.max(
-    0,
-    Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, currentY + addY)
-  );
-  // **Check if the new position collides with an obstacle**
-  if (!isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
-    player.setAttribute("x", newX);
-    player.setAttribute("y", newY);
-  } else {
-    //console.log("Collision detected! Movement blocked.");
-  }
-  player.setAttribute(
-    "transform",
-    `rotate(${rotation} ${newX + C.PLAYER_SIZE_X / 2} ${
-      newY + C.PLAYER_SIZE_Y / 2
-    })`
-  );
+function moveUpRight(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+   if (collision !== "0") {
+     console.log("Collision detected! Movement blocked.");
+     // move left.
+   }
+    player.x += C.DIAGONAL_MOVE_SPEED;
+    player.y -= C.DIAGONAL_MOVE_SPEED;
+    player.direction = "upright";
+    player.rotation = 45;
+  return player;
 }
+
+function moveUpLeft(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+   if (collision !== "0") {
+     console.log("Collision detected! Movement blocked.");
+     // mover right
+   }
+    player.x -= C.DIAGONAL_MOVE_SPEED;
+    player.y -= C.DIAGONAL_MOVE_SPEED;
+    player.direction = "upleft";
+    player.rotation = -45;
+  return player;
+}
+
+function moveDownRight(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move left
+  }
+  player.x += C.DIAGONAL_MOVE_SPEED;
+  player.y += C.DIAGONAL_MOVE_SPEED;
+  player.direction = "downright";
+  player.rotation = 135;
+  return player
+}
+
+function moveDownLeft(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move right
+  }
+  player.x -= C.DIAGONAL_MOVE_SPEED;
+  player.y += C.DIAGONAL_MOVE_SPEED;
+  player.direction = "downleft";
+  player.rotation = -135;
+  return player;
+}
+
+function moveUp(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move left or right
+  }
+  return player;
+}
+
+function moveDown(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move left or right
+  }
+  return player;
+}
+
+function moveLeft(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move down or up
+  }
+  return player;
+}
+
+function moveRight(player) {
+  let collision= isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+  if (collision !== "0") {
+    console.log("Collision detected! Movement blocked.");
+    // move down or up
+  }
+
+  return player;
+}
+// function movePlayer(id, direction, rotation, addX, addY) {
+//   let player = document.getElementById(id);
+//   if (id === playerId) {
+//     bulletDirection = direction;
+//   }
+//   // console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
+//   if (player === null) {
+//     console.log("player not alive, not moving");
+//     return;
+//   }
+
+// DO not need to do this, it is taken from the player data.
+//   let currentX = parseFloat(player.getAttribute("x"));
+//   let currentY = parseFloat(player.getAttribute("y"));
+
+// Sets the new position to be in the bounds of the arena
+//   let newX = Math.max(
+//     0,
+//     Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, currentX + addX)
+//   );
+//   let newY = Math.max(
+//     0,
+//     Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, currentY + addY)
+
+//   );
+//   // **Check if the new position collides with an obstacle**
+//   if (!isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
+//     player.setAttribute("x", newX);
+//     player.setAttribute("y", newY);
+//   } else {
+//     //console.log("Collision detected! Movement blocked.");
+//   }
+
+//   player.setAttribute(
+//     "transform",
+//     `rotate(${rotation} ${newX + C.PLAYER_SIZE_X / 2} ${
+//       newY + C.PLAYER_SIZE_Y / 2
+//     })`
+//   );
+
+// }
 
 /**
  * Sets attributes for an SVG element by its ID.
