@@ -28,17 +28,50 @@ const obstacleHitBoxes = [
 
 // check when moving the NPC ai
 export function isColliding(x, y, width, height) {
+  console.log("obstacleHitBoxes:", obstacleHitBoxes);
+  let counter = 0;
   for (const obstacle of obstacleHitBoxes) {
-    if (checkRectCollision(x, y, width, height, obstacle)) {
-      return true;
+    console.log("counter:", counter);
+    counter++;
+    let collision = checkRectCollision(x, y, width, height, obstacle);
+    if (collision !== "0") {
+      return collision;
     }
   }
-  return false;
+  return "0";
 }
 
 // TODO: check the collision boxes. and make them smaller
+// function checkRectCollision(x1, y1, width1, height1, obstacle) {
+//   console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
+//   const obstacleX = parseFloat(obstacle.x);
+//   const obstacleY = parseFloat(obstacle.y);
+//   const obstacleWidth = parseFloat(obstacle.width);
+//   const obstacleHeight = parseFloat(obstacle.height);
+
+//   const obstacleLeft = obstacleX;
+//   const obstacleRight = obstacleX + obstacleWidth;
+//   const obstacleTop = obstacleY;
+//   const obstacleBottom = obstacleY + obstacleHeight;
+
+//   const objectLeft = parseFloat(x1);
+//   const objectRight = parseFloat(x1 + width1);
+//   const objectTop = parseFloat(y1);
+//   const objectBottom = parseFloat(y1 + height1);
+
+//   // Check for intersection between the bullet and the obstacle
+//   const isColliding = !(
+//     objectRight < obstacleLeft ||
+//     objectLeft > obstacleRight ||
+//     objectBottom < obstacleTop ||
+//     objectTop > obstacleBottom
+//   );
+
+//   return isColliding;
+// }
+
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
-  console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
+  // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
   const obstacleX = parseFloat(obstacle.x);
   const obstacleY = parseFloat(obstacle.y);
   const obstacleWidth = parseFloat(obstacle.width);
@@ -54,7 +87,7 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const objectTop = parseFloat(y1);
   const objectBottom = parseFloat(y1 + height1);
 
-  // Check for intersection between the bullet and the obstacle
+  // Check for intersection
   const isColliding = !(
     objectRight < obstacleLeft ||
     objectLeft > obstacleRight ||
@@ -62,21 +95,27 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
     objectTop > obstacleBottom
   );
 
-  return isColliding;
+  if (!isColliding) {
+    return "0"; // No collision
+  }
+  // Determine if the collision is on the X-axis or Y-axis
+  const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
+  const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
+
+  if (collisionOnX && !collisionOnY) {
+    return "X"; // Collision on the X-axis
+  } else if (collisionOnY && !collisionOnX) {
+    return "Y"; // Collision on the Y-axis
+  } else {
+    // If both axes are colliding, prioritize returning both axes
+    return "XY"; // Collision on both axes
+  }
 }
 
 export function isOutOfBoundsY(value) {
-  console.log("isOutOfBoundsY", value);
-  console.log("C.GAME_HEIGHT:", C.ARENA_SIZE_X);
-  console.log("C.PLAYER_SIZE_Y:", C.PLAYER_SIZE_Y);
-
-  console.log(Math.max(0, Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, value)));
-
   return Math.max(0, Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, value));
 }
 
 export function isOutOfBoundsX(value) {
-  console.log("isOutOfBoundsX", value);
-  console.log(Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value)));
   return Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value));
 }

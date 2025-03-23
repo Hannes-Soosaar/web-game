@@ -501,7 +501,7 @@ ws.onerror = (error) => {
 };
 
 let lastTime = performance.now();
-const targetFPS = 60; // 5 FPS for now
+const targetFPS = 5; // 5 FPS for now
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -794,6 +794,7 @@ function shootBullet(pId, direction) {
   let velocityX = 0,
     velocityY = 0,
     angle = 0;
+
   switch (direction) {
     case "left":
       bulletX -= 34;

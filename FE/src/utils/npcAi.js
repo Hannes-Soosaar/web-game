@@ -93,6 +93,10 @@ export function removeTarget(targetId, singlePlayers) {
 function movePlayer(player, singlePlayers) {
   let moveX = moveSpeed;
   let moveY = moveSpeed;
+
+  let isCollidingObjectX = false;
+  let isCollidingObjectY = false;
+
   let target = [];
   console.log("Calculating move for:", player);
 
@@ -170,13 +174,67 @@ function movePlayer(player, singlePlayers) {
     }
 
     // Check collision
-    if (isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
-      console.log("collision detected");
+    const collision = isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
+    console.log("Collision from check function", collision);
 
-      return player; // does not move the player
+    if (collision !== "0") {
+      console.log("collision on X");
+      isCollidingObjectX = true;
+      if (collision === "X") {
+        console.log("collision on X");
+        isCollidingObjectX = true;
+      } else if (collision === "Y") {
+        console.log("collision on Y");
+        isCollidingObjectY = true;
+      } else if (collision === "XY") {
+        console.log("collision on XY");
+        //TODO: what should be done here.
+      } else {
+        console.log("no collision");
+      }
+    } else {
+      isCollidingObjectX = false;
+      isCollidingObjectY = false;
     }
 
-    console.log("newX Parsed to Float X:", newX);
+    // Deal with collision  start moving on the opposite axis
+
+    if (isCollidingObjectX) {
+      if (y < 0 && !inRange) {
+        console.log("enemy below moving down ", player.y);
+        player.direction = "down";
+        player.rotation = -180;
+        newY += moveY;
+        newX = player.x;
+        console.log("newY", newY);
+      }
+      if (y > 0 && !inRange) {
+        console.log("enemy above moving up ", player.y);
+        player.direction = "up";
+        player.rotation = 0;
+        newY -= moveY;
+        newX = player.x;
+        console.log("newY", newY);
+      }
+    }
+    if (isCollidingObjectY) {
+      if (x < 0 && !inRange) {
+        console.log("enemy on the right  moving right ", player.x);
+        player.rotation = 90;
+        player.direction = "right";
+        newX += moveX;
+        newY = player.y;
+        console.log("newX", newX);
+      }
+      if (x > 0 && !inRange) {
+        console.log("enemy on the  left  moving right ", player.x);
+        player.rotation = -90;
+        player.direction = "left";
+        newX -= moveX;
+        newY = player.y;
+        console.log("newX", newX);
+      }
+    }
 
     let playerElement = document.getElementById(player.playerId);
 
