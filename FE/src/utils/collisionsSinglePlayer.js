@@ -28,13 +28,14 @@ const obstacleHitBoxes = [
 
 // check when moving the NPC ai
 export function isColliding(x, y, width, height) {
-  console.log("obstacleHitBoxes:", obstacleHitBoxes);
+  // console.log("obstacleHitBoxes:", obstacleHitBoxes);
   let counter = 0;
   for (const obstacle of obstacleHitBoxes) {
-    console.log("counter:", counter);
+    // console.log("counter:", counter);
     counter++;
     let collision = checkRectCollision(x, y, width, height, obstacle);
     if (collision !== "0") {
+      console.log("collision type:", collision);
       return collision;
     }
   }
@@ -104,12 +105,16 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
 
   if (collisionOnX && !collisionOnY) {
     return "X"; // Collision on the X-axis
-  } else if (collisionOnY && !collisionOnX) {
+  } 
+  
+  if (collisionOnY && !collisionOnX) {
     return "Y"; // Collision on the Y-axis
-  } else {
-    // If both axes are colliding, prioritize returning both axes
+  }
+//  TODO: try to understand this.
+  if(collisionOnX && collisionOnY) {
     return "XY"; // Collision on both axes
   }
+
 }
 
 export function isOutOfBoundsY(value) {

@@ -106,7 +106,7 @@ export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   })
   return singlePlayers;
 }
-
+//TODO update to the latest version with the correct amount of fields.
 export function resetSinglePlayers(singlePlayers) {
   singlePlayers.forEach((player) => {
     player.x = 0;

@@ -13,4 +13,5 @@ export const C = {
     NPC_EASY: 1,
     NPC_MEDIUM: 2,
     NPC_HARD: 3,
+    
 };

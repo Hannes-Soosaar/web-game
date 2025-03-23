@@ -9,6 +9,7 @@ DONE: make collision boxes smaller
 DONE Hard code player start position > sunday
 TODO: on restart the bottom players are turned wrong 
 DONE: the first player spawns on the second.
+DONE: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)
 
 
 // Micro Tasks
@@ -27,27 +28,29 @@ DONE: NPC ids work for new game and after quit game
 DONE: fix restart and quit for singlePlayer
 DONE: Move NPC in game (chase) works for two players without collision detection
 DONE: Move NPC in game (chase) >BUG>  gets stuck on obstacles
+DONE: collisions > objects > gets stuck needs push back
+DONE: keep distance > add the different distance
+DONE: engagement distance
 
 
+WIP: rotate to the left or right
 
-TODO: keep distance > Semi done > 
+TODO: rotate to left and right
+TODO: Avoid obstacles in game () > Semi done, moves around the obstacle.
 
-TODO: shoot
+TODO: shoot > if in right direction > if in range > if nothing between 
 
-TODO: collisions > bounds > might get stuck
 
-TODO: collisions > objects > gets stuck needs push back
 
 TODO: add NPC brain to to the game element >switch case > Saturday
-
 TODO: remove NPC brain from the game
 
+
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management
-
 TODO: Unload NPC movement object
-TODO: Avoid obstacles in game ()
-TODO: Shoot NPC in game ()
 
+
+TODO: Shoot NPC in game ()
 TODO: End game with Score for NPCs > Saturday
 
 
@@ -64,9 +67,14 @@ DONE: target select
 
 
 
-TODO: These virtual opponents will need to compete against each other too, and not only play against the real human player. (set target to closest)
+
+
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (spice up with rnd actions) 
+
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
+
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. (charges straight, misses, does not dodge)
-TODO: Medium: Good strategy, high chance of implementing their plan. (keeps medium distance, does a loop after a shot)
+
+TODO: Medium: Good strategy, high chance of implementing their plan. (does a loop after a shot)
+
 TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (keep long distance, goes to cover shoots and goes to cover)

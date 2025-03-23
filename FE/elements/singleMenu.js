@@ -18,10 +18,10 @@ const content = `
         </fieldset>
 
         <fieldset>
-            <legend>Strategy</legend>
-            <label><input type="radio" name="strategy-1" value="3" checked> Aggressive</label>
-            <label><input type="radio" name="strategy-1" value="4"> Cautious</label>
-            <label><input type="radio" name="strategy-1" value="5"> Avoiding</label>
+            <legend>Engagement Distance</legend>
+            <label><input type="radio" name="strategy-1" value="3" checked>Close</label>
+            <label><input type="radio" name="strategy-1" value="4">Medium</label>
+            <label><input type="radio" name="strategy-1" value="5">Long</label>
         </fieldset>
     </div>
 
@@ -31,16 +31,16 @@ const content = `
 
         <fieldset>
             <legend>Difficulty</legend>
-            <label><input type="radio" name="difficulty-2" value="1" checked> Easy</label>
-            <label><input type="radio" name="difficulty-2" value="2"> Medium</label>
-            <label><input type="radio" name="difficulty-2" value="3"> Hard</label>
+            <label><input type="radio" name="difficulty-2" value="1" checked>Easy</label>
+            <label><input type="radio" name="difficulty-2" value="2">Medium</label>
+            <label><input type="radio" name="difficulty-2" value="3">Hard</label>
         </fieldset>
 
         <fieldset>
-            <legend>Strategy</legend>
-            <label><input type="radio" name="strategy-2" value="3" checked> Aggressive</label>
-            <label><input type="radio" name="strategy-2" value="4"> Cautious</label>
-            <label><input type="radio" name="strategy-2" value="5"> Avoiding</label>
+            <legend>Engagement Distance</legend>
+            <label><input type="radio" name="strategy-2" value="3" checked>Close</label>
+            <label><input type="radio" name="strategy-2" value="4">Medium</label>
+            <label><input type="radio" name="strategy-2" value="5">Long</label>
         </fieldset>
     </div>
 
@@ -50,16 +50,16 @@ const content = `
 
         <fieldset>
             <legend>Difficulty</legend>
-            <label><input type="radio" name="difficulty-3" value="1" checked> Easy</label>
-            <label><input type="radio" name="difficulty-3" value="2"> Medium</label>
-            <label><input type="radio" name="difficulty-3" value="3"> Hard</label>
+            <label><input type="radio" name="difficulty-3" value="1" checked>Easy</label>
+            <label><input type="radio" name="difficulty-3" value="2">Medium</label>
+            <label><input type="radio" name="difficulty-3" value="3">Hard</label>
         </fieldset>
 
         <fieldset>
-            <legend>Strategy</legend>
-            <label><input type="radio" name="strategy-3" value="3" checked> Aggressive</label>
-            <label><input type="radio" name="strategy-3" value="4"> Cautious</label>
-            <label><input type="radio" name="strategy-3" value="5"> Avoiding</label>
+            <legend>Engagement Distance</legend>
+            <label><input type="radio" name="strategy-3" value="3" checked>Close</label>
+            <label><input type="radio" name="strategy-3" value="4">Medium</label>
+            <label><input type="radio" name="strategy-3" value="5">Long</label>
         </fieldset>
     </div>
 

@@ -10,7 +10,7 @@ import {
 } from "../utils/collisionsSinglePlayer.js";
 let counter = 0;
 const moveSpeed = 2;
-const diagonalMoveSpeed = 1.5;
+// const diagonalMoveSpeed = 1.5;
 
 /**
  * Import the list of single-player NPCs.
@@ -18,21 +18,16 @@ const diagonalMoveSpeed = 1.5;
  */
 export function moveNpc(singlePlayers) {
   if (counter === 0) {
-    console.log("single players in the loop", singlePlayers);
+    // console.log("single players in the loop", singlePlayers);
     counter++;
   }
   singlePlayers.forEach((player, index) => {
-    // skip the first player that is the user
     if (index !== 0) {
       singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
       movePlayer(player, singlePlayers);
       // npcFire(player);
     }
   });
-}
-
-export function restartCounter() {
-  counter = 0;
 }
 
 function selectTarget(npcPlayerId, singlePlayers) {
@@ -49,7 +44,6 @@ function selectTarget(npcPlayerId, singlePlayers) {
       }
     }
   });
-
   // if no target set a target
   singlePlayers.forEach((player, index) => {
     if (player.playerId !== npcPlayerId) {
@@ -64,39 +58,13 @@ function selectTarget(npcPlayerId, singlePlayers) {
   return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
-function getTargetDistance(npcPlayerObject, player) {
-  let x = npcPlayerObject.x - player.x;
-  let y = npcPlayerObject.y - player.y;
-  let distance = Math.sqrt(x * x + y * y);
-  return distance;
-}
-
-function setNPCTarget(targetId, npcPlayerId, singlePlayers) {
-  singlePlayers.forEach((player, index) => {
-    if (player.playerId === npcPlayerId) {
-      singlePlayers[index].target = targetId;
-    }
-  });
-  return singlePlayers;
-}
-
-// removes the target from the player
-export function removeTarget(targetId, singlePlayers) {
-  singlePlayers.forEach((player, index) => {
-    if (player.target === targetId) {
-      singlePlayers[index].target = "";
-    }
-  });
-  return singlePlayers;
-}
-
 function movePlayer(player, singlePlayers) {
   let moveX = moveSpeed;
   let moveY = moveSpeed;
-
+  let moveDiag = C.DIAGONAL_MOVE_SPEED;
   let isCollidingObjectX = false;
   let isCollidingObjectY = false;
-
+  let isCollidingObjectXY = false;
   let target = [];
   console.log("Calculating move for:", player);
 
@@ -114,7 +82,8 @@ function movePlayer(player, singlePlayers) {
     let newY = player.y;
 
     //TODO: based on the input from the second option change the  attack range.
-    let attackRange = 300;
+    let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
+    console.log("attack range", attackRange, "for player:", player.playerId);
     let inRange = false;
 
     let distance = Math.sqrt(x * x + y * y);
@@ -130,7 +99,7 @@ function movePlayer(player, singlePlayers) {
 
     if (distance < attackRange) {
       inRange = true;
-      console.log("at range do nothing");
+      console.log("at range do nothing", attackRange);
       // do nothing
     }
 
@@ -142,97 +111,96 @@ function movePlayer(player, singlePlayers) {
       "Distance: ",
       distance
     );
+
     if (x < 0 && !inRange) {
-      console.log("enemy on the right  moving right ", player.x);
-      player.rotation = 90;
       player.direction = "right";
+      player.rotation = 90;
       newX += moveX;
-      console.log("newX", newX);
+      console.log(
+        "enemy on the right  moving right ",
+        player.x,
+        "rotation",
+        player.rotation
+      );
+      // console.log("newX", newX);
     }
 
     if (x > 0 && !inRange) {
       console.log("enemy on the  left  moving right ", player.x);
-      player.rotation = -90;
       player.direction = "left";
+      player.rotation = -90;
       newX -= moveX;
-      console.log("newX", newX);
+      // console.log("newX", newX);
+      console.log(
+        "enemy on the  left  moving right ",
+        player.x,
+        "rotation",
+        player.rotation
+      );
     }
 
     if (y < 0 && !inRange) {
-      console.log("enemy below moving down ", player.y);
+      // console.log("enemy below moving down ", player.y);
       player.direction = "down";
       player.rotation = -180;
       newY += moveY;
-      console.log("newY", newY);
+      // console.log("newY", newY);
     }
     if (y > 0 && !inRange) {
-      console.log("enemy above moving up ", player.y);
+      // console.log("enemy above moving up ", player.y);
       player.direction = "up";
       player.rotation = 0;
       newY -= moveY;
-      console.log("newY", newY);
+      // console.log("newY", newY);
     }
 
     // Check collision
     const collision = isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y);
-    console.log("Collision from check function", collision);
-
+    // console.log("Collision from check function", collision);
     if (collision !== "0") {
-      console.log("collision on X");
-      isCollidingObjectX = true;
+      // console.log("collision on X");
       if (collision === "X") {
-        console.log("collision on X");
+        // console.log("collision on X");
         isCollidingObjectX = true;
       } else if (collision === "Y") {
-        console.log("collision on Y");
+        // console.log("collision on Y");
         isCollidingObjectY = true;
       } else if (collision === "XY") {
-        console.log("collision on XY");
-        //TODO: what should be done here.
+        isCollidingObjectXY = true;
       } else {
         console.log("no collision");
       }
-    } else {
-      isCollidingObjectX = false;
-      isCollidingObjectY = false;
     }
 
     // Deal with collision  start moving on the opposite axis
-
     if (isCollidingObjectX) {
+      console.log("collision on X");
       if (y < 0 && !inRange) {
-        console.log("enemy below moving down ", player.y);
         player.direction = "down";
         player.rotation = -180;
         newY += moveY;
         newX = player.x;
-        console.log("newY", newY);
       }
       if (y > 0 && !inRange) {
-        console.log("enemy above moving up ", player.y);
         player.direction = "up";
         player.rotation = 0;
         newY -= moveY;
         newX = player.x;
-        console.log("newY", newY);
       }
     }
     if (isCollidingObjectY) {
+      console.log("collision on Y");
       if (x < 0 && !inRange) {
-        console.log("enemy on the right  moving right ", player.x);
         player.rotation = 90;
         player.direction = "right";
         newX += moveX;
         newY = player.y;
-        console.log("newX", newX);
       }
       if (x > 0 && !inRange) {
-        console.log("enemy on the  left  moving right ", player.x);
         player.rotation = -90;
         player.direction = "left";
         newX -= moveX;
         newY = player.y;
-        console.log("newX", newX);
       }
     }
 
@@ -242,15 +210,28 @@ function movePlayer(player, singlePlayers) {
       console.error(`Element with ID "${player.playerId}" not found.`);
       return;
     }
-    console.log("newX", newX);
-    console.log("newY", newY);
+    // console.log("newX", newX);
+    // console.log("newY", newY);
 
     player.x = isOutOfBoundsX(newX); // sets the x coordinate on the player element  set the value to bounds
     player.y = isOutOfBoundsY(newY); // sets the y coordinate on the player element set the value to bounds
 
-    console.log("Set player x", player.x);
-    console.log("Set player y", player.y);
+    // console.log("Set player x", player.x);
+    // console.log("Set player y", player.y);
     // console.log("Set player rotation", player.rotation);
+
+    console.log(
+      "Setting Player: ",
+      player.playerId,
+      "X: ",
+      player.x,
+      "Y: ",
+      player.y,
+      "Direction: ",
+      player.direction,
+      "Rotation: ",
+      player.rotation
+    );
 
     playerElement.setAttribute("x", player.x.toString());
     playerElement.setAttribute("y", player.y.toString());
@@ -260,7 +241,10 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    // playerElement.setAttribute("direction", player.direction);
+
+    isCollidingObjectX = false;
+    isCollidingObjectY = false;
+    isCollidingObjectXY = false;
   }
   return player;
 }
@@ -275,6 +259,31 @@ function getTarget(targetId, singlePlayers) {
   }
   console.log("No player found with targetId:", targetId);
   return null;
+}
+
+function getTargetDistance(npcPlayerObject, player) {
+  let x = npcPlayerObject.x - player.x;
+  let y = npcPlayerObject.y - player.y;
+  let distance = Math.sqrt(x * x + y * y);
+  return distance;
+}
+
+function setNPCTarget(targetId, npcPlayerId, singlePlayers) {
+  singlePlayers.forEach((player, index) => {
+    if (player.playerId === npcPlayerId) {
+      singlePlayers[index].target = targetId;
+    }
+  });
+  return singlePlayers;
+}
+// removes the target from the player
+export function removeTarget(targetId, singlePlayers) {
+  singlePlayers.forEach((player, index) => {
+    if (player.target === targetId) {
+      singlePlayers[index].target = "";
+    }
+  });
+  return singlePlayers;
 }
 
 // Move use counter  60  move is 1 second
@@ -292,8 +301,6 @@ function getTarget(targetId, singlePlayers) {
  * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
  * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
  */
-
-//DO collision detection here.
 
 // Get player movement type to be sent to the BE.
 function updateLocalPlayer(deltaTime) {
@@ -328,6 +335,10 @@ function updateLocalPlayer(deltaTime) {
     // Moves right
     sendPlayerMove(moveSpeed, 0, "right", 90);
   }
+}
+
+export function restartCounter() {
+  counter = 0;
 }
 
 // Difficulty 0: Easy player moves towards the player and attacks if in range ( range is close) does no move just tracks the player at medium distance.
