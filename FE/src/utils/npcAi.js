@@ -95,12 +95,14 @@ function movePlayer(player, singlePlayers) {
     fireSpeed = 1.25;
   }
 
-  let fireCoolDown = player.actionSequence.find(
-    (item) => item.name === "actionSequence"
-  ).value;
+  let fireCoolDownObject = player.actionSequence.find(
+    (item) => item.name === "fireRate"
+  );
+  console.log("fire cool down", fireCoolDownObject);
 
-  if (fireCoolDown < 100) {
-    fireCoolDown.value += fireSpeed;
+  if (fireCoolDownObject.value < 100) {
+    fireCoolDownObject.value += fireSpeed;
+    console.log("fire cool down", fireCoolDownObject.value);
   }
 
   console.log(
@@ -119,13 +121,14 @@ function movePlayer(player, singlePlayers) {
   );
 
   console.log("Calculating move for:", player);
-
+  // gets and sets the player target.
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
     if (target === null) {
       console.log("target is null");
       return;
     }
+
     // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
@@ -225,10 +228,18 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    if (inRange && fireCoolDown.value === 100) {
+    console.log(
+      "Pre fire state for player:",
+      player.playerId,
+      player,
+      "in range",
+      inRange,
+      fireCoolDownObject.value
+    );
+    // the value can be bigger than 100 since the load speed is between 0.75 and 1.25
+    if (inRange && fireCoolDownObject.value >= 100) {
       emit("shootNpcBullet", player.playerId, player.direction);
-      player.attributes[0].value = 60;
-      fireCoolDown.value = 0;
+      fireCoolDownObject.value = 0;
     }
   }
   return player;
@@ -288,7 +299,7 @@ function moveUpRight(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveLeft(player);
+    return player;
     // move left.
   }
   player.x += C.DIAGONAL_MOVE_SPEED;
@@ -307,7 +318,7 @@ function moveUpLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveRight(player);
+    return player;
     // mover right
   }
   player.x -= C.DIAGONAL_MOVE_SPEED;
@@ -326,7 +337,7 @@ function moveDownRight(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveLeft(player);
+    return player;
     // move left
   }
   player.x += C.DIAGONAL_MOVE_SPEED;
@@ -345,7 +356,7 @@ function moveDownLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveRight(player);
+    return player;
     // move right
   }
   player.x -= C.DIAGONAL_MOVE_SPEED;
@@ -364,7 +375,7 @@ function moveUp(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveLeft(player);
+    return player;
     // move left or right
   }
   player.y -= C.MOVE_SPEED;
@@ -382,7 +393,7 @@ function moveDown(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveRight(player);
+    return player;
     // move left or right
   }
   player.y += C.MOVE_SPEED;
@@ -400,7 +411,7 @@ function moveLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveDown(player);
+    return player;
     // move down or up
   }
   player.x -= C.MOVE_SPEED;
@@ -418,7 +429,7 @@ function moveRight(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
-    return moveUp(player);
+    return player;
     // move down or up
   }
   player.x += C.MOVE_SPEED;

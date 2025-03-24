@@ -42,18 +42,28 @@ DONE: keep distance > add the different distance
 DONE: engagement distance
 DONE: rotate to left and right
 DONE: shoot > if in right direction > if in range > if nothing between 
+DONE: Limit the shots for the NPC.
+TODO: make scoreboard visible at all times
 
-TODO: Avoid obstacles in game () > Crashes.
-TODO: Limit the shots for the NPC.
+
+TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections
+
+
+
+
 TODO: Handle death.
 TODO: Handle re-spawn target selection.
 
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management.
+
 TODO: Unload NPC movement object.
-TODO: End game with Score for NPCs > Saturday.
+
+TODO: End game with Score for NPCs > Monday 
+
 
 
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
+
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
 ---
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
