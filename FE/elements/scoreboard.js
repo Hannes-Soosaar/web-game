@@ -1,26 +1,34 @@
 let content = "";
 
 export function updateScoreboard(playerName, playerScore) {
-    var playerDiv = document.getElementById(playerName);
-    playerDiv.innerHTML = "";
-    playerDiv.innerHTML = `Player: ${playerName} Score: ${playerScore}`;
+  var playerDiv = document.getElementById(playerName);
+  playerDiv.innerHTML = "";
+  playerDiv.innerHTML = `Player: ${playerName} Score: ${playerScore}`;
 }
 
 export function setScoreboard(playerNames) {
-    var scoreboard = document.getElementById("scoreboard");
-    playerNames.forEach((playerName) => {
-        content += `
+  var scoreboard = document.getElementById("scoreboard");
+  playerNames.forEach((playerName) => {
+    content += `
         <div id="${playerName}">Player: ${playerName} Score: 0</div>
         `;
-    });
-    scoreboard.innerHTML = content;
+  });
+  scoreboard.innerHTML = content;
 }
 
 export function displayScoreboard() {
-    var scoreboard = document.getElementById("scoreboard");
-    scoreboard.style.display = "block";
-    // Hide scoreboard after 5 sec
-    setTimeout(() => {
-        scoreboard.style.display = "none";
-    }, 5000);
+  var scoreboard = document.getElementById("scoreboard");
+  scoreboard.style.display = "block";
+  console.log("Scoreboard displayed");
+  // Hide scoreboard after 5 sec
+  //   setTimeout(() => {
+  //     scoreboard.style.display = "none";
+  //   }, 5000);
+}
+
+//TODO  if time permits fix this has limited effect due to the game still running, when quit is selected
+export function hideScoreboard() {
+  var scoreboard = document.getElementById("scoreboard");
+  scoreboard.style.display = "none";
+  console.log("Scoreboard hidden");
 }
