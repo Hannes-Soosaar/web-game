@@ -14,6 +14,8 @@ import {
   displayScoreboard,
   updateScoreboard,
   hideScoreboard,
+  setSinglePlayerScoreboard,
+  updateSinglePlayerScoreboard,
 } from "./elements/scoreboard.js";
 import {
   initializePlayers,
@@ -409,7 +411,7 @@ ws.onmessage = (event) => {
       if (!isSinglePlayer) {
         setScoreboard(playerNameList);
       } else {
-        setScoreboard(playerNameList);
+        setSinglePlayerScoreboard(singlePlayers);
       }
       hideMenu();
       displayGame();
@@ -1006,6 +1008,11 @@ function handlePlayerHit(player, bullet) {
           singlePlayer.playerId
         );
         singlePlayers[index].score += 10;
+        updateSinglePlayerScoreboard(
+          singlePlayers[index].name,
+          singlePlayers[index].score,
+          singlePlayers[index].hp
+        );
       }
       if (player.id === singlePlayer.playerId) {
         console.log(
@@ -1013,6 +1020,11 @@ function handlePlayerHit(player, bullet) {
           singlePlayer.playerId
         );
         singlePlayers[index].hp -= 20;
+        updateSinglePlayerScoreboard(
+          singlePlayers[index].name,
+          singlePlayers[index].score,
+          singlePlayers[index].hp
+        );
         if (singlePlayers[index].hp <= 0) {
           console.log("Player in singlePlayer is dead", singlePlayer.playerId);
           // console.log(

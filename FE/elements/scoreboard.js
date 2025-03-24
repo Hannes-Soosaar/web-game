@@ -16,6 +16,36 @@ export function setScoreboard(playerNames) {
   scoreboard.innerHTML = content;
 }
 
+export function setSinglePlayerScoreboard(singlePlayers) {
+  console.log("Setting single player scoreboard", singlePlayers);
+
+  content = ""; // clears content just in case
+  var scoreboard = document.getElementById("scoreboard");
+  console.log("we have the scoreboard", scoreboard);
+  singlePlayers.forEach((player) => {
+    content += `
+        <div id="${player.name}">Player: ${player.name} Score: 0 Health: 100 </div>
+        `;
+  });
+  scoreboard.innerHTML = content;
+}
+
+export function updateSinglePlayerScoreboard(
+  playerName,
+  playerScore,
+  playerHealth
+) {
+  console.log(
+    "Updating single player scoreboard",
+    playerName,
+    playerScore,
+    playerHealth
+  );
+  var playerDiv = document.getElementById(playerName);
+  playerDiv.innerHTML = "";
+  playerDiv.innerHTML = `Player: ${playerName} Score: ${playerScore} Health: ${playerHealth}`;
+}
+
 export function displayScoreboard() {
   var scoreboard = document.getElementById("scoreboard");
   scoreboard.style.display = "block";

@@ -310,9 +310,11 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    player.x += C.DIAGONAL_MOVE_SPEED;
+    player.direction = "right";
+    player.rotation = 90;
     console.log("Collision detected! Movement blocked.");
     return player;
-    // move left.
   }
   player.x += C.DIAGONAL_MOVE_SPEED;
   player.y -= C.DIAGONAL_MOVE_SPEED;
@@ -330,8 +332,10 @@ function moveUpLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.x -= C.DIAGONAL_MOVE_SPEED;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
-    // mover right
   }
   player.x -= C.DIAGONAL_MOVE_SPEED;
   player.y -= C.DIAGONAL_MOVE_SPEED;
@@ -349,8 +353,10 @@ function moveDownRight(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.x += C.DIAGONAL_MOVE_SPEED;
+    player.direction = "right";
+    player.rotation = 90;
     return player;
-    // move left
   }
   player.x += C.DIAGONAL_MOVE_SPEED;
   player.y += C.DIAGONAL_MOVE_SPEED;
@@ -368,8 +374,10 @@ function moveDownLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.x -= C.DIAGONAL_MOVE_SPEED;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
-    // move right
   }
   player.x -= C.DIAGONAL_MOVE_SPEED;
   player.y += C.DIAGONAL_MOVE_SPEED;
@@ -387,8 +395,10 @@ function moveUp(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.x += C.MOVE_SPEED;
+    player.direction = "right";
+    player.rotation = 90;
     return player;
-    // move left or right
   }
   player.y -= C.MOVE_SPEED;
   player.direction = "up";
@@ -405,6 +415,9 @@ function moveDown(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.x -= C.MOVE_SPEED;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
     // move left or right
   }
@@ -423,6 +436,9 @@ function moveLeft(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.y += C.MOVE_SPEED;
+    player.direction = "down";
+    player.rotation = 180;
     return player;
     // move down or up
   }
@@ -441,6 +457,9 @@ function moveRight(player) {
   );
   if (collision !== "0") {
     console.log("Collision detected! Movement blocked.");
+    player.y += C.MOVE_SPEED;
+    player.direction = "down";
+    player.rotation = 180;
     return player;
     // move down or up
   }

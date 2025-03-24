@@ -204,6 +204,7 @@ server.on("connection", (ws) => {
         type: "globalUpdateScoreboard",
         playerName: data.playerName,
         playerScore: data.score,
+        playerHealth: data.health,
       });
     }
 

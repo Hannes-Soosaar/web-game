@@ -44,12 +44,11 @@ DONE: rotate to left and right
 DONE: shoot > if in right direction > if in range > if nothing between 
 DONE: Limit the shots for the NPC.
 DONE: Handle death. explosion and health
+DONE: make scoreboard visible at all times
+DONE: non player hits affect health for non players
 
 
-TODO: make scoreboard visible at all times
 TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections
-TODO: non player hits affect health.
-
 TODO: Handle re-spawn target selection. (re spawns in last location, not start)
 TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management.
 TODO: End game with Score for NPCs > Monday 
