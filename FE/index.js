@@ -406,7 +406,11 @@ ws.onmessage = (event) => {
     inGame = true;
     setGameStatus("game");
     if (gameRunning) {
-      setScoreboard(playerNameList);
+      if (!singlePlayer) {
+        setScoreboard(playerNameList);
+      } else {
+        setScoreboard();
+      }
       hideMenu();
       displayGame();
       displayHUD();
