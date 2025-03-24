@@ -192,6 +192,10 @@ function movePlayer(player, singlePlayers) {
       }
     }
 
+    if (distance > attackRange) {
+      inRange = false;
+    }
+
     if (x < 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveDownRight(player);
       console.log("moving down right", player.playerId);

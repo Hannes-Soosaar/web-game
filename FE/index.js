@@ -406,10 +406,10 @@ ws.onmessage = (event) => {
     inGame = true;
     setGameStatus("game");
     if (gameRunning) {
-      if (!singlePlayer) {
+      if (!isSinglePlayer) {
         setScoreboard(playerNameList);
       } else {
-        setScoreboard();
+        setScoreboard(playerNameList);
       }
       hideMenu();
       displayGame();
@@ -988,16 +988,15 @@ function isOverlapping(box1, box2) {
 // TODO : update the player score, hp and kill animation.
 function handlePlayerHit(player, bullet) {
   console.log("Player hit:", player, "bullet:", bullet); // THIS IS OK on single player
-
   console.log("player id from handling hit", player.id, isSinglePlayer);
 
   if (isSinglePlayer) {
-    // const explosionX = player.x.baseVal.value;
-    // const explosionY = player.y.baseVal.value;
-    // const explosion = document.createElementNS(
-    //   "http://www.w3.org/2000/svg",
-    //   "image"
-    // );
+    const explosionX = player.x.baseVal.value;
+    const explosionY = player.y.baseVal.value;
+    const explosion = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "image"
+    );
 
     singlePlayers.forEach((singlePlayer, index) => {
       console.log("single player", singlePlayer);
@@ -1013,12 +1012,81 @@ function handlePlayerHit(player, bullet) {
           "Setting player Health for single player",
           singlePlayer.playerId
         );
-
         singlePlayers[index].hp -= 20;
         if (singlePlayers[index].hp <= 0) {
-          // todo handle single player death
+          console.log("Player in singlePlayer is dead", singlePlayer.playerId);
+          // console.log(
+          //   "From death. Player hit:",
+          //   player.id,
+          //   "bullet:",
+          //   bullet.shooter
+          // );
+          const tankExplosion = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "image"
+          );
+          tankExplosion.setAttribute("href", "./images/Explosion53.gif");
+          tankExplosion.setAttribute("width", "100"); // Adjust size as needed
+          tankExplosion.setAttribute("height", "100");
+          // Center explosion on tank
+          const tankX = player.x.baseVal.value - 25; // Offset to center
+          const tankY = player.y.baseVal.value - 25; // Offset to center
+          tankExplosion.setAttribute("x", tankX);
+          tankExplosion.setAttribute("y", tankY);
+          // Add explosion to the arena
+          document.getElementById("arena").appendChild(tankExplosion);
+          setTimeout(() => {
+            player.remove();
+            console.log("player removed", player);
+            // TODO handle single player
+            delete players[player.id]; // Remove from the players object
+            playersAlive--;
+            if (playersAlive === 1) {
+              if (playerId != player.id) {
+                score += 50;
+                ws.send(
+                  JSON.stringify({
+                    type: "updateScoreboard",
+                    playerName,
+                    score,
+                  })
+                );
+                ws.send(JSON.stringify({ type: "startNextRound" }));
+              }
+            }
+          }, 100);
+          // Remove explosion after 800ms for a more dramatic effect
+          setTimeout(() => {
+            tankExplosion.remove();
+          }, 800);
+        } else {
+          // Use normal explosion for non-lethal hits (Bullet impact)
+          explosion.setAttribute("href", "./images/Explosion52.gif");
+          explosion.setAttribute("width", "52");
+          explosion.setAttribute("height", "52");
+          explosion.setAttribute("x", explosionX);
+          explosion.setAttribute("y", explosionY);
+          bulletExplosion.play();
+          //TODO update the player score for single player
+          ws.send(
+            JSON.stringify({
+              type: "updateScore",
+              playerId: bullet.shooter,
+              score: 10,
+            })
+          );
+          ws.send(
+            JSON.stringify({ type: "updateHp", playerId: player.id, hp: 20 })
+          ); // reduce health by 20
+          // Add explosion to the arena
+          document.getElementById("arena").appendChild(explosion);
+          // Remove explosion after 500ms
+          setTimeout(() => {
+            explosion.remove();
+          }, 500);
         }
 
+        // todo handle single player death
         player.style.filter = "brightness(2)";
         setTimeout(() => {
           player.style.filter = "none";
@@ -1027,7 +1095,8 @@ function handlePlayerHit(player, bullet) {
     });
   }
 
-  // Handles player hit score and health
+  // multiplayer path and player
+
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
@@ -1037,7 +1106,6 @@ function handlePlayerHit(player, bullet) {
     setTimeout(() => {
       player.style.filter = "none";
     }, 500);
-
     score += 10;
     updateHUD(score, health, time, playerName);
     ws.send(
@@ -1047,7 +1115,6 @@ function handlePlayerHit(player, bullet) {
         healthLost: 20,
       })
     );
-
     ws.send(JSON.stringify({ type: "updateScoreboard", playerName, score }));
     // Determine explosion position based on bullet impact
     const explosionX = player.x.baseVal.value;
@@ -1057,6 +1124,7 @@ function handlePlayerHit(player, bullet) {
       "image"
     );
 
+    // Multiplayer path
     if (player.dataset.health <= 0) {
       console.log(
         "From death. Player hit:",
