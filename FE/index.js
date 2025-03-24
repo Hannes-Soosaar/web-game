@@ -504,7 +504,7 @@ ws.onerror = (error) => {
   ws.send(JSON.stringify({ type: "timer", status: "stop" }));
 };
 
-// GMAE LOOP
+// GAME LOOP
 let lastTime = performance.now();
 const targetFPS = 60; // 60 FPS
 const interval = 1000 / targetFPS;
@@ -523,11 +523,11 @@ function gameLoop(currentTime) {
       restartCounter();
     } else {
       updateHUDTimer(time);
+      updateBullets(deltaTime);
       updateLocalPlayer(deltaTime);
       // if (isSinglePlayer && !singlePlayerPaused) {
       //   moveNpc(singlePlayers, deltaTime);
       // }
-      updateBullets(deltaTime);
     }
 
     frameCount++;
@@ -538,7 +538,6 @@ function gameLoop(currentTime) {
       console.log(`FPS: ${fps}`); //TODO: reactivate log.
     }
   }
-
   requestAnimationFrame(gameLoop);
 }
 //TODO Modify for single player.
@@ -639,7 +638,7 @@ document.addEventListener("keydown", (e) => {
     displayScoreboard();
   }
   if (e.key === " ") {
-    console.log("Spacebar pressed");
+    console.log("Space bar pressed");
     if (gameRunning && !gamePaused) {
       const now = Date.now();
       if (now - lastShotTime > FIRE_RATE) {
@@ -669,7 +668,6 @@ function isColliding(x, y, width, height) {
   return false;
 }
 
-// TODO: check the collision boxes. and make them smaller
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const obstacleX = parseFloat(obstacle.x);
   const obstacleY = parseFloat(obstacle.y);
@@ -686,7 +684,6 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const objectTop = y1;
   const objectBottom = y1 + height1;
 
-  // Check for intersection between the bullet and the obstacle
   const isColliding = !(
     objectRight < obstacleLeft ||
     objectLeft > obstacleRight ||
@@ -905,29 +902,72 @@ function shootBullet(pId, direction) {
 }
 
 // How to tie this with the NPCs TODO: bug here
+
 function checkBulletCollision(bullet) {
   const testPlayerElements = Object.values(playerElements);
-  testPlayerElements.forEach((player) => {
+
+  for (const player of testPlayerElements) {
     if (player) {
       const bulletBox = bullet.element.getBBox();
-      // console.log("Player element", player); // Gets ok for single player
       const playerBox = player.getBBox();
-      // console.log("player box", playerBox, "player id", player.id); // Gets ok for single player
-      // console.log("bullet box", bulletBox);
+
       let isHit = isOverlapping(bulletBox, playerBox); // This works
-      console.log(" Player is Hit", isHit);
+      console.log("Player is Hit:", isHit);
+
       if (isHit) {
-        // console.log("Player.id from collision check", player, "", playerId);
-        if (player.id !== playerId) {
-          ws.send;
+        console.log(
+          "Player.id from collision check",
+          player.id,
+          "other Id ",
+          playerId
+        );
+        if (player.id !== bullet.shooter) {
+          console.log("Player hit:", player.id, "bullet:", bullet.shooter);
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
           return { hitSomething: true, deleteBullet: true };
         }
       }
     }
-  });
+  }
+
   return { hitSomething: false, deleteBullet: false };
 }
+
+// function checkBulletCollision(bullet) {
+//   let hitSomething = false;
+//   let deleteBullet = false;
+//   const testPlayerElements = Object.values(playerElements);
+
+//   testPlayerElements.forEach((player) => {
+//     if (player) {
+//       const bulletBox = bullet.element.getBBox();
+//       const playerBox = player.getBBox();
+//       // console.log("player box", playerBox, "player id", player.id); // Gets ok for single player
+//       // console.log("bullet box", bulletBox);
+
+//       let isHit = isOverlapping(bulletBox, playerBox); // This works
+//       console.log(" Player is Hit", isHit);
+
+//       if (isHit) {
+//         console.log(
+//           "Player.id from collision check",
+//           player,
+//           "other Id ",
+//           playerId
+//         );
+//         if (player.id !== bullet.shooter) {
+//           console.log("Player hit:", player.id, "bullet:", bullet.shooter);
+//           handlePlayerHit(player, bullet); // Pass bullet position to explosion
+//           hitSomething = true;
+//           deleteBullet = true;
+//           return { hitSomething, deleteBullet };
+//         }
+//       }
+//     }
+//   });
+//   return { hitSomething: false, deleteBullet: false };
+// }
+
 function isOverlapping(box1, box2) {
   return !(
     (
@@ -941,24 +981,40 @@ function isOverlapping(box1, box2) {
 
 // TODO: bug here
 function handlePlayerHit(player, bullet) {
-  console.log(
-    "Player hit:",
-    player,
-    "bullet:",
-    bullet,
-    "I should delete bullet first!"
-  ); // THIS IS OK on single player
+  console.log("Player hit:", player, "bullet:", bullet); // THIS IS OK on single player
 
   // TODO handle single player
   // find the player in singlePlayers and reduce the health
   // find the player in the playerElements and add score
+
+  // console.log("playerId from handling Hit", playerId);
+  console.log("player id from handling hit", player.id, isSinglePlayer);
+
   if (isSinglePlayer) {
-    singlePlayers.forEach((singlePlayer) => {
-      console.log("single player", singlePlayer.playerId);
+    singlePlayers.forEach((singlePlayer, index) => {
+      console.log("single player", singlePlayer);
+      if (bullet.shooter === singlePlayer.playerId) {
+        console.log(
+          "setting player score for single player",
+          singlePlayer.playerId
+        );
+        singlePlayers[index].score += 10;
+      }
+      if (player.id === singlePlayer.playerId) {
+        console.log(
+          "Setting player Health for single player",
+          singlePlayer.playerId
+        );
+        singlePlayers[index].hp -= 20;
+        player.style.filter = "brightness(2)";
+        setTimeout(() => {
+          player.style.filter = "none";
+        }, 500);
+      }
     });
   }
-  console.log("playerId from handling Hit", playerId);
 
+  // Handles player hit score and health
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
@@ -968,6 +1024,7 @@ function handlePlayerHit(player, bullet) {
     setTimeout(() => {
       player.style.filter = "none";
     }, 500);
+
     score += 10;
     updateHUD(score, health, time, playerName);
     ws.send(
@@ -1057,6 +1114,7 @@ function handlePlayerHit(player, bullet) {
 }
 
 function updateBullets(deltaTime) {
+  console.log("Bullets", bullets);
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
     let deltaFactor = deltaTime / 16.67; // Normalize frame time
@@ -1071,7 +1129,6 @@ function updateBullets(deltaTime) {
     } else if (deleteBullet) {
       console.log("Bullet hit player, deleting it.");
     }
-
     // Check obstacle collision (only if it didn't hit a player)
     else if (isColliding(bullet.x, bullet.y, 10, 14)) {
       console.log("Bullet hit an obstacle!");
@@ -1120,7 +1177,7 @@ function updateBullets(deltaTime) {
       `rotate(${angle} ${bullet.x + 5} ${bullet.y + 7})`
     );
 
-    // Remove bullet if out of bounds
+    // Remove bullet if out of bounds T
     if (bullet.x < 0 || bullet.x > 1344 || bullet.y < 0 || bullet.y > 768) {
       bullet.element.remove();
       bullets.splice(i, 1);
