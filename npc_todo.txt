@@ -18,7 +18,7 @@ DONE: When offline mode is enabled, only the lead player can play against comput
 DONE: Allow the lead player to customize the behavior and characteristics of each virtual opponents. This can include specific strategies, speed, strength, rate of success etc.
 DONE: The lead player currently has a menu screen which has functionality to start games.
 DONE: target select
-TODO: Timer did not 
+DONE: Timer did not 
 
 DONE: singlePlayer Pause
 // Micro Tasks
@@ -46,17 +46,21 @@ DONE: Limit the shots for the NPC.
 DONE: Handle death. explosion and health
 DONE: make scoreboard visible at all times
 DONE: non player hits affect health for non players
+DONE: NPC point management.
+DONE: NPC health management
+DONE: End game with Score for NPCs 
 
-
-TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections
+TODO: player hud and stat management.
+TODO: Proper reset for round.
+TODO: Proper reset if only NPCs
+TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > bug, at some angles, it charges through
 TODO: Handle re-spawn target selection. (re spawns in last location, not start)
-TODO: Load NPC movement object >> TODO: NPC health management >> TODO: NPC point management.
-TODO: End game with Score for NPCs > Monday 
 
+---
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
----
 
+---
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
 TODO: Medium: Good strategy, high chance of implementing their plan. 
 TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives.
