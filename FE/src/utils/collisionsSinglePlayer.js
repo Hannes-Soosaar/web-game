@@ -42,35 +42,6 @@ export function isColliding(x, y, width, height) {
   return "0";
 }
 
-// TODO: check the collision boxes. and make them smaller
-// function checkRectCollision(x1, y1, width1, height1, obstacle) {
-//   console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
-//   const obstacleX = parseFloat(obstacle.x);
-//   const obstacleY = parseFloat(obstacle.y);
-//   const obstacleWidth = parseFloat(obstacle.width);
-//   const obstacleHeight = parseFloat(obstacle.height);
-
-//   const obstacleLeft = obstacleX;
-//   const obstacleRight = obstacleX + obstacleWidth;
-//   const obstacleTop = obstacleY;
-//   const obstacleBottom = obstacleY + obstacleHeight;
-
-//   const objectLeft = parseFloat(x1);
-//   const objectRight = parseFloat(x1 + width1);
-//   const objectTop = parseFloat(y1);
-//   const objectBottom = parseFloat(y1 + height1);
-
-//   // Check for intersection between the bullet and the obstacle
-//   const isColliding = !(
-//     objectRight < obstacleLeft ||
-//     objectLeft > obstacleRight ||
-//     objectBottom < obstacleTop ||
-//     objectTop > obstacleBottom
-//   );
-
-//   return isColliding;
-// }
-
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
   // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
   // Determine if the collision is on the X-axis or Y-axis
@@ -110,7 +81,7 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
   const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
 
-  console.log("isColliding Check : ", isColliding);
+  // console.log("isColliding Check : ", isColliding);
 
   if (!isColliding) {
     return "0"; // No collision

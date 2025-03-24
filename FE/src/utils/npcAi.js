@@ -16,7 +16,7 @@ const moveSpeed = 2;
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
 export function moveNpc(singlePlayers, deltaTime) {
-  console.log("delta time", deltaTime);
+  // console.log("delta time", deltaTime);
   if (counter === 0) {
     // console.log("single players in the loop", singlePlayers);
     counter++;
@@ -98,29 +98,36 @@ function movePlayer(player, singlePlayers) {
   let fireCoolDownObject = player.actionSequence.find(
     (item) => item.name === "fireRate"
   );
-  console.log("fire cool down", fireCoolDownObject);
+
+  // do we go with waypoint approach or do we go with time approach.
+  // getCurrentMove
+  // getCurrentMove duration
+  // setCurrentMove duration
+  // if duration runs out the set the next move from the sequence and new sequence
+
+  // console.log("fire cool down", fireCoolDownObject);
 
   if (fireCoolDownObject.value < 100) {
     fireCoolDownObject.value += fireSpeed;
-    console.log("fire cool down", fireCoolDownObject.value);
+    // console.log("fire cool down", fireCoolDownObject.value);
   }
 
-  console.log(
-    "difficulty for :",
-    player,
-    "is",
-    player.difficulty,
-    "speed coefficient",
-    speedCoefficient,
-    "fire accuracy",
-    fireAccuracy,
-    "fire angle accuracy",
-    fireAngleAccuracy,
-    "fire speed",
-    fireSpeed
-  );
+  // console.log(
+  //   "difficulty for :",
+  //   player,
+  //   "is",
+  //   player.difficulty,
+  //   "speed coefficient",
+  //   speedCoefficient,
+  //   "fire accuracy",
+  //   fireAccuracy,
+  //   "fire angle accuracy",
+  //   fireAngleAccuracy,
+  //   "fire speed",
+  //   fireSpeed
+  // );
 
-  console.log("Calculating move for:", player);
+  console.log("Calculating move for:", player.playerId);
   // gets and sets the player target.
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
@@ -139,7 +146,7 @@ function movePlayer(player, singlePlayers) {
     let centeredOnY = false;
 
     let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
-    console.log("attack range", attackRange, "for player:", player.playerId);
+    // console.log("attack range", attackRange, "for player:", player.playerId);
     let inRange = false;
 
     let distance = Math.sqrt(x * x + y * y);
@@ -165,6 +172,7 @@ function movePlayer(player, singlePlayers) {
     // If the player is in range of the target then the npc player will turn to the target and attack
 
     if (distance < attackRange) {
+      // TODO: add angles to the fire rate for different difficulties.
       inRange = true;
       if (centeredOnX && y < 10) {
         player.direction = "down";
@@ -209,7 +217,7 @@ function movePlayer(player, singlePlayers) {
       player = moveUp(player);
       console.log("moving up", player.playerId);
     } else {
-      console.log("Doing nothing");
+      // console.log("Doing nothing");
     }
 
     // DRAWS THE PLAYER ELEMENT
@@ -228,14 +236,14 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    console.log(
-      "Pre fire state for player:",
-      player.playerId,
-      player,
-      "in range",
-      inRange,
-      fireCoolDownObject.value
-    );
+    // console.log(
+    //   "Pre fire state for player:",
+    //   player.playerId,
+    //   player,
+    //   "in range",
+    //   inRange,
+    //   fireCoolDownObject.value
+    // );
     // the value can be bigger than 100 since the load speed is between 0.75 and 1.25
     if (inRange && fireCoolDownObject.value >= 100) {
       emit("shootNpcBullet", player.playerId, player.direction);

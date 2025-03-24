@@ -7,7 +7,7 @@ export const C = {
   PLAYER_CENTER_X: 13,
   PLAYER_SIZE_Y: 52,
   PLAYER_CENTER_Y: 26,
-  BULLET_SPEED: 10,
+  BULLET_SPEED: 5, //Reduced bullet speed
   SINGLE_PLAYER: 1,
   MULTI_PLAYER: 2,
   NPC_EASY: 1,

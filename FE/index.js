@@ -503,7 +503,7 @@ ws.onerror = (error) => {
 };
 
 let lastTime = performance.now();
-const targetFPS = 5; // 5 FPS for now
+const targetFPS = 80; // 5 FPS for now
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -636,12 +636,14 @@ document.addEventListener("keydown", (e) => {
     displayScoreboard();
   }
   if (e.key === " ") {
+    console.log("Spacebar pressed");
     if (gameRunning && !gamePaused) {
       const now = Date.now();
       if (now - lastShotTime > FIRE_RATE) {
         if (bulletDirection) {
           // Ensure a valid direction before shooting
           lastShotTime = now; // Update before shooting
+          console.log("Shooting bullet from space", playerId, bulletDirection);
           shootBullet(playerId, bulletDirection);
         } else {
           console.log("Cannot shoot: No bullet direction set!");
@@ -780,9 +782,11 @@ function movePlayer(id, direction, rotation, addX, addY) {
 
 function shootBullet(pId, direction) {
   if (!direction) return;
-  if (pId === playerId) {
-    w
-    s.send(JSON.stringify({ type: "shoot", playerId, direction }));
+  // if its not single player us the old rout, else do not send the shot to the backend again.
+  if (!isSinglePlayer) {
+    if (pId === playerId) {
+      ws.send(JSON.stringify({ type: "shoot", playerId, direction }));
+    }
   }
   bulletShot.currentTime = 0;
   bulletShot
@@ -897,12 +901,13 @@ function shootBullet(pId, direction) {
 // How to tie this with the NPCs TODO: bug here
 function checkBulletCollision(bullet) {
   const testPlayerElements = Object.values(playerElements);
+  console.log("testPlayerElements to Check for collisions", testPlayerElements);
   testPlayerElements.forEach((player) => {
     if (player) {
       const bulletBox = bullet.element.getBBox();
       const playerBox = player.getBBox();
-      // console.log("player box", playerBox);
-      // console.log("bullet box", bulletBox);
+      console.log("player box", playerBox, "player id", player.id);
+      console.log("bullet box", bulletBox);
       if (
         bulletBox.x < playerBox.x + playerBox.width &&
         bulletBox.x + bulletBox.width > playerBox.x &&
@@ -929,9 +934,15 @@ function handlePlayerHit(player, bullet) {
     bullet.shooter,
     "I should delete bullet first!"
   );
+
+  // TODO handle single player
+  // find the player in singlePlayers and reduce the health
+  // find the player in the playerElements and add score
+
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
+
     // Apply glow effect
     player.style.filter = "brightness(2)";
     setTimeout(() => {
@@ -980,6 +991,7 @@ function handlePlayerHit(player, bullet) {
       document.getElementById("arena").appendChild(tankExplosion);
       setTimeout(() => {
         player.remove();
+        // TODO handle single player
         delete players[player.id]; // Remove from the players object
         playersAlive--;
         if (playersAlive === 1) {
@@ -1004,7 +1016,7 @@ function handlePlayerHit(player, bullet) {
       explosion.setAttribute("x", explosionX);
       explosion.setAttribute("y", explosionY);
       bulletExplosion.play();
-      // should send the player id of the shooter to the and give them 10 points.
+      //TODO update the player score for single player
       ws.send(
         JSON.stringify({
           type: "updateScore",
@@ -1025,18 +1037,17 @@ function handlePlayerHit(player, bullet) {
   }
 }
 
-// the npcAI should sent the bullet to the FE and it will be drawn and updated in the index file
 function updateBullets(deltaTime) {
+  console.log("Updating bullets", bullets);
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
     let deltaFactor = deltaTime / 16.67; // Normalize frame time
     bullet.x += bullet.vx * deltaFactor;
     bullet.y += bullet.vy * deltaFactor;
-
     let hitObstacle = false;
 
     let { hitSomething, deleteBullet } = checkBulletCollision(bullet);
-    // console.log("We have hit something", hitSomething, deleteBullet);
+    console.log("We have hit something", hitSomething, deleteBullet);
     if (hitSomething) {
       console.log(`Bullet hit a player! Bullet: ${bullet}`);
     } else if (deleteBullet) {

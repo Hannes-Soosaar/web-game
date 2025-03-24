@@ -82,24 +82,6 @@ export function initializePlayers(playerForms) {
   return singlePlayers;
 }
 
-
-// export function npcsMove(state, npcs) {
-//   npcs.forEach((npc) => {
-//     if (npc.difficulty === 0) {
-//       // easy
-//       npc.moveEasy(state);
-//     } else if (npc.difficulty === 1) {
-//       // medium
-//       npc.moveMedium(state);
-//     } else if (npc.difficulty === 2) {
-//       // hard
-//       npc.moveHard(state);
-//     }
-//   });
-// }
-
-
-
 export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   singlePlayers.forEach((player, index) => {
     player.playerId = playerIdList[index];
