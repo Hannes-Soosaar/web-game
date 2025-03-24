@@ -144,6 +144,7 @@ let isRoundOver = false;
 let activePlayers = [];
 export let singlePlayers = [];
 let inGame = false;
+let singlePlayerPaused = false;
 // let hitSomething = false;
 // let hitObstacle = false;
 
@@ -293,7 +294,6 @@ ws.onmessage = (event) => {
       explosion.setAttribute("height", "52");
       explosion.setAttribute("x", explosionX);
       explosion.setAttribute("y", explosionY);
-
       document.getElementById("arena").appendChild(explosion);
       // Remove explosion after 500ms
       setTimeout(() => {
@@ -303,6 +303,7 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "pauseGame") {
+    singlePlayerPaused = true;
     for (let bullet of bullets) {
       bullet.element.remove();
     }
@@ -317,6 +318,7 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "resumeGame") {
+    singlePlayerPaused = false;
     setGameStatus("game");
     console.log("resume timer");
     ws.send(JSON.stringify({ type: "timer", status: "resume" }));
@@ -395,6 +397,7 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "gameStart") {
+    singlePlayerPaused = false;
     inGame = true;
     setGameStatus("game");
     if (gameRunning) {
@@ -418,7 +421,6 @@ ws.onmessage = (event) => {
       singlePlayers[index].x = player.x;
       singlePlayers[index].y = player.y;
       singlePlayers[index].direction = player.direction;
-
       playersAlive++;
       if (index < playerData.length) {
         const img = document.createElementNS(
@@ -502,8 +504,9 @@ ws.onerror = (error) => {
   ws.send(JSON.stringify({ type: "timer", status: "stop" }));
 };
 
+// GMAE LOOP
 let lastTime = performance.now();
-const targetFPS = 80; // 5 FPS for now
+const targetFPS = 60; // 60 FPS
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -521,10 +524,10 @@ function gameLoop(currentTime) {
     } else {
       updateHUDTimer(time);
       updateLocalPlayer(deltaTime);
+      // if (isSinglePlayer && !singlePlayerPaused) {
+      //   moveNpc(singlePlayers, deltaTime);
+      // }
       updateBullets(deltaTime);
-      if (isSinglePlayer) {
-        moveNpc(singlePlayers, deltaTime);
-      }
     }
 
     frameCount++;
@@ -532,7 +535,7 @@ function gameLoop(currentTime) {
       fps = frameCount;
       frameCount = 0;
       fpsLastUpdate = currentTime;
-      // console.log(`FPS: ${fps}`); //TODO: reactivate log.
+      console.log(`FPS: ${fps}`); //TODO: reactivate log.
     }
   }
 
@@ -741,6 +744,10 @@ function updateLocalPlayer(deltaTime) {
   } else if (keys.ArrowRight || keys.d) {
     sendPlayerMove(moveSpeed, 0, "right", 90);
   }
+  // If we leave it here it will update on player movement
+  if (isSinglePlayer && !singlePlayerPaused) {
+    moveNpc(singlePlayers, deltaTime);
+  }
 }
 
 // Moves the player locally
@@ -779,10 +786,9 @@ function movePlayer(id, direction, rotation, addX, addY) {
     })`
   );
 }
-
+// Bullets are created OK.
 function shootBullet(pId, direction) {
   if (!direction) return;
-  // if its not single player us the old rout, else do not send the shot to the backend again.
   if (!isSinglePlayer) {
     if (pId === playerId) {
       ws.send(JSON.stringify({ type: "shoot", playerId, direction }));
@@ -901,19 +907,17 @@ function shootBullet(pId, direction) {
 // How to tie this with the NPCs TODO: bug here
 function checkBulletCollision(bullet) {
   const testPlayerElements = Object.values(playerElements);
-  console.log("testPlayerElements to Check for collisions", testPlayerElements);
   testPlayerElements.forEach((player) => {
     if (player) {
       const bulletBox = bullet.element.getBBox();
+      // console.log("Player element", player); // Gets ok for single player
       const playerBox = player.getBBox();
-      console.log("player box", playerBox, "player id", player.id);
-      console.log("bullet box", bulletBox);
-      if (
-        bulletBox.x < playerBox.x + playerBox.width &&
-        bulletBox.x + bulletBox.width > playerBox.x &&
-        bulletBox.y < playerBox.y + playerBox.height &&
-        bulletBox.y + bulletBox.height > playerBox.y
-      ) {
+      // console.log("player box", playerBox, "player id", player.id); // Gets ok for single player
+      // console.log("bullet box", bulletBox);
+      let isHit = isOverlapping(bulletBox, playerBox); // This works
+      console.log(" Player is Hit", isHit);
+      if (isHit) {
+        // console.log("Player.id from collision check", player, "", playerId);
         if (player.id !== playerId) {
           ws.send;
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
@@ -924,20 +928,36 @@ function checkBulletCollision(bullet) {
   });
   return { hitSomething: false, deleteBullet: false };
 }
+function isOverlapping(box1, box2) {
+  return !(
+    (
+      box1.x + box1.width <= box2.x || // box1 is to the left of box2
+      box1.x >= box2.x + box2.width || // box1 is to the right of box2
+      box1.y + box1.height <= box2.y || // box1 is above box2
+      box1.y >= box2.y + box2.height
+    ) // box1 is below box2
+  );
+}
 
 // TODO: bug here
 function handlePlayerHit(player, bullet) {
   console.log(
     "Player hit:",
-    player.id,
+    player,
     "bullet:",
-    bullet.shooter,
+    bullet,
     "I should delete bullet first!"
-  );
+  ); // THIS IS OK on single player
 
   // TODO handle single player
   // find the player in singlePlayers and reduce the health
   // find the player in the playerElements and add score
+  if (isSinglePlayer) {
+    singlePlayers.forEach((singlePlayer) => {
+      console.log("single player", singlePlayer.playerId);
+    });
+  }
+  console.log("playerId from handling Hit", playerId);
 
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
@@ -962,7 +982,6 @@ function handlePlayerHit(player, bullet) {
     // Determine explosion position based on bullet impact
     const explosionX = player.x.baseVal.value;
     const explosionY = player.y.baseVal.value;
-
     const explosion = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "image"
@@ -1038,7 +1057,6 @@ function handlePlayerHit(player, bullet) {
 }
 
 function updateBullets(deltaTime) {
-  console.log("Updating bullets", bullets);
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
     let deltaFactor = deltaTime / 16.67; // Normalize frame time
