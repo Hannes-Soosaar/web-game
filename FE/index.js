@@ -1041,23 +1041,23 @@ function handlePlayerHit(player, bullet) {
                 "can not be",
                 player.id
               );
-              if (playerId != player.id) {
-                console.log("need to update score 50", playerName);
-                score += 50;
-                ws.send(
-                  JSON.stringify({
-                    type: "updateScoreboard",
-                    playerName,
-                    score,
-                  })
-                );
-                console.log(
-                  "start next round Single player",
-                  playerId,
-                  player.id
-                );
-                ws.send(JSON.stringify({ type: "startNextRound" }));
-              }
+              // if (playerId != player.id) {
+              //   console.log("need to update score 50", playerName);
+              //   score += 50;
+              //   ws.send(
+              //     JSON.stringify({
+              //       type: "updateScoreboard",
+              //       playerName,
+              //       score,
+              //     })
+              //   );
+              //   console.log(
+              //     "start next round Single player",
+              //     playerId,
+              //     player.id
+              //   );
+              // }
+              ws.send(JSON.stringify({ type: "startNextRound" }));
             }
           }, 100);
           // Remove explosion after 800ms for a more dramatic effect
