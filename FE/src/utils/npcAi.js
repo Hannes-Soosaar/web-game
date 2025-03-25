@@ -16,6 +16,7 @@ const moveSpeed = 2;
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
 export function moveNpc(singlePlayers, deltaTime) {
+  console.log("single players move", singlePlayers);
   // console.log("delta time", deltaTime);
   if (counter === 0) {
     // console.log("single players in the loop", singlePlayers);

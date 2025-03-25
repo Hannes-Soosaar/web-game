@@ -107,3 +107,31 @@ export function resetSinglePlayers(singlePlayers) {
   console.log("Single player", singlePlayers);
   return singlePlayers;
 }
+
+export function resetSinglePlayersRound(singlePlayers) {
+  singlePlayers.forEach((player) => {
+    player.hp = 100;
+    player.target = "";
+  });
+  console.log("Single player", singlePlayers);
+  return singlePlayers;
+}
+
+// This should reset the spawn points.
+export function resetSinglePlayerPositions(singlePlayers) {
+  console.log("Resetting player positions");
+  const spawnPoints = [
+    { x: 1314, y: 30 }, // always player 1
+    { x: 30, y: 30 }, // always player 2
+    { x: 30, y: 708 }, // always player 3
+    { x: 1314, y: 708 }, // always player 4
+  ];
+  singlePlayers.forEach((player,index) => {
+    singlePlayers[index].x = spawnPoints[index].x;
+    singlePlayers[index].y = spawnPoints[index].y;
+    singlePlayers[index].direction = spawnPoints[index].y< 100 ? "down" : "up";
+  });
+  
+  console.log("Single player", singlePlayers);
+  return singlePlayers;
+}

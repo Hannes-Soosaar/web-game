@@ -21,6 +21,8 @@ import {
   initializePlayers,
   resetSinglePlayers,
   setSinglePlayerPlayerId,
+  resetSinglePlayersRound,
+  resetSinglePlayerPositions,
 } from "./src/npc.js";
 import { displayPause, removePause } from "./elements/pause.js";
 import {
@@ -276,7 +278,9 @@ ws.onmessage = (event) => {
 
   // multiplayer score
   if (data.type === "globalUpdateScoreboard") {
-    updateScoreboard(data.playerName, data.playerScore);
+    if (!isSinglePlayer) {
+      updateScoreboard(data.playerName, data.playerScore);
+    }
   }
 
   if (data.type === "updateHud") {
@@ -405,7 +409,6 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "gameStart") {
-    // Only runs on a new game, not restart or kill related restart
     singlePlayerPaused = false;
     inGame = true;
     setGameStatus("game");
@@ -439,9 +442,11 @@ ws.onmessage = (event) => {
     ];
     playersAlive = 0;
     players.forEach((player, index) => {
-      singlePlayers[index].x = player.x;
-      singlePlayers[index].y = player.y;
-      singlePlayers[index].direction = player.direction;
+      if (isSinglePlayer) {
+        singlePlayers[index].x = player.x;
+        singlePlayers[index].y = player.y;
+        singlePlayers[index].direction = player.direction;
+      }
       playersAlive++;
       if (index < playerData.length) {
         const img = document.createElementNS(
@@ -493,28 +498,46 @@ ws.onmessage = (event) => {
     requestAnimationFrame(gameLoop);
   }
 
-  // ROUND OVER --RELOAD OK FOR SINGLE PLAYER
+  // ROUND OVER --RELOAD OK FOR SP kill, not for restart
   if (data.type === "nextRound") {
     console.log;
     for (let bullet of bullets) {
       bullet.element.remove();
     }
+    console.log(
+      "Next Round input from BE",
+      data.players,
+      data.fullReset,
+      data.resetBy
+    );
     bullets.length = 0;
     players = Object.values(data.players);
+    console.log("Players in next round", players);
+
     if (data.fullReset) {
+      if (!isSinglePlayer) {
+        setGameStatus("game");
+        removePause(gamePaused);
+        score = 0;
+        // restartCounter();
+        ws.send(
+          JSON.stringify({ type: "updateScoreboard", playerName, score })
+        );
+        alert(`Game was restarted by player: ${data.resetBy}`);
+      }
+      console.log("Button restart Game");
+    }
+
+    console.log("Kill restart Game");
+    isRoundOver = true;
+
+    if (isSinglePlayer) {
       setGameStatus("game");
       removePause(gamePaused);
-      score = 0;
-      restartCounter();
-      ws.send(JSON.stringify({ type: "updateScoreboard", playerName, score }));
-      alert(`Game was restarted by player: ${data.resetBy}`);
-    }
-    isRoundOver = true;
-    if (isSinglePlayer) {
-      singlePlayers = resetSinglePlayers(singlePlayers);
-      setScoreboard(playerNameList);
+      singlePlayerPaused = false;
+      singlePlayers = resetSinglePlayersRound(singlePlayers);
+      console.log("Single Player Round Reset", singlePlayers);
       setSinglePlayerScoreboard(singlePlayers);
-      //TODO: what else do we need to start?
     }
   }
 };
@@ -538,20 +561,20 @@ function gameLoop(currentTime) {
 
   if (deltaTime >= interval) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
-
+    console.log("IS round over", isRoundOver);
     if (isRoundOver) {
       startNextRound();
       restartCounter();
+      singlePlayers = resetSinglePlayerPositions(singlePlayers);
     } else {
       displayScoreboard();
       updateHUDTimer(time);
       updateBullets(deltaTime);
       updateLocalPlayer(deltaTime);
-      // if (isSinglePlayer && !singlePlayerPaused) {
-      //   moveNpc(singlePlayers, deltaTime);
-      // }
+      if (isSinglePlayer && !singlePlayerPaused) {
+        moveNpc(singlePlayers, deltaTime);
+      }
     }
-
     frameCount++;
     if (currentTime - fpsLastUpdate >= 1000) {
       fps = frameCount;
@@ -562,22 +585,21 @@ function gameLoop(currentTime) {
   }
   requestAnimationFrame(gameLoop);
 }
-//TODO Modify for single player.
+
 function startNextRound() {
   document
     .querySelectorAll("#arena image.player")
     .forEach((player) => player.remove());
   health = 100;
   updateHUD(score, health, time, playerName);
+  console.log("Next Round players", singlePlayers);
+
   const playerData = [
     { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
     { href: "./images/player2tank.png", x: 30, y: 30, rotation: 0 },
     { href: "./images/player3tank.png", x: 30, y: 708, rotation: 180 },
     { href: "./images/player4tank.png", x: 1314, y: 708, rotation: 180 },
   ];
-
-  // TODO Reset the SinglePlayer Objects.
-
   playersAlive = 0;
   players.forEach((player, index) => {
     playersAlive++;
@@ -593,7 +615,6 @@ function startNextRound() {
       img.setAttribute("y", playerData[index].y);
       img.setAttribute("id", player.playerId);
       img.classList.add("player");
-
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {
           bulletImg = "./images/bullet1.png";
@@ -608,7 +629,6 @@ function startNextRound() {
           bulletImg = "./images/bullet4.png";
         }
       }
-
       arena = document.getElementById("arena");
       if (arena) {
         arena.appendChild(img);
@@ -616,17 +636,13 @@ function startNextRound() {
       arena.appendChild(img);
     }
   });
-
   playerIdList.forEach((player) => {
     playerElements.push(document.getElementById(player));
   });
-
   playerElements.forEach((player) => {
     player.dataset.health = 100;
   });
-
   isRoundOver = false;
-  //requestAnimationFrame(gameLoop);
 }
 
 const keys = {

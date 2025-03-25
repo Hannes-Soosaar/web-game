@@ -108,8 +108,8 @@ server.on("connection", (ws) => {
     // SINGLE PLAYER MODE
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
-      singlePlayers = data.players;
-      // gameRunning = true;
+      singlePlayers = data.players; // Get the single player data from the front end
+      gameRunning = true;
       singlePlayers.forEach((player, i) => {
         addNewNpcPlayer(player, i);
         console.log("Tank has been spawned", player.name);
@@ -159,7 +159,13 @@ server.on("connection", (ws) => {
     if (data.type === "startNextRound") {
       console.log("Next Round");
       // activePlayers = []; // clear the active players
+
+      if(!singlePlayer){
       let playersWithoutWs = getPlayersWithoutWs();
+      } else {
+        let playersWithoutWs = singlePlayers;
+      }
+      console.log(  "Players without ws from restart ", playersWithoutWs);
       broadcast({
         type: "nextRound",
         players: playersWithoutWs,
