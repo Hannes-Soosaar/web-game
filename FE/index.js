@@ -405,6 +405,7 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "gameStart") {
+    // Only runs on a new game, not restart or kill related restart
     singlePlayerPaused = false;
     inGame = true;
     setGameStatus("game");
@@ -509,9 +510,11 @@ ws.onmessage = (event) => {
       alert(`Game was restarted by player: ${data.resetBy}`);
     }
     isRoundOver = true;
-
     if (isSinglePlayer) {
-      console.log("Single Players After Restart", singlePlayers);
+      singlePlayers = resetSinglePlayers(singlePlayers);
+      setScoreboard(playerNameList);
+      setSinglePlayerScoreboard(singlePlayers);
+      //TODO: what else do we need to start?
     }
   }
 };
@@ -1262,6 +1265,7 @@ function handlePauseAction(action) {
     ws.send(JSON.stringify({ type: "timer", status: "resume" }));
   }
   if (action === "restart") {
+    // TODO HANDLE single player for button
     ws.send(
       JSON.stringify({
         type: "startNextRound",
@@ -1269,9 +1273,21 @@ function handlePauseAction(action) {
         resetBy: playerName,
       })
     );
-    singlePlayers = resetSinglePlayers(singlePlayers);
+    if (isSinglePlayer) {
+      singlePlayers = resetSinglePlayers(singlePlayers);
+      setSinglePlayerScoreboard(singlePlayers);
+      updateHUD(singlePlayers[0].score, singlePlayers[0].hp, time, playerName);
+      ws.send(
+        JSON.stringify({
+          type: "startNextRound",
+          fullReset: true,
+          resetBy: playerName,
+        })
+      );
+    }
     ws.send(JSON.stringify({ type: "timer", status: "reset" }));
   }
+
   if (action === "quit") {
     ws.send(
       JSON.stringify({

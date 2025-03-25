@@ -1,12 +1,9 @@
-
 /*
 This file take the input from the userForm that is submitted
 and create the the singlePlayers array.
 */
 
-
 import { NPC } from "./models/npc.js";
-
 
 /**
  * @typedef {Object} playerForm
@@ -15,7 +12,7 @@ import { NPC } from "./models/npc.js";
  * @property {number} npc - The player's NPC ID.
  * @property {number} difficulty - The player's difficulty level.
  * @property {number} strategy - The player's strategy level.
- * 
+ *
  */
 
 class playerForm {
@@ -48,21 +45,21 @@ export function initializePlayers(playerForms) {
   let counter = 1;
   playerForms.forEach((playerForm) => {
     singlePlayers.push(
-  /**
-   * Create a player.
-   * @param {string} playerId - The npc's ID.
-   * @param {string} name - The npc's name.
-   * @param {number} x - The npc's x-coordinate.
-   * @param {number} y - The npc's y-coordinate.
-   * @param {number} hp - The npc's health points.
-   * @param {string} direction - The npc's direction.
-   * @param {number} rotation - The npc's direction.
-   * @param {number} score - The npc's score.
-   * @param {number} difficulty - The npc's health.
-   * @param {number} strategy - The npc's health.
-   * @param {string} target - The npc's next targets playerID
-   * @param {number} actionSequence[] - The npc's sequence of actions // nee to remove the first object after each move.
-   */
+      /**
+       * Create a player.
+       * @param {string} playerId - The npc's ID.
+       * @param {string} name - The npc's name.
+       * @param {number} x - The npc's x-coordinate.
+       * @param {number} y - The npc's y-coordinate.
+       * @param {number} hp - The npc's health points.
+       * @param {string} direction - The npc's direction.
+       * @param {number} rotation - The npc's direction.
+       * @param {number} score - The npc's score.
+       * @param {number} difficulty - The npc's health.
+       * @param {number} strategy - The npc's health.
+       * @param {string} target - The npc's next targets playerID
+       * @param {number} actionSequence[] - The npc's sequence of actions // nee to remove the first object after each move.
+       */
       new NPC(
         counter,
         playerForm.playerName,
@@ -72,10 +69,11 @@ export function initializePlayers(playerForms) {
         "",
         0,
         0,
-        playerForm.difficulty, 
+        playerForm.difficulty,
         playerForm.strategy,
         "",
-        [])
+        []
+      )
     );
     counter++;
   });
@@ -86,13 +84,13 @@ export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   singlePlayers.forEach((player, index) => {
     player.playerId = playerIdList[index];
     //Sets the base values for the player actions.
-    player.actionSequence= [
-      {name: "fireRate", value: 100},
-      {name: "action", value: 1},
-      {name: "actionDuration", value: 60},
-      {name: "actionSequence", value: 5638945},
+    player.actionSequence = [
+      { name: "fireRate", value: 100 },
+      { name: "action", value: 1 },
+      { name: "actionDuration", value: 60 },
+      { name: "actionSequence", value: 5638945 },
     ];
-  })
+  });
   return singlePlayers;
 }
 //TODO update to the latest version with the correct amount of fields.
@@ -104,7 +102,8 @@ export function resetSinglePlayers(singlePlayers) {
     player.rotation = 0;
     player.score = 0;
     player.target = "";
-    player.actionSequence = [];
-  })
+    // player.actionSequence = [];
+  });
+  console.log("Single player", singlePlayers);
   return singlePlayers;
 }

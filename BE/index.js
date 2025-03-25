@@ -252,12 +252,7 @@ server.on("connection", (ws) => {
     activePlayers = [];
     singlePlayers = {};
     singlePlayer = false; // Reset single-player mode
-
-    console.log("Single Player Mode", singlePlayer);
-    console.log("All players cleared");
     singlePlayer = false; // reset the single player mode
-    console.log("Single Player Mode", singlePlayer);
-    console.log("Player left", playerId);
     broadcastLobby();
   });
 });

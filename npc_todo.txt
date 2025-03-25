@@ -51,6 +51,8 @@ DONE: NPC health management
 DONE: End game with Score for NPCs 
 DONE: player hud and stat management.
 
+TODO: restart button, must restart the gameplay
+
 TODO: Proper reset for round.
 TODO: Proper reset if only NPCs
 TODO: Handle re-spawn target selection. (re spawns in last location, not start)
