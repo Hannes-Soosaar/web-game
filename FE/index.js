@@ -184,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
-      updateHUD.getElementById; // Why is this here
+      // updateHUD.getElementById; // Why is this here
     }
   });
 
@@ -280,8 +280,11 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "updateHud") {
+    console.log("Updating  HUD from BE data", data);
     if (playerId === data.playerId) {
       health -= data.healthLost;
+
+      console.log("Updating HUD 1", score, health, time, playerName);
       updateHUD(score, health, time, playerName);
       let player = document.getElementById(playerId);
       player.style.filter = "brightness(2)";
@@ -386,6 +389,7 @@ ws.onmessage = (event) => {
         if (playerName) {
           playerNameContainer.textContent = `Your name is ${playerName} .`;
           waitingMessage.textContent = `You are the lobby leader.`;
+          console.log("Multi players HUD update is leader name", playerName);
           updateHUD(null, 100, null, playerName);
         } else {
           waitingMessage.textContent = `You are the lobby leader. Please set your name!`;
@@ -394,6 +398,10 @@ ws.onmessage = (event) => {
         if (playerName) {
           playerNameContainer.textContent = `Your name is ${playerName} .`;
           waitingMessage.textContent = `Waiting for the lobby leader to start the game.`;
+          console.log(
+            "Multi players HUD update not the leader name",
+            playerName
+          );
           updateHUD(null, 100, null, playerName);
         } else {
           waitingMessage.textContent = `Please set your name!`;
@@ -416,7 +424,18 @@ ws.onmessage = (event) => {
       hideMenu();
       displayGame();
       displayHUD();
-      updateHUD(score, 100, time, playerName);
+      if (!isSinglePlayer) {
+        // console.log("Multi players HUD update 2", playerName); TODO remove
+        updateHUD(score, 100, time, playerName);
+      } else {
+        // console.log("single players HUD update 2", singlePlayers[0].name);TODO remove
+        updateHUD(
+          singlePlayers[0].score,
+          singlePlayers[0].hp,
+          time,
+          singlePlayers[0].name
+        );
+      }
     }
     displayObstacles();
     let players = Object.values(data.players);
@@ -505,6 +524,7 @@ ws.onmessage = (event) => {
 
     if (isSinglePlayer) {
       console.log("single players after reset", singlePlayers);
+      // TODO: handle single player restart.
     }
   }
 };
@@ -558,6 +578,7 @@ function startNextRound() {
     .querySelectorAll("#arena image.player")
     .forEach((player) => player.remove());
   health = 100;
+  console.log("Updating HUD at restart 3", score, health, time, playerName);
   updateHUD(score, health, time, playerName);
   const playerData = [
     { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
@@ -924,14 +945,14 @@ function checkBulletCollision(bullet) {
       const playerBox = player.getBBox();
       let isHit = isOverlapping(bulletBox, playerBox); // This works
       if (isHit) {
-        console.log(
-          "Player.id from collision check",
-          player.id,
-          "other Id ",
-          playerId
-        );
+        // console.log(
+        //   "Player.id from collision check",
+        //   player.id,
+        //   "other Id ",
+        //   playerId
+        // );
         if (player.id !== bullet.shooter) {
-          console.log("Player hit:", player.id, "bullet:", bullet.shooter);
+          // console.log("Player hit:", player.id, "bullet:", bullet.shooter);
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
           return { hitSomething: true, deleteBullet: true };
         }
@@ -1014,6 +1035,7 @@ function handlePlayerHit(player, bullet) {
           singlePlayers[index].hp
         );
       }
+
       if (player.id === singlePlayer.playerId) {
         console.log(
           "Setting player Health for single player",
@@ -1105,21 +1127,29 @@ function handlePlayerHit(player, bullet) {
         }, 500);
       }
     });
+    console.log("updateSingle player HUD", singlePlayers[0]);
+    updateHUD(
+      singlePlayers[0].score,
+      singlePlayers[0].hp,
+      time,
+      singlePlayers[0].name
+    );
   }
 
   // multiplayer path and player
-
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
-
     // Apply glow effect
     player.style.filter = "brightness(2)";
     setTimeout(() => {
       player.style.filter = "none";
     }, 500);
     score += 10;
-    updateHUD(score, health, time, playerName);
+    console.log("Updating HUD 4", score, health, time, playerName);
+    if (!isSinglePlayer) {
+      updateHUD(score, health, time, playerName);
+    }
     ws.send(
       JSON.stringify({
         type: "sendUpdateHud",
