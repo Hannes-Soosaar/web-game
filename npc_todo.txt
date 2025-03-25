@@ -49,16 +49,20 @@ DONE: non player hits affect health for non players
 DONE: NPC point management.
 DONE: NPC health management
 DONE: End game with Score for NPCs 
+DONE: player hud and stat management.
 
-TODO: player hud and stat management.
 TODO: Proper reset for round.
 TODO: Proper reset if only NPCs
 TODO: Handle re-spawn target selection. (re spawns in last location, not start)
-TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > bug, at some angles, it charges through
+
 ---
 Main check points.
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
+
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
 TODO: Medium: Good strategy, high chance of implementing their plan. 
-TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives.
+TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. 
+
+optional
+TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > bug, at some angles, it charges through
