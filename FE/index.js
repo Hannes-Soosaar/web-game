@@ -224,7 +224,7 @@ ws.onmessage = (event) => {
   const data = JSON.parse(event.data);
 
   if (data.type === "error") {
-    console.log(data.message);
+    console.log("Error from the backend: ", data.message);
     alert(data.message);
     ws.close();
     displayGameModeMenu();
@@ -283,8 +283,6 @@ ws.onmessage = (event) => {
     console.log("Updating  HUD from BE data", data);
     if (playerId === data.playerId) {
       health -= data.healthLost;
-
-      console.log("Updating HUD 1", score, health, time, playerName);
       updateHUD(score, health, time, playerName);
       let player = document.getElementById(playerId);
       player.style.filter = "brightness(2)";
@@ -338,17 +336,17 @@ ws.onmessage = (event) => {
     hideScoreboard();
     removePause(gamePaused);
     if (inGame) {
-      alert(
-        `Player ${data.quittingPlayer} has quit the game so the game will end now.`
-      );
-      let quitPlayer = document.getElementById(data.quittingPlayerId);
-      console.log(quitPlayer);
-      quitPlayer.remove();
+      if (!isSinglePlayer) {
+        alert(
+          `Player ${data.quittingPlayer} has quit the game so the game will end now.`
+        );
+        let quitPlayer = document.getElementById(data.quittingPlayerId);
+        quitPlayer.remove();
+      }
+      //TODO is this required ?
       delete players[playerId];
       playersAlive--;
-
       setGameStatus("over");
-
       displayGame();
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
@@ -389,7 +387,6 @@ ws.onmessage = (event) => {
         if (playerName) {
           playerNameContainer.textContent = `Your name is ${playerName} .`;
           waitingMessage.textContent = `You are the lobby leader.`;
-          console.log("Multi players HUD update is leader name", playerName);
           updateHUD(null, 100, null, playerName);
         } else {
           waitingMessage.textContent = `You are the lobby leader. Please set your name!`;
@@ -398,10 +395,6 @@ ws.onmessage = (event) => {
         if (playerName) {
           playerNameContainer.textContent = `Your name is ${playerName} .`;
           waitingMessage.textContent = `Waiting for the lobby leader to start the game.`;
-          console.log(
-            "Multi players HUD update not the leader name",
-            playerName
-          );
           updateHUD(null, 100, null, playerName);
         } else {
           waitingMessage.textContent = `Please set your name!`;
@@ -425,10 +418,8 @@ ws.onmessage = (event) => {
       displayGame();
       displayHUD();
       if (!isSinglePlayer) {
-        // console.log("Multi players HUD update 2", playerName); TODO remove
         updateHUD(score, 100, time, playerName);
       } else {
-        // console.log("single players HUD update 2", singlePlayers[0].name);TODO remove
         updateHUD(
           singlePlayers[0].score,
           singlePlayers[0].hp,
@@ -439,7 +430,6 @@ ws.onmessage = (event) => {
     }
     displayObstacles();
     let players = Object.values(data.players);
-    console.log("players Starting the game", players);
     const playerData = [
       { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
       { href: "./images/player2tank.png", x: 30, y: 30, rotation: 0 },
@@ -495,18 +485,16 @@ ws.onmessage = (event) => {
     });
     playerIdList.forEach((player) => {
       playerElements.push(document.getElementById(player));
-      // console.log("players Id getting drawn", playerElements);//THIS WORKS
     });
     playerElements.forEach((player) => {
       player.dataset.health = 100;
-      // already set for the single player
     });
-
     requestAnimationFrame(gameLoop);
   }
 
   // ROUND OVER --RELOAD OK FOR SINGLE PLAYER
   if (data.type === "nextRound") {
+    console.log;
     for (let bullet of bullets) {
       bullet.element.remove();
     }
@@ -523,8 +511,7 @@ ws.onmessage = (event) => {
     isRoundOver = true;
 
     if (isSinglePlayer) {
-      console.log("single players after reset", singlePlayers);
-      // TODO: handle single player restart.
+      console.log("Single Players After Restart", singlePlayers);
     }
   }
 };
@@ -578,7 +565,6 @@ function startNextRound() {
     .querySelectorAll("#arena image.player")
     .forEach((player) => player.remove());
   health = 100;
-  console.log("Updating HUD at restart 3", score, health, time, playerName);
   updateHUD(score, health, time, playerName);
   const playerData = [
     { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
@@ -587,13 +573,12 @@ function startNextRound() {
     { href: "./images/player4tank.png", x: 1314, y: 708, rotation: 180 },
   ];
 
-  playersAlive = 0;
+  // TODO Reset the SinglePlayer Objects.
 
+  playersAlive = 0;
   players.forEach((player, index) => {
-    // console.log("creating player", player, "index", index);
     playersAlive++;
     if (index < playerData.length) {
-      // console.log("creating player", playerData[index]);
       const img = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image"
@@ -605,7 +590,6 @@ function startNextRound() {
       img.setAttribute("y", playerData[index].y);
       img.setAttribute("id", player.playerId);
       img.classList.add("player");
-      // console.log("Player", playerData[index].href);
 
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {
@@ -625,8 +609,6 @@ function startNextRound() {
       arena = document.getElementById("arena");
       if (arena) {
         arena.appendChild(img);
-      } else {
-        console.log("Arena does not exist");
       }
       arena.appendChild(img);
     }
@@ -672,17 +654,14 @@ document.addEventListener("keydown", (e) => {
     displayScoreboard();
   }
   if (e.key === " ") {
-    console.log("Space bar pressed");
     if (gameRunning && !gamePaused) {
       const now = Date.now();
       if (now - lastShotTime > FIRE_RATE) {
         if (bulletDirection) {
           // Ensure a valid direction before shooting
           lastShotTime = now; // Update before shooting
-          console.log("Shooting bullet from space", playerId, bulletDirection);
           shootBullet(playerId, bulletDirection);
         } else {
-          console.log("Cannot shoot: No bullet direction set!");
         }
       }
     }
@@ -787,14 +766,11 @@ function movePlayer(id, direction, rotation, addX, addY) {
   if (id === playerId) {
     bulletDirection = direction;
   }
-  // console.log(`Moving player ${id} ${direction}, X by ${addX}, Y by ${addY}`);
   if (player === null) {
-    console.log("player not alive, not moving");
     return;
   }
   let currentX = parseFloat(player.getAttribute("x"));
   let currentY = parseFloat(player.getAttribute("y"));
-
   let newX = Math.max(
     0,
     Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, currentX + addX)
@@ -807,8 +783,6 @@ function movePlayer(id, direction, rotation, addX, addY) {
   if (!isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
     player.setAttribute("x", newX);
     player.setAttribute("y", newY);
-  } else {
-    //console.log("Collision detected! Movement blocked.");
   }
   player.setAttribute(
     "transform",
@@ -945,14 +919,7 @@ function checkBulletCollision(bullet) {
       const playerBox = player.getBBox();
       let isHit = isOverlapping(bulletBox, playerBox); // This works
       if (isHit) {
-        // console.log(
-        //   "Player.id from collision check",
-        //   player.id,
-        //   "other Id ",
-        //   playerId
-        // );
         if (player.id !== bullet.shooter) {
-          // console.log("Player hit:", player.id, "bullet:", bullet.shooter);
           handlePlayerHit(player, bullet); // Pass bullet position to explosion
           return { hitSomething: true, deleteBullet: true };
         }
@@ -1010,9 +977,6 @@ function isOverlapping(box1, box2) {
 }
 // TODO : update the player score, hp and kill animation.
 function handlePlayerHit(player, bullet) {
-  console.log("Player hit:", player, "bullet:", bullet); // THIS IS OK on single player
-  console.log("player id from handling hit", player.id, isSinglePlayer);
-
   if (isSinglePlayer) {
     const explosionX = player.x.baseVal.value;
     const explosionY = player.y.baseVal.value;
@@ -1022,12 +986,7 @@ function handlePlayerHit(player, bullet) {
     );
 
     singlePlayers.forEach((singlePlayer, index) => {
-      console.log("single player", singlePlayer);
       if (bullet.shooter === singlePlayer.playerId) {
-        console.log(
-          "setting player score for single player",
-          singlePlayer.playerId
-        );
         singlePlayers[index].score += 10;
         updateSinglePlayerScoreboard(
           singlePlayers[index].name,
@@ -1035,26 +994,25 @@ function handlePlayerHit(player, bullet) {
           singlePlayers[index].hp
         );
       }
-
       if (player.id === singlePlayer.playerId) {
-        console.log(
-          "Setting player Health for single player",
-          singlePlayer.playerId
-        );
         singlePlayers[index].hp -= 20;
         updateSinglePlayerScoreboard(
           singlePlayers[index].name,
           singlePlayers[index].score,
           singlePlayers[index].hp
         );
+
         if (singlePlayers[index].hp <= 0) {
-          console.log("Player in singlePlayer is dead", singlePlayer.playerId);
-          // console.log(
-          //   "From death. Player hit:",
-          //   player.id,
-          //   "bullet:",
-          //   bullet.shooter
-          // );
+          singlePlayers.forEach((singlePlayer, index) => {
+            if (singlePlayer.playerId === bullet.shooter) {
+              singlePlayers[index].score += 50;
+              updateSinglePlayerScoreboard(
+                singlePlayers[index].name,
+                singlePlayers[index].score,
+                singlePlayers[index].hp
+              );
+            }
+          });
           const tankExplosion = document.createElementNS(
             "http://www.w3.org/2000/svg",
             "image"
@@ -1070,13 +1028,21 @@ function handlePlayerHit(player, bullet) {
           // Add explosion to the arena
           document.getElementById("arena").appendChild(tankExplosion);
           setTimeout(() => {
+            console.log("Player removed", player);
             player.remove();
-            console.log("player removed", player);
             // TODO handle single player
             delete players[player.id]; // Remove from the players object
             playersAlive--;
+            console.log("Players Alive Single player", playersAlive);
             if (playersAlive === 1) {
+              console.log(
+                "last player standing",
+                playerId,
+                "can not be",
+                player.id
+              );
               if (playerId != player.id) {
+                console.log("need to update score 50", playerName);
                 score += 50;
                 ws.send(
                   JSON.stringify({
@@ -1084,6 +1050,11 @@ function handlePlayerHit(player, bullet) {
                     playerName,
                     score,
                   })
+                );
+                console.log(
+                  "start next round Single player",
+                  playerId,
+                  player.id
                 );
                 ws.send(JSON.stringify({ type: "startNextRound" }));
               }
@@ -1101,7 +1072,6 @@ function handlePlayerHit(player, bullet) {
           explosion.setAttribute("x", explosionX);
           explosion.setAttribute("y", explosionY);
           bulletExplosion.play();
-          //TODO update the player score for single player
           ws.send(
             JSON.stringify({
               type: "updateScore",
@@ -1111,23 +1081,18 @@ function handlePlayerHit(player, bullet) {
           );
           ws.send(
             JSON.stringify({ type: "updateHp", playerId: player.id, hp: 20 })
-          ); // reduce health by 20
-          // Add explosion to the arena
+          );
           document.getElementById("arena").appendChild(explosion);
-          // Remove explosion after 500ms
           setTimeout(() => {
             explosion.remove();
           }, 500);
         }
-
-        // todo handle single player death
         player.style.filter = "brightness(2)";
         setTimeout(() => {
           player.style.filter = "none";
         }, 500);
       }
     });
-    console.log("updateSingle player HUD", singlePlayers[0]);
     updateHUD(
       singlePlayers[0].score,
       singlePlayers[0].hp,
@@ -1146,7 +1111,6 @@ function handlePlayerHit(player, bullet) {
       player.style.filter = "none";
     }, 500);
     score += 10;
-    console.log("Updating HUD 4", score, health, time, playerName);
     if (!isSinglePlayer) {
       updateHUD(score, health, time, playerName);
     }
@@ -1168,12 +1132,6 @@ function handlePlayerHit(player, bullet) {
 
     // Multiplayer path
     if (player.dataset.health <= 0) {
-      console.log(
-        "From death. Player hit:",
-        player.id,
-        "bullet:",
-        bullet.shooter
-      );
       const tankExplosion = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "image"
@@ -1237,19 +1195,15 @@ function handlePlayerHit(player, bullet) {
 }
 
 function updateBullets(deltaTime) {
-  console.log("Bullets", bullets);
   for (let i = bullets.length - 1; i >= 0; i--) {
     let bullet = bullets[i];
     let deltaFactor = deltaTime / 16.67; // Normalize frame time
     bullet.x += bullet.vx * deltaFactor;
     bullet.y += bullet.vy * deltaFactor;
     let hitObstacle = false;
-
     let { hitSomething, deleteBullet } = checkBulletCollision(bullet);
-    console.log("We have hit something", hitSomething, deleteBullet);
 
     if (isColliding(bullet.x, bullet.y, 10, 14)) {
-      console.log("Bullet hit an obstacle!");
       hitSomething = true;
       hitObstacle = true;
       bulletExplosion.currentTime = 0;
@@ -1279,7 +1233,6 @@ function updateBullets(deltaTime) {
     }
 
     if (hitSomething || deleteBullet) {
-      console.log("deleting bullet");
       bullet.element.remove();
       bullets.splice(i, 1);
       continue;

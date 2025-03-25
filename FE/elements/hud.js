@@ -19,10 +19,7 @@ class HUDcontent {
  */
 
 export function updateHUD(hudScore, hudHealth, hudTimer, hudName) {
-  console.log("HUD content", hudScore, hudHealth, hudTimer, hudName);
-
   content = ``;
-
   const minutes = Math.floor(hudTimer / 60);
   const seconds = hudTimer % 60;
   const formattedTime = `${String(minutes).padStart(2, "0")}:${String(

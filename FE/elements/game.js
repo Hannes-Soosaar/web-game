@@ -27,7 +27,6 @@ Bullet Container (For dynamically created bullets)
 }
 
 export function displayGameScore() {
-    //TODO: fix the scoreboard to single player session
     let scoreboard = document.getElementById("scoreboard");
     let game = document.getElementById("game");
     let hud = document.getElementById("hud");
@@ -42,19 +41,16 @@ export function displayGameScore() {
 
 export function setGameStatus(status) {
     console.log("Setting game status to: " + status);
-
     if (status === "game") {
         gameRunning = true;
         gamePaused = false;
         gameOver = false;
     }
-
     if (status === "pause") {
         gameRunning = false;
         gamePaused = true;
         gameOver = false;
     }
-
     if (status === "over") {
         gameRunning = false;
         gamePaused = false;
