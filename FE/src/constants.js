@@ -13,4 +13,19 @@ export const C = {
   NPC_EASY: 1,
   NPC_MEDIUM: 2,
   NPC_HARD: 3,
+  LEFT: "a",
+  RIGHT: "d",
+  UP: "w",
+  DOWN: "s",
+  SHOOT: "f",
+  UP_RIGHT: "e",
+  UP_LEFT: "q",
+  DOWN_RIGHT: "c",
+  DOWN_LEFT: "z",
+  STOP: "o",
+  IDLE: "i",
+  QUARTER: 15, // 0.25 seconds at 60 fps
+  HALF: 30, // 0.5 seconds at 60 fps
+  SECOND: 60, // 1 second at 60 fps
+  TWO_SECONDS: 120, // 2 seconds at 60 fps
 };

@@ -55,11 +55,31 @@ DONE: Proper reset for round.
 DONE: Proper reset if only NPCs
 DONE: Handle re-spawn target selection. (re spawns in last location, not start)
 
+
+TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
+TODO: move based on input. action sequence.
+TODO: initialize input based on difficulty level
+TODO: select a rnd target.
+TODO: remove target from npc if it was destroyed.
+
+// left stop target shoot
+
+// left up right down 
+
+// right down left up
+
+// stop
+
+// right 
+
+// left
+
+
+
 ---
 Main check points.
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
 TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
 TODO: Medium: Good strategy, high chance of implementing their plan. 
 TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. 

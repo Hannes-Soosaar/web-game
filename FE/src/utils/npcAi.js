@@ -16,10 +16,8 @@ const moveSpeed = 2;
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
 export function moveNpc(singlePlayers, deltaTime) {
-  console.log("single players move", singlePlayers);
-  // console.log("delta time", deltaTime);
   if (counter === 0) {
-    // console.log("single players in the loop", singlePlayers);
+    console.log("single players in the loop", singlePlayers);
     counter++;
   }
   singlePlayers.forEach((player, index) => {
@@ -44,7 +42,7 @@ function selectTarget(npcPlayerId, singlePlayers) {
       }
     }
   });
-  // if no target set a target
+
   singlePlayers.forEach((player, index) => {
     if (player.playerId !== npcPlayerId) {
       playerDistance = getTargetDistance(npcPlayerObject, player);
@@ -64,12 +62,35 @@ export function shootNpcBullet(pId, playerDirection) {
 }
 
 function movePlayer(player, singlePlayers) {
-  let moveX = C.MOVE_SPEED;
+  // sets the default
 
-  let moveY = C.MOVE_SPEED;
-  let moveDiag = C.DIAGONAL_MOVE_SPEED;
   let speedCoefficient = 1;
   let fireAccuracy = 1;
+
+  if (player.difficulty === "1") {
+    speedCoefficient = 0.75;
+    fireAccuracy = 0.75;
+    fireAngleAccuracy = 0;
+    fireSpeed = 0.75;
+    difficulty = 1;
+  } else if (player.difficulty === "2") {
+    speedCoefficient = 1;
+    fireAccuracy = 1;
+    fireAngleAccuracy = 0.75;
+    fireSpeed = 1;
+    difficulty = 2;
+  } else if (player.difficulty === "3") {
+    speedCoefficient = 1.25;
+    fireAccuracy = 1;
+    fireAngleAccuracy = 1;
+    fireSpeed = 1.25;
+    difficulty = 3;
+  }
+
+  let moveX = C.MOVE_SPEED * speedCoefficient;
+  let moveY = C.MOVE_SPEED * speedCoefficient;
+  let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient;
+
   let fireAngle = 0;
   let fireSpeed = 1;
   let fireAngleAccuracy = 0;
@@ -79,28 +100,29 @@ function movePlayer(player, singlePlayers) {
   let inRange = false;
   let target = [];
 
-  if (player.difficulty === "1") {
-    speedCoefficient = 0.75;
-    fireAccuracy = 0.75;
-    fireAngleAccuracy = 0;
-    fireSpeed = 0.75;
-  } else if (player.difficulty === "2") {
-    speedCoefficient = 1;
-    fireAccuracy = 1;
-    fireAngleAccuracy = 0.75;
-    fireSpeed = 1;
-  } else if (player.difficulty === "3") {
-    speedCoefficient = 1.25;
-    fireAccuracy = 1;
-    fireAngleAccuracy = 1;
-    fireSpeed = 1.25;
-  }
-
   let fireCoolDownObject = player.actionSequence.find(
     (item) => item.name === "fireRate"
   );
 
+  let playerNextActionsObjet = player.actionSequence.find(
+    (item) => item.name === "actions"
+  );
+
+  let playerActionObject = player.actionSequence.find(
+    (item) => item.name === "action"
+  );
+
+  let playerActionDurationObject = player.actionSequence.find(
+    (item) => item.name === "actionDuration"
+  );
+
+  console.log("player action object", playerActionObject);
+  console.log("player action duration object", playerActionDurationObject);
+  console.log("player next actions object", playerNextActionsObjet);
+  console.log("player action sequence", player.actionSequence);
+
   // do we go with waypoint approach or do we go with time approach.
+
   // getCurrentMove
   // getCurrentMove duration
   // setCurrentMove duration
@@ -130,13 +152,15 @@ function movePlayer(player, singlePlayers) {
 
   // console.log("Calculating move for:", player.playerId);
   // gets and sets the player target.
+
+  // we can use hp to determine if the player is a viable target.
+
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
     if (target === null) {
-      // console.log("target is null");
+      console.log("target is null");
       return;
     }
-
     // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
@@ -149,7 +173,6 @@ function movePlayer(player, singlePlayers) {
     let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
     // console.log("attack range", attackRange, "for player:", player.playerId);
     let inRange = false;
-
     let distance = Math.sqrt(x * x + y * y);
 
     if (Math.abs(y) < 10) {
@@ -257,13 +280,6 @@ function movePlayer(player, singlePlayers) {
   }
   return player;
 }
-
-//
-
-// player.attributes[0]; holds the fire cool down value for the player each pass will reduce the cool-down rate by 1 x difficulty modifier TODO: the bigger the moddifirer the faster the recovery
-// player.attributes[1]; holds the action  "1"- move left, "2"- move right, "3"- move up, "4"- move down, "5"- move up right, "6"- move up left, "7"- move down right, "8"- move down left
-// player.attributes[2]; holds action duration.
-// player.attributes[3]; holds the sequence of actions.
 
 function getTarget(targetId, singlePlayers) {
   const targetPlayer = singlePlayers.find(

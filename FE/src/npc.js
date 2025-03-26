@@ -86,9 +86,9 @@ export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
     //Sets the base values for the player actions.
     player.actionSequence = [
       { name: "fireRate", value: 100 },
-      { name: "action", value: 1 },
-      { name: "actionDuration", value: 60 },
-      { name: "actionSequence", value: 5638945 },
+      { name: "action", value: -1 },
+      { name: "actionDuration", value: 15 },
+      { name: "actions", value: ["a", "w", "d", "s"] },
     ];
   });
   return singlePlayers;
@@ -126,12 +126,12 @@ export function resetSinglePlayerPositions(singlePlayers) {
     { x: 30, y: 708 }, // always player 3
     { x: 1314, y: 708 }, // always player 4
   ];
-  singlePlayers.forEach((player,index) => {
+  singlePlayers.forEach((player, index) => {
     singlePlayers[index].x = spawnPoints[index].x;
     singlePlayers[index].y = spawnPoints[index].y;
-    singlePlayers[index].direction = spawnPoints[index].y< 100 ? "down" : "up";
+    singlePlayers[index].direction = spawnPoints[index].y < 100 ? "down" : "up";
   });
-  
+
   console.log("Single player", singlePlayers);
   return singlePlayers;
 }
