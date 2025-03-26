@@ -18,11 +18,8 @@ export function moveNpc(singlePlayers, deltaTime) {
   if (counter === 0) {
     singlePlayers = getRandomTargets(singlePlayers);
     singlePlayers.forEach((player, index) => {
-      player.actionSequence = null; // Does not set the value to null
-      console.log(" Player action sequence", player.actionSequence);
-      console.log("erased action sequence for ", player);
-      player.actionSequence = new ActionSequence();
-      console.log("created new action sequence for ", player);
+      player.actionSequence = null;
+      console.log("Player action sequence nulled", player.actionSequence);
     });
     console.log("Players after targets", singlePlayers);
     counter++;
@@ -42,8 +39,10 @@ function movePlayer(player, singlePlayers) {
   console.log("Moving player", player, "with target", player.target);
   if (player.actionSequence === null) {
     player.actionSequence = new ActionSequence();
-  } else {
-    console.log("Messed up!", player.actionSequence);
+    console.log(
+      "Action sequence is null, setting new sequence",
+      player.actionSequence
+    );
   }
 
   // sets the default values.
@@ -87,77 +86,71 @@ function movePlayer(player, singlePlayers) {
   let moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
-  let fireCoolDownObject = player.actionSequence.sequence.find(
-    (item) => item.name === "fireRate"
-  );
+  // NOT NEEDED ANYMORE
+  // let fireCoolDownObject = player.actionSequence.sequence.find(
+  //   (item) => item.name === "fireRate"
+  // );
 
-  let playerNextActionsObject = player.actionSequence.sequence.find(
-    (item) => item.name === "actions"
-  );
+  // let playerNextActionsObject = player.actionSequence.sequence.find(
+  //   (item) => item.name === "actions"
+  // );
 
-  let playerActionObject = player.actionSequence.sequence.find(
-    (item) => item.name === "action"
-  );
+  // let playerActionObject = player.actionSequence.sequence.find(
+  //   (item) => item.name === "action"
+  // );
 
-  let playerActionDurationObject = player.actionSequence.sequence.find(
-    (item) => item.name === "actionDuration"
-  );
+  // let playerActionDurationObject = player.actionSequence.sequence.find(
+  //   (item) => item.name === "actionDuration"
+  // );
 
   // Checks for debugging Values are properly set.
   if (
-    !playerNextActionsObject ||
-    playerNextActionsObject.value == null ||
-    playerNextActionsObject.length === 0
+    player.actionSequence.actions.length === 0 ||
+    player.actionSequence.actions === null
   ) {
     console.log("The Players Next Actions object is empty or null");
   } else {
     console.log(
       "The value playerNextActionsOnjet is:",
-      playerNextActionsObject.value
+      player.actionSequence.actions
     );
   }
 
   if (
-    !playerActionObject ||
-    playerActionObject.value == null ||
-    playerActionObject.value === -1
+    player.actionSequence.action === "" ||
+    player.actionSequence.action === null
   ) {
     console.log("The playerActionObject value is empty or null");
-    setAction(player, playerActionObject, playerNextActionsObject); // TODO set some new actions, based on the strategy, possibly save in const
+    // setAction(player, playerActionObject, playerNextActionsObject); // TODO set some new actions, based on the strategy, possibly save in const
   } else {
     console.log(
       "The Player Action object  value is:",
-      playerActionObject.value
+      player.actionSequence.action
     );
   }
 
   if (
-    !playerActionDurationObject ||
-    playerActionDurationObject.value == null ||
-    playerActionDurationObject.value === "" ||
-    playerActionDurationObject.value <= 0
+    player.actionSequence.actionDuration === 0 ||
+    player.actionSequence.actionDuration === null
   ) {
     console.log("The value is empty or null, or less or equal to 0", player);
-    setAction(player, playerActionObject, playerNextActionsObject);
-    console.log(" updated Actions Values are:", playerActionObject.value);
-    updatedActionDuration(player, playerActionDurationObject);
+    // setAction(player, playerActionObject, playerNextActionsObject); //TODO redo
+    // console.log(" updated Actions Values are:", player.ActionSequence.action);
+    // updatedActionDuration(player, playerActionDurationObject);
   } else {
-    console.log("The Duration value is:", playerActionDurationObject.value);
+    // console.log("The Duration value is:", player.ActionSequence.actionDuration);
   }
-
+  // This will remain the old way
   if (
-    !fireCoolDownObject ||
-    fireCoolDownObject.value == null ||
-    fireCoolDownObject.value === ""
+    player.actionSequence.fireRate === 0 ||
+    player.actionSequence.fireRate === null
   ) {
-    console.log("The value is empty or null");
-  } else {
-    console.log("The fire cool down value is:", fireCoolDownObject.value);
+    console.log("The fire rate value is empty or null");
   }
 
-  if (playerActionObject.value === "i") {
+  if (player.actionSequence.action === "i") {
     // should just be stuck in idle
-    playerActionDurationObject.value += 1;
+    player.actionSequence.actionDuration += 1;
   }
 
   // getCurrentMove
@@ -165,81 +158,80 @@ function movePlayer(player, singlePlayers) {
   // setCurrentMove duration
   // if duration runs out the set the next move from the sequence and new sequence
 
-  if (fireCoolDownObject.value < 100) {
-    fireCoolDownObject.value += fireSpeed;
-    // console.log("fire cool down", fireCoolDownObject.value);
+  if (player.actionSequence.fireRate < 200) {
+    player.actionSequence.fireRate += fireSpeed;
   }
 
   if (
-    playerActionObject.value === "w" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "w" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // UP
     player = moveUp(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "s" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "s" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // DOWN
     player = moveDown(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "a" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "a" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // LEFT
     player = moveLeft(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
-  if (playerActionObject.value === "d") {
+  if (player.actionSequence.action === "d") {
     // RIGHT
     player = moveRight(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "q" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "q" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // UP_LEFT
     player = moveUpLeft(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "e" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "e" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // UP_RIGHT
     player = moveUpRight(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "c" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "c" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // DOWN_RIGHT
     player = moveDownRight(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "z" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "z" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // DOWN_LEFT
     player = moveDownLeft(player);
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
   if (
-    playerActionObject.value === "i" &&
-    playerActionDurationObject.value >= 0
+    player.actionSequence.action === "i" &&
+    player.actionSequence.actionDuration >= 0
   ) {
     // IDLE
-    playerActionDurationObject.value -= 1;
+    player.actionSequence.actionDuration -= 1;
   }
 
-  if (player.target !== "" && playerActionObject.value === "f") {
+  if (player.target !== "" && player.actionSequence.action === "f") {
     target = getTarget(player.target, singlePlayers);
     if (target === null) {
       console.log("target is null");
@@ -353,9 +345,9 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    if (inRange && fireCoolDownObject.value >= 200 / fireSpeed) {
+    if (inRange && player.actionSequence.fireRate >= 200 / fireSpeed) {
       emit("shootNpcBullet", player.playerId, player.direction);
-      fireCoolDownObject.value = 0;
+      player.actionSequence.fireRate = 0;
     }
   }
 
@@ -586,7 +578,7 @@ function setActionDuration(player, duration) {
 function updatedActionDuration(player, durationsObject) {
   //TODO modify the duration based on the difficulty or other factors ( probably a good idea to go based off of what the current actions is)
   durationsObject.value = 60;
-  console.log("Updated Action Duration", durationsObject.value);
+  // console.log("Updated Action Duration", durationsObject.value);
 }
 
 function setActions(player, playerNextActionsObjet) {
@@ -594,7 +586,7 @@ function setActions(player, playerNextActionsObjet) {
   let newActions = ["a", "w", "d", "s", "q", "e", "c", "z", "f", "i"]; // for testing
   console.log("Setting new actions", newActions);
   playerNextActionsObjet.value.push(...newActions);
-  console.log("ActionsObject", playerNextActionsObjet.value);
+  // console.log("ActionsObject", playerNextActionsObjet.value);
 }
 
 // Get the currently active action
@@ -608,7 +600,7 @@ function setAction(player, playerActionObject, playerNextActionsObjet) {
   if (playerNextActionsObjet.length === 0) {
     setActions(player, playerNextActionsObjet);
   }
-  playerActionObject.value = playerNextActionsObjet.value.shift(); // removes the first element from the array and sets it as a new value for the current action
+  // playerActionObject.value = playerNextActionsObjet.value.shift(); // removes the first element from the array and sets it as a new value for the current action
 }
 
 // emits the shoot bullet function to the index.js file
