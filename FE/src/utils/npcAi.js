@@ -1,5 +1,5 @@
 // create a map that holds the logic that the NPC will follow until the next move
-
+import { getRandomTargets } from "../utils/rnd.js";
 import { C } from "../constants.js";
 import { emit } from "../utils/eventSystem.js";
 import {
@@ -15,17 +15,22 @@ const moveSpeed = 2;
  * Import the list of single-player NPCs.
  * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
  */
+
+// On startup a random target is selected afterwards the closest target is selected
 export function moveNpc(singlePlayers, deltaTime) {
+  // singlePlayers = getRandomTargets(singlePlayers);
   if (counter === 0) {
-    console.log("single players in the loop", singlePlayers);
+    singlePlayers = getRandomTargets(singlePlayers);
     counter++;
+  } else {
+    singlePlayers.forEach((player, index) => {
+      if (index !== 0) {
+        // singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
+        // singlePlayers = getRandomTargets(singlePlayers);
+        movePlayer(player, singlePlayers);
+      }
+    });
   }
-  singlePlayers.forEach((player, index) => {
-    if (index !== 0) {
-      singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
-      movePlayer(player, singlePlayers);
-    }
-  });
 }
 
 function selectTarget(npcPlayerId, singlePlayers) {
@@ -44,7 +49,7 @@ function selectTarget(npcPlayerId, singlePlayers) {
   });
 
   singlePlayers.forEach((player, index) => {
-    if (player.playerId !== npcPlayerId) { // does not set a target for the non npc player
+    if (player.playerId !== npcPlayerId && player.target === "") {
       playerDistance = getTargetDistance(npcPlayerObject, player);
       // console.log("player distance", playerDistance);
       if (playerDistance < closestPlayer || closestPlayer === -1) {
@@ -57,10 +62,11 @@ function selectTarget(npcPlayerId, singlePlayers) {
 }
 
 function movePlayer(player, singlePlayers) {
+  console.log("Moving player", player, "with target", player.target);
 
   // sets the default values.
   let speedCoefficient = 1;
-  let difficulty = 1; 
+  let difficulty = 1;
   let fireAccuracy = 1;
   let fireAngle = 0;
   let fireSpeed = 1;
@@ -93,11 +99,9 @@ function movePlayer(player, singlePlayers) {
   }
 
   // Modifies the  default by difficulty and strategy
-
   let moveX = C.MOVE_SPEED * speedCoefficient;
   let moveY = C.MOVE_SPEED * speedCoefficient;
   let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient;
-
 
   let fireCoolDownObject = player.actionSequence.find(
     (item) => item.name === "fireRate"
@@ -115,44 +119,15 @@ function movePlayer(player, singlePlayers) {
     (item) => item.name === "actionDuration"
   );
 
-  // console.log("player action object", playerActionObject);
-  // console.log("player action duration object", playerActionDurationObject);
-  // console.log("player next actions object", playerNextActionsObjet);
-  // console.log("player action sequence", player.actionSequence);
-
-  // do we go with waypoint approach or do we go with time approach.
-
   // getCurrentMove
   // getCurrentMove duration
   // setCurrentMove duration
   // if duration runs out the set the next move from the sequence and new sequence
 
-  // console.log("fire cool down", fireCoolDownObject);
-
   if (fireCoolDownObject.value < 100) {
     fireCoolDownObject.value += fireSpeed;
     // console.log("fire cool down", fireCoolDownObject.value);
   }
-
-  // console.log(
-  //   "difficulty for :",
-  //   player,
-  //   "is",
-  //   player.difficulty,
-  //   "speed coefficient",
-  //   speedCoefficient,
-  //   "fire accuracy",
-  //   fireAccuracy,
-  //   "fire angle accuracy",
-  //   fireAngleAccuracy,
-  //   "fire speed",
-  //   fireSpeed
-  // );
-
-  // console.log("Calculating move for:", player.playerId);
-  // gets and sets the player target.
-
-  // we can use hp to determine if the player is a viable target.
 
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
@@ -482,34 +457,26 @@ function moveRight(player) {
   return player;
 }
 
-
 // Setters and getters for the npc movements
 
 function setActionDuration(player, duration) {
-
   return player;
 }
 
-function updatedActionDuration(player, duration) {
-}
-
+function updatedActionDuration(player, duration) {}
 
 function setActions(player, actions) {
-
   return player;
 }
 
-function getAction(player){
-
-  return playerAction 
+function getAction(player) {
+  return playerAction;
 }
-
 
 // This will set the action once the last action duration has elapsed.
-function setAction (player) {
+function setAction(player) {
   return player;
 }
-
 
 //This will get the current actions of the player
 function getActions(player) {
@@ -520,8 +487,6 @@ function getActions(player) {
 export function shootNpcBullet(pId, playerDirection) {
   emit("shootNpcBullet", pId, playerDirection);
 }
-
-
 
 // Helper texts for the HMTL element
 /**

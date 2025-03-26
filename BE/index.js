@@ -294,7 +294,6 @@ function getPlayersWithoutWs() {
 }
 
 function timerOperations(timerSwitch) {
-  // console.log("Timer Switch", timerSwitch);
   if (timerSwitch === "start" && !runningTimer && !pausedTimer) {
     runningTimer = true;
     pausedTimer = false;
@@ -335,7 +334,6 @@ function addNewNpcPlayer(singlePlayer, i) {
   ];
 
   const playerIndex = i; // Get the current number of players
-  console.log("Player Index, as from the singPlayer", i);
 
   const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
   console.log("Spawn Point", spawnPoint, "for player:", playerId);

@@ -1050,6 +1050,7 @@ function handlePlayerHit(player, bullet) {
         );
 
         if (singlePlayers[index].hp <= 0) {
+          let destroyedTarget = "";
           singlePlayers.forEach((singlePlayer, index) => {
             if (singlePlayer.playerId === bullet.shooter) {
               singlePlayers[index].score += 50;
@@ -1058,7 +1059,18 @@ function handlePlayerHit(player, bullet) {
                 singlePlayers[index].score,
                 singlePlayers[index].hp
               );
+              console.log("New target set Primary", singlePlayers[index]);
+              destroyedTarget = singlePlayers[index].target;
+              singlePlayers[index].target = "";
             }
+            singlePlayers.forEach((singlePlayer, index) => {
+              if (
+                singlePlayer.target === destroyedTarget &&
+                destroyedTarget != ""
+              ) {
+                singlePlayers[index].target = "";
+              }
+            });
           });
           const tankExplosion = document.createElementNS(
             "http://www.w3.org/2000/svg",
