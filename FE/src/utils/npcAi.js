@@ -94,12 +94,7 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actions.length === 0 ||
     player.actionSequence.actions === null
   ) {
-    // console.log("The Players Next Actions object is empty or null");
-  } else {
-    // console.log(
-    //   "The value playerNextActionsOnjet is:",
-    //   player.actionSequence.actions
-    // );
+    console.log("The Players Next Actions object is empty or null");
   }
 
   if (
@@ -107,7 +102,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.action === null ||
     player.actionSequence.action === -1
   ) {
-    // console.log("The playerActionObject value is empty or null");
     setAction(player); // TODO set some new actions, based on the strategy, possibly save in const
   } else {
     // console.log(
@@ -160,7 +154,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // LEFT
-    console.log("Moving left");
     player = moveLeft(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -169,7 +162,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // RIGHT
-    console.log("Moving right");
     player = moveRight(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -178,7 +170,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // UP_LEFT
-    console.log("Moving up left");
     player = moveUpLeft(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -187,7 +178,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // UP_RIGHT
-    console.log("Moving up right");
     player = moveUpRight(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -196,7 +186,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // DOWN_RIGHT
-    console.log("Moving down right");
     player = moveDownRight(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -205,7 +194,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // DOWN_LEFT
-    console.log("Moving down left");
     player = moveDownLeft(player);
     player.actionSequence.actionDuration -= 1;
   }
@@ -214,7 +202,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration >= 0
   ) {
     // IDLE
-    console.log("Idle");
     player.actionSequence.actionDuration -= 1;
   }
 

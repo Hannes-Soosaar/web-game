@@ -56,17 +56,19 @@ DONE: Handle re-spawn target selection. (re spawns in last location, not start)
 DONE: select a rnd target.
 DONE: remove target from npc if it was destroyed.
 DONE: Some players are harder to play against than others. ( with a grain of salt!) The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-
+DONE: move based on input. action sequence.
+DONE: set movement based 
 
 
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-TODO: move based on input. action sequence.
+TODO: fix collisions (switch actions to opposite for some time)
+TODO: check target handling looks like there is a bug.
 TODO: initialize input based on difficulty level
 
 
 ---
 Main check points.
-TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
+DONE: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
 
 
 
