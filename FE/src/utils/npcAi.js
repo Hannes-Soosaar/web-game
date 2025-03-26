@@ -121,16 +121,28 @@ function movePlayer(player, singlePlayers) {
   );
 
   if (playerActionObject.value === "i") {
+    // should just be stuck in idle
     playerActionDurationObject.value += 1;
   }
 
-  // Checks for debugging
+  // Checks for debugging Values are properly set.
+  if (
+    !playerNextActionsObjet ||
+    playerNextActionsObjet.value == null ||
+    playerNextActionsObjet.value === ""
+  ) {
+    console.log("The value is empty or null");
+  } else {
+    console.log("The value is:", playerNextActionsObjet.value);
+  }
+
   if (
     !playerActionObject ||
     playerActionObject.value == null ||
     playerActionObject.value === ""
   ) {
     console.log("The value is empty or null");
+    // TODO set some new actions, based on the strategy, possibly save in const
   } else {
     console.log("The value is:", playerActionObject.value);
   }
@@ -138,9 +150,13 @@ function movePlayer(player, singlePlayers) {
   if (
     !playerActionDurationObject ||
     playerActionDurationObject.value == null ||
-    playerActionDurationObject.value === ""
+    playerActionDurationObject.value === "" ||
+    playerActionDurationObject.value <= 0
   ) {
-    console.log("The value is empty or null");
+    // Remove the ActionObject
+    // get a new ActionObject from ActionObjects > remove the first object from the array
+    // Restart the Duration (add some rnd based on the type)
+    //
   } else {
     console.log("The value is:", playerActionDurationObject.value);
   }
@@ -166,7 +182,76 @@ function movePlayer(player, singlePlayers) {
   }
   //&& playerActionObject.value === "f" removed for semi functional ai
 
-  if (player.target !== "") {
+  if (
+    playerActionObject.value === "w" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // UP
+    player = moveUp(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "s" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // DOWN
+    player = moveDown(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "a" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // LEFT
+    player = moveLeft(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (playerActionObject.value === "d") {
+    // RIGHT
+    player = moveRight(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "q" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // UP_LEFT
+    player = moveUpLeft(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "e" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // UP_RIGHT
+    player = moveUpRight(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "c" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // DOWN_RIGHT
+    player = moveDownRight(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "z" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // DOWN_LEFT
+    player = moveDownLeft(player);
+    playerActionDurationObject.value -= 1;
+  }
+  if (
+    playerActionObject.value === "i" &&
+    playerActionDurationObject.value >= 0
+  ) {
+    // IDLE
+    playerActionDurationObject.value -= 1;
+  }
+
+  if (player.target !== "" && playerActionObject.value === "f") {
     target = getTarget(player.target, singlePlayers);
     if (target === null) {
       console.log("target is null");
@@ -502,29 +587,38 @@ function setActionDuration(player, duration) {
   return player;
 }
 
-function updatedActionDuration(player, duration) {}
-
-function setActions(player, actions) {
-  return player;
+function updatedActionDuration(player, durationsObject) {
+  //TODO based on the player difficulty
 }
 
-function getAction(player) {
+function setActions(player, actionsObject) {
+  //TODO based on the player difficulty have some presets.
+  let newActions = ["a", "w", "d", "s", "q", "e", "c", "z", "f", "i"]; // for testing
+  actionsObject.value.push(...newActions);
+  return actionsObject;
+}
+
+// Get the currently active action
+function getAction(actionObject) {
+  let playerAction = actionObject.value;
   return playerAction;
 }
 
 // This will set the action once the last action duration has elapsed.
-function setAction(player) {
-  return player;
-}
-
-//This will get the current actions of the player
-function getActions(player) {
-  return actions;
+function setAction(player, actionObject, actionsObject) {
+  if (actionsObjects.length === 0) {
+    setActions(player, actionsObject);
+  }
+  actionObject.value = actionsObject.value.shift(); // removes the first element from the array and sets it as a new value for the current action
 }
 
 // emits the shoot bullet function to the index.js file
 export function shootNpcBullet(pId, playerDirection) {
   emit("shootNpcBullet", pId, playerDirection);
+}
+
+export function restartCounter() {
+  counter = 0;
 }
 
 // Helper texts for the HMTL element
@@ -542,7 +636,3 @@ export function shootNpcBullet(pId, playerDirection) {
  * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
  * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
  */
-
-export function restartCounter() {
-  counter = 0;
-}

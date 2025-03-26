@@ -22,7 +22,7 @@ export const C = {
   UP_LEFT: "q",
   DOWN_RIGHT: "c",
   DOWN_LEFT: "z",
-  STOP: "o",
+  STOP: "o", // should shoot if stopped
   IDLE: "i",
   QUARTER: 15, // 0.25 seconds at 60 fps
   HALF: 30, // 0.5 seconds at 60 fps
