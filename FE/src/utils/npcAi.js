@@ -560,7 +560,7 @@ function moveRight(player) {
 
 function updatedActionDuration(player) {
   //TODO modify the duration based on the difficulty or other factors ( probably a good idea to go based off of what the current actions is)
-  player.actionSequence.actionDuration = 60;
+  player.actionSequence.actionDuration = 200;
 }
 
 function setActions(player) {
