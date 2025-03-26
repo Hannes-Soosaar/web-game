@@ -159,21 +159,21 @@ server.on("connection", (ws) => {
     if (data.type === "startNextRound") {
       console.log("Next Round");
       // activePlayers = []; // clear the active players
+      playersWithoutWs = [];
 
-      if(!singlePlayer){
-      let playersWithoutWs = getPlayersWithoutWs();
-      } else {
-        let playersWithoutWs = singlePlayers;
-      }
-      console.log(  "Players without ws from restart ", playersWithoutWs);
+      // if (singlePlayer) {
+      //   singlePlayers.forEach((player, i) => {
+      //     addNewNpcPlayer(player, i);
+      //     console.log("Tank has been spawned", player.name);
+      //   });
+      // }
+
       broadcast({
         type: "nextRound",
-        players: playersWithoutWs,
+        players: getPlayersWithoutWs(),
         fullReset: data.fullReset,
         resetBy: data.resetBy,
       });
-
-      //TODO: start the next round
     }
 
     if (data.type === "sendPauseGame") {

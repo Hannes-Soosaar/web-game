@@ -116,13 +116,12 @@ Long - 500 du
 
 npc actions sequence description
 
-0- getClosestTarget
-1 - move to range of target.
-2 - move to cover
-3 - move right
-4 - move down
-5 - move left
-6 - move up.
-7 - shoot
-8 - idle
-9 - keep at range
+The standard action is to get a target, move to range stop and attack.
+
+random moves will be introduced.
+
+moves will be implemented by 
+
+giving in actions as an array, with a duration, to determine the distance.
+
+

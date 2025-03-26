@@ -44,7 +44,7 @@ function selectTarget(npcPlayerId, singlePlayers) {
   });
 
   singlePlayers.forEach((player, index) => {
-    if (player.playerId !== npcPlayerId) {
+    if (player.playerId !== npcPlayerId) { // does not set a target for the non npc player
       playerDistance = getTargetDistance(npcPlayerObject, player);
       // console.log("player distance", playerDistance);
       if (playerDistance < closestPlayer || closestPlayer === -1) {
@@ -56,17 +56,22 @@ function selectTarget(npcPlayerId, singlePlayers) {
   return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
-// emits the shoot bullet function to the index.js file
-export function shootNpcBullet(pId, playerDirection) {
-  emit("shootNpcBullet", pId, playerDirection);
-}
-
 function movePlayer(player, singlePlayers) {
-  // sets the default
 
+  // sets the default values.
   let speedCoefficient = 1;
+  let difficulty = 1; 
   let fireAccuracy = 1;
+  let fireAngle = 0;
+  let fireSpeed = 1;
+  let fireAngleAccuracy = 0;
+  let isCollidingObjectX = false;
+  let isCollidingObjectY = false;
+  let isCollidingObjectXY = false;
+  let inRange = false;
+  let target = [];
 
+  // modifies the default by difficulty
   if (player.difficulty === "1") {
     speedCoefficient = 0.75;
     fireAccuracy = 0.75;
@@ -87,18 +92,12 @@ function movePlayer(player, singlePlayers) {
     difficulty = 3;
   }
 
+  // Modifies the  default by difficulty and strategy
+
   let moveX = C.MOVE_SPEED * speedCoefficient;
   let moveY = C.MOVE_SPEED * speedCoefficient;
   let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient;
 
-  let fireAngle = 0;
-  let fireSpeed = 1;
-  let fireAngleAccuracy = 0;
-  let isCollidingObjectX = false;
-  let isCollidingObjectY = false;
-  let isCollidingObjectXY = false;
-  let inRange = false;
-  let target = [];
 
   let fireCoolDownObject = player.actionSequence.find(
     (item) => item.name === "fireRate"
@@ -116,10 +115,10 @@ function movePlayer(player, singlePlayers) {
     (item) => item.name === "actionDuration"
   );
 
-  console.log("player action object", playerActionObject);
-  console.log("player action duration object", playerActionDurationObject);
-  console.log("player next actions object", playerNextActionsObjet);
-  console.log("player action sequence", player.actionSequence);
+  // console.log("player action object", playerActionObject);
+  // console.log("player action duration object", playerActionDurationObject);
+  // console.log("player next actions object", playerNextActionsObjet);
+  // console.log("player action sequence", player.actionSequence);
 
   // do we go with waypoint approach or do we go with time approach.
 
@@ -164,9 +163,6 @@ function movePlayer(player, singlePlayers) {
     // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
-    // holds the new coordinate to move to if OK to move. saves and implements the new coordinates.
-    // let newX = player.x;
-    // let newY = player.y;
     let centeredOnX = false;
     let centeredOnY = false;
 
@@ -486,6 +482,48 @@ function moveRight(player) {
   return player;
 }
 
+
+// Setters and getters for the npc movements
+
+function setActionDuration(player, duration) {
+
+  return player;
+}
+
+function updatedActionDuration(player, duration) {
+}
+
+
+function setActions(player, actions) {
+
+  return player;
+}
+
+function getAction(player){
+
+  return playerAction 
+}
+
+
+// This will set the action once the last action duration has elapsed.
+function setAction (player) {
+  return player;
+}
+
+
+//This will get the current actions of the player
+function getActions(player) {
+  return actions;
+}
+
+// emits the shoot bullet function to the index.js file
+export function shootNpcBullet(pId, playerDirection) {
+  emit("shootNpcBullet", pId, playerDirection);
+}
+
+
+
+// Helper texts for the HMTL element
 /**
  * Sets attributes for an SVG element by its ID.
  * @param {string} id - The ID of the element to update.

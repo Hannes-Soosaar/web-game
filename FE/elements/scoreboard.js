@@ -41,7 +41,7 @@ export function updateSinglePlayerScoreboard(
 export function displayScoreboard() {
   var scoreboard = document.getElementById("scoreboard");
   scoreboard.style.display = "block";
-  console.log("Scoreboard displayed");
+  // console.log("Scoreboard displayed");
   // Hide scoreboard after 5 sec
   //   setTimeout(() => {
   //     scoreboard.style.display = "none";

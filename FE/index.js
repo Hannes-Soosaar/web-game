@@ -447,7 +447,9 @@ ws.onmessage = (event) => {
         singlePlayers[index].y = player.y;
         singlePlayers[index].direction = player.direction;
       }
+
       playersAlive++;
+      console.log("Adding players alive gameStart", playersAlive);
       if (index < playerData.length) {
         const img = document.createElementNS(
           "http://www.w3.org/2000/svg",
@@ -500,17 +502,19 @@ ws.onmessage = (event) => {
 
   // ROUND OVER --RELOAD OK FOR SP kill, not for restart
   if (data.type === "nextRound") {
-    console.log;
-    for (let bullet of bullets) {
-      bullet.element.remove();
-    }
     console.log(
       "Next Round input from BE",
       data.players,
       data.fullReset,
       data.resetBy
     );
+
+    console.log;
+    for (let bullet of bullets) {
+      bullet.element.remove();
+    }
     bullets.length = 0;
+    players = [];
     players = Object.values(data.players);
     console.log("Players in next round", players);
 
@@ -561,7 +565,7 @@ function gameLoop(currentTime) {
 
   if (deltaTime >= interval) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
-    console.log("IS round over", isRoundOver);
+    // console.log("IS round over", isRoundOver);
     if (isRoundOver) {
       startNextRound();
       restartCounter();
@@ -591,8 +595,10 @@ function startNextRound() {
     .querySelectorAll("#arena image.player")
     .forEach((player) => player.remove());
   health = 100;
+
   updateHUD(score, health, time, playerName);
-  console.log("Next Round players", singlePlayers);
+
+  console.log("Next Round players", players);
 
   const playerData = [
     { href: "./images/player1tank.png", x: 1314, y: 30, rotation: 0 },
@@ -600,9 +606,13 @@ function startNextRound() {
     { href: "./images/player3tank.png", x: 30, y: 708, rotation: 180 },
     { href: "./images/player4tank.png", x: 1314, y: 708, rotation: 180 },
   ];
+  console.log("Players, being generated", players);
   playersAlive = 0;
+  console.log("Players alive after reset ", playersAlive);
   players.forEach((player, index) => {
-    playersAlive++;
+    console.log("Player in next round", player);
+    console.log("Players adding to allive list", playersAlive);
+    playersAlive++; // TDO check homany are allive
     if (index < playerData.length) {
       const img = document.createElementNS(
         "http://www.w3.org/2000/svg",
@@ -613,7 +623,7 @@ function startNextRound() {
       img.setAttribute("height", "52");
       img.setAttribute("x", playerData[index].x);
       img.setAttribute("y", playerData[index].y);
-      img.setAttribute("id", player.playerId);
+      img.setAttribute("id", player.playerId); //TODO: the backend is not sending the correct playerId here
       img.classList.add("player");
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {
@@ -636,12 +646,30 @@ function startNextRound() {
       arena.appendChild(img);
     }
   });
+
+  console.log("playerIdList after restart", playerIdList);
+  console.log("playerNameList after restart", playerIdList.length);
+
   playerIdList.forEach((player) => {
+    console.log("Player in for each IDList log ", player);
+    console.log(
+      "Player elements before next round",
+      document.getElementById(player)
+    );
     playerElements.push(document.getElementById(player));
   });
+
+  console.log("Player elements after next round", playerElements);
+
   playerElements.forEach((player) => {
-    player.dataset.health = 100;
+    if (player) {
+      console.log("Player before data set", player);
+      player.dataset.health = 100;
+    } else {
+      console.warn("Null player element found in playerElements");
+    }
   });
+
   isRoundOver = false;
 }
 
@@ -1049,10 +1077,11 @@ function handlePlayerHit(player, bullet) {
           setTimeout(() => {
             console.log("Player removed", player);
             player.remove();
+            playersAlive--;
             // TODO handle single player
             delete players[player.id]; // Remove from the players object
-            playersAlive--;
-            console.log("Players Alive Single player", playersAlive);
+
+            console.log("Players Alive Single player Removed", playersAlive);
             if (playersAlive === 1) {
               console.log(
                 "last player standing",

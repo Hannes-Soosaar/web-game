@@ -62,27 +62,21 @@ TODO: initialize input based on difficulty level
 TODO: select a rnd target.
 TODO: remove target from npc if it was destroyed.
 
-// left stop target shoot
-
-// left up right down 
-
-// right down left up
-
-// stop
-
-// right 
-
-// left
 
 
 
 ---
 Main check points.
-TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. 
-TODO: Some players are harder to play against than others. The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
-TODO: Easy: Weak strategy, occasionally fails to complete its objectives. 
-TODO: Medium: Good strategy, high chance of implementing their plan. 
-TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. 
+TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
+
+TODO: Some players are harder to play against than others.
+
+The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
+
+TODO: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed)
+TODO: Medium: Good strategy, high chance of implementing their plan.  (normal)
+TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (cheats)
+
 
 optional
-TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > bug, at some angles, it charges through
+TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > need debugging.
