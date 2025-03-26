@@ -11,21 +11,16 @@ let counter = 0;
 const moveSpeed = 2;
 // const diagonalMoveSpeed = 1.5;
 
-/**
- * Import the list of single-player NPCs.
- * @type {NPC[]} singlePlayers - An array of NPC objects representing single-player characters.
- */
-
-// On startup a random target is selected afterwards the closest target is selected
+// On startup a random target is selected afterwards first kill the closest target is selected
 export function moveNpc(singlePlayers, deltaTime) {
   // singlePlayers = getRandomTargets(singlePlayers);
   if (counter === 0) {
     singlePlayers = getRandomTargets(singlePlayers);
-
+    console.log("Players after targets", singlePlayers);
     counter++;
   } else {
     singlePlayers.forEach((player, index) => {
-      if (index !== 0) {
+      if (index !== 0) { // excludes the non NPC player
         // singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
         // singlePlayers = getRandomTargets(singlePlayers);
         movePlayer(player, singlePlayers);
@@ -34,38 +29,12 @@ export function moveNpc(singlePlayers, deltaTime) {
   }
 }
 
-function selectTarget(npcPlayerId, singlePlayers) {
-  let closestTargetId = "";
-  let closestPlayer = -1;
-  let playerDistance = -1;
-  let npcPlayerObject = {};
-  //See if there is a target
-  singlePlayers.forEach((player, index) => {
-    if (player.playerId === npcPlayerId) {
-      npcPlayerObject = player;
-      if (player.target !== "") {
-        return singlePlayers;
-      }
-    }
-  });
-
-  singlePlayers.forEach((player, index) => {
-    if (player.playerId !== npcPlayerId && player.target === "") {
-      playerDistance = getTargetDistance(npcPlayerObject, player);
-      // console.log("player distance", playerDistance);
-      if (playerDistance < closestPlayer || closestPlayer === -1) {
-        closestPlayer = playerDistance;
-        closestTargetId = player.playerId;
-      }
-    }
-  });
-  return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
-}
-
 function movePlayer(player, singlePlayers) {
   console.log("Moving player", player, "with target", player.target);
 
   // sets the default values.
+  let minDistance = 100; // do not get closer to a target than
+  let evading = false;
   let speedCoefficient = 1;
   let difficulty = 1;
   let fireAccuracy = 1;
@@ -108,7 +77,7 @@ function movePlayer(player, singlePlayers) {
     (item) => item.name === "fireRate"
   );
 
-  let playerNextActionsObjet = player.actionSequence.find(
+  let playerNextActionsObject = player.actionSequence.find(
     (item) => item.name === "actions"
   );
 
@@ -120,31 +89,29 @@ function movePlayer(player, singlePlayers) {
     (item) => item.name === "actionDuration"
   );
 
-  if (playerActionObject.value === "i") {
-    // should just be stuck in idle
-    playerActionDurationObject.value += 1;
-  }
-
   // Checks for debugging Values are properly set.
   if (
-    !playerNextActionsObjet ||
-    playerNextActionsObjet.value == null ||
-    playerNextActionsObjet.value === ""
+    !playerNextActionsObject ||
+    playerNextActionsObject.value == null ||
+    playerNextActionsObject.length === 0
   ) {
-    console.log("The value is empty or null");
+    console.log("The Players Next Actions object is empty or null");
   } else {
-    console.log("The value is:", playerNextActionsObjet.value);
+    console.log("The value playerNextActionsOnjet is:", playerNextActionsObject.value);
   }
 
   if (
     !playerActionObject ||
     playerActionObject.value == null ||
-    playerActionObject.value === ""
+    playerActionObject.value === -1
   ) {
-    console.log("The value is empty or null");
-    // TODO set some new actions, based on the strategy, possibly save in const
+    console.log("The playerActionObject value is empty or null");
+    setAction(player, playerActionObject, playerNextActionsObject); // TODO set some new actions, based on the strategy, possibly save in const
   } else {
-    console.log("The value is:", playerActionObject.value);
+    console.log(
+      "The Player Action object  value is:",
+      playerActionObject.value
+    );
   }
 
   if (
@@ -153,12 +120,12 @@ function movePlayer(player, singlePlayers) {
     playerActionDurationObject.value === "" ||
     playerActionDurationObject.value <= 0
   ) {
-    // Remove the ActionObject
-    // get a new ActionObject from ActionObjects > remove the first object from the array
-    // Restart the Duration (add some rnd based on the type)
-    //
+    console.log("The value is empty or null, or less or equal to 0", player);
+    setAction(player, playerActionObject, playerNextActionsObject);
+    console.log(" updated Actions Values are:", playerActionObject.value);
+    updatedActionDuration(player, playerActionDurationObject);
   } else {
-    console.log("The value is:", playerActionDurationObject.value);
+    console.log("The Duration value is:", playerActionDurationObject.value);
   }
 
   if (
@@ -168,8 +135,15 @@ function movePlayer(player, singlePlayers) {
   ) {
     console.log("The value is empty or null");
   } else {
-    console.log("The value is:", fireCoolDownObject.value);
+    console.log("The fire cool down value is:", fireCoolDownObject.value);
   }
+
+  
+  if (playerActionObject.value === "i") {
+    // should just be stuck in idle
+    playerActionDurationObject.value += 1;
+  }
+
 
   // getCurrentMove
   // getCurrentMove duration
@@ -180,7 +154,6 @@ function movePlayer(player, singlePlayers) {
     fireCoolDownObject.value += fireSpeed;
     // console.log("fire cool down", fireCoolDownObject.value);
   }
-  //&& playerActionObject.value === "f" removed for semi functional ai
 
   if (
     playerActionObject.value === "w" &&
@@ -268,15 +241,14 @@ function movePlayer(player, singlePlayers) {
     let inRange = false;
     let distance = Math.sqrt(x * x + y * y);
 
+    //TODO  update this check
     if (Math.abs(y) < 10) {
-      // console.log("centered on y ");
       centeredOnY = true;
     } else {
       centeredOnY = false;
     }
-
+    //TODO  update this check
     if (Math.abs(x) < 10) {
-      // console.log("centered on x axis");
       centeredOnX = true;
     } else {
       centeredOnX = false;
@@ -311,6 +283,15 @@ function movePlayer(player, singlePlayers) {
 
     if (distance > attackRange) {
       inRange = false;
+    }
+
+    if (distance < minDistance) {
+      //  TODO setAction and Actions to Evade.
+      evading = true;
+    }
+
+    if (distance > minDistance) {
+      evading = false;
     }
 
     if (x < 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
@@ -363,13 +344,13 @@ function movePlayer(player, singlePlayers) {
     }
   }
 
-  if (
-    playerActionObject.value === "i" &&
-    playerActionDurationObject.value >= 100
-  ) {
-    playerActionDurationObject.value += 1;
-    return player;
-  }
+  // if (
+  //   playerActionObject.value === "i" &&
+  //   playerActionDurationObject.value >= 100
+  // ) {
+  //   playerActionDurationObject.value += 1;
+  //   return player;
+  // }
 
   return player;
 }
@@ -588,14 +569,17 @@ function setActionDuration(player, duration) {
 }
 
 function updatedActionDuration(player, durationsObject) {
-  //TODO based on the player difficulty
+  //TODO modify the duration based on the difficulty or other factors ( probably a good idea to go based off of what the current actions is)
+  durationsObject.value = 60;
+  console.log("Updated Action Duration", durationsObject.value);
 }
 
-function setActions(player, actionsObject) {
+function setActions(player, playerNextActionsObjet) {
   //TODO based on the player difficulty have some presets.
   let newActions = ["a", "w", "d", "s", "q", "e", "c", "z", "f", "i"]; // for testing
-  actionsObject.value.push(...newActions);
-  return actionsObject;
+  console.log("Setting new actions", newActions);
+  playerNextActionsObjet.value.push(...newActions);
+  console.log("ActionsObject", playerNextActionsObjet.value);
 }
 
 // Get the currently active action
@@ -605,11 +589,11 @@ function getAction(actionObject) {
 }
 
 // This will set the action once the last action duration has elapsed.
-function setAction(player, actionObject, actionsObject) {
-  if (actionsObjects.length === 0) {
-    setActions(player, actionsObject);
+function setAction(player, playerActionObject, playerNextActionsObjet) {
+  if (playerNextActionsObjet.length === 0) {
+    setActions(player, playerNextActionsObjet);
   }
-  actionObject.value = actionsObject.value.shift(); // removes the first element from the array and sets it as a new value for the current action
+  playerActionObject.value = playerNextActionsObjet.value.shift(); // removes the first element from the array and sets it as a new value for the current action
 }
 
 // emits the shoot bullet function to the index.js file
@@ -619,6 +603,34 @@ export function shootNpcBullet(pId, playerDirection) {
 
 export function restartCounter() {
   counter = 0;
+}
+
+function selectTarget(npcPlayerId, singlePlayers) {
+  let closestTargetId = "";
+  let closestPlayer = -1;
+  let playerDistance = -1;
+  let npcPlayerObject = {};
+  //See if there is a target
+  singlePlayers.forEach((player, index) => {
+    if (player.playerId === npcPlayerId) {
+      npcPlayerObject = player;
+      if (player.target !== "") {
+        return singlePlayers;
+      }
+    }
+  });
+
+  singlePlayers.forEach((player, index) => {
+    if (player.playerId !== npcPlayerId && player.target === "") {
+      playerDistance = getTargetDistance(npcPlayerObject, player);
+      // console.log("player distance", playerDistance);
+      if (playerDistance < closestPlayer || closestPlayer === -1) {
+        closestPlayer = playerDistance;
+        closestTargetId = player.playerId;
+      }
+    }
+  });
+  return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
 // Helper texts for the HMTL element

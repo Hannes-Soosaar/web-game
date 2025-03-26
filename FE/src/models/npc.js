@@ -28,7 +28,7 @@ export class NPC {
     difficulty = 0,
     strategy = 0,
     target = "",
-    actionSequence = []
+    actionSequence = null 
   ) {
     this.playerId = playerId; // named playerId instead of npcId to use the multiplayer structures where possible.
     this.name = name;
@@ -41,6 +41,6 @@ export class NPC {
     this.difficulty = difficulty;
     this.strategy = strategy;
     this.target = target;
-    this.actionSequence = actionSequence;
+    this.actionSequence = actionSequence
   }
 }

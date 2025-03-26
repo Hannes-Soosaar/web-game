@@ -176,6 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
       displaySingleMenu((npcForm) => {
         removeSingleMenu();
         singlePlayers = initializePlayers(npcForm);
+        console.log("Single Players after initialization In the index file", singlePlayers);
         playerName = singlePlayers[0].name;
         ws.send(
           JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })
@@ -237,6 +238,7 @@ ws.onmessage = (event) => {
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
     playerIdList = Object.keys(data.players); // Populates the list OK
+    console.log("Player To the setSinglePlayerId function ", singlePlayers);
     setSinglePlayerPlayerId(singlePlayers, playerIdList);
     ws.send(
       JSON.stringify({ type: "singlePlayerLoadedFE", players: playerNameList })

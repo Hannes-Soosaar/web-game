@@ -72,25 +72,27 @@ export function initializePlayers(playerForms) {
         playerForm.difficulty,
         playerForm.strategy,
         "",
-        []
+        null
       )
     );
     counter++;
   });
+
+  console.log("Single players after initialization:", singlePlayers);
+  singlePlayers.forEach((player, index) => {
+    // setUniqueActionSequence(player);
+  });
+
   return singlePlayers;
 }
 
 export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
+  console.log("Single player before values set", singlePlayers);
   singlePlayers.forEach((player, index) => {
     player.playerId = playerIdList[index];
-    //Sets the base values for the player actions.
-    player.actionSequence = [
-      { name: "fireRate", value: 100 },
-      { name: "action", value: -1 },
-      { name: "actionDuration", value: 15 },
-      { name: "actions", value: ["a", "w", "d", "s"] },
-    ];
   });
+
+  console.log("Single player after values set", singlePlayers);
   return singlePlayers;
 }
 //TODO update to the latest version with the correct amount of fields.
@@ -104,7 +106,7 @@ export function resetSinglePlayers(singlePlayers) {
     player.target = "";
     // player.actionSequence = [];
   });
-  console.log("Single player", singlePlayers);
+  console.log("Single player after reste", singlePlayers);
   return singlePlayers;
 }
 
@@ -113,7 +115,7 @@ export function resetSinglePlayersRound(singlePlayers) {
     player.hp = 100;
     player.target = "";
   });
-  console.log("Single player", singlePlayers);
+  console.log("Single player after reset round", singlePlayers);
   return singlePlayers;
 }
 
@@ -135,3 +137,12 @@ export function resetSinglePlayerPositions(singlePlayers) {
   console.log("Single player", singlePlayers);
   return singlePlayers;
 }
+
+// export function setUniqueActionSequence(player) {
+//   player.actionSequence = [
+//     { name: "fireRate", value: 100 },
+//     { name: "action", value: -1 },
+//     { name: "actionDuration", value: 15 },
+//     { name: "actions", value: ["a", "w", "d", "s"] },
+//   ].map((item) => ({ ...item })); // Clone each object to ensure uniqueness
+// }

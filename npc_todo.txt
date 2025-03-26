@@ -19,7 +19,6 @@ DONE: Allow the lead player to customize the behavior and characteristics of eac
 DONE: The lead player currently has a menu screen which has functionality to start games.
 DONE: target select
 DONE: Timer did not 
-
 DONE: singlePlayer Pause
 // Micro Tasks
 DONE: make selection type selection menu > Multiplayer works.
@@ -54,24 +53,22 @@ DONE: restart button, must restart the gameplay
 DONE: Proper reset for round.
 DONE: Proper reset if only NPCs
 DONE: Handle re-spawn target selection. (re spawns in last location, not start)
+DONE: select a rnd target.
+DONE: remove target from npc if it was destroyed.
+DONE: Some players are harder to play against than others. ( with a grain of salt!) The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
+
 
 
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
 TODO: move based on input. action sequence.
 TODO: initialize input based on difficulty level
-TODO: select a rnd target.
-TODO: remove target from npc if it was destroyed.
-
-
 
 
 ---
 Main check points.
 TODO: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
 
-TODO: Some players are harder to play against than others.
 
-The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
 
 TODO: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed)
 TODO: Medium: Good strategy, high chance of implementing their plan.  (normal)
