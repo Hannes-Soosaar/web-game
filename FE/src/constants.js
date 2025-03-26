@@ -17,7 +17,7 @@ export const C = {
   RIGHT: "d",
   UP: "w",
   DOWN: "s",
-  SHOOT: "f",
+  SHOOT: "f", // tracks target and shoots
   UP_RIGHT: "e",
   UP_LEFT: "q",
   DOWN_RIGHT: "c",

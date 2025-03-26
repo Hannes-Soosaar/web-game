@@ -21,6 +21,7 @@ export function moveNpc(singlePlayers, deltaTime) {
   // singlePlayers = getRandomTargets(singlePlayers);
   if (counter === 0) {
     singlePlayers = getRandomTargets(singlePlayers);
+
     counter++;
   } else {
     singlePlayers.forEach((player, index) => {
@@ -99,9 +100,9 @@ function movePlayer(player, singlePlayers) {
   }
 
   // Modifies the  default by difficulty and strategy
-  let moveX = C.MOVE_SPEED * speedCoefficient;
-  let moveY = C.MOVE_SPEED * speedCoefficient;
-  let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient;
+  let moveX = C.MOVE_SPEED * speedCoefficient * 0.75;
+  let moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
+  let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
   let fireCoolDownObject = player.actionSequence.find(
     (item) => item.name === "fireRate"
@@ -119,6 +120,41 @@ function movePlayer(player, singlePlayers) {
     (item) => item.name === "actionDuration"
   );
 
+  if (playerActionObject.value === "i") {
+    playerActionDurationObject.value += 1;
+  }
+
+  // Checks for debugging
+  if (
+    !playerActionObject ||
+    playerActionObject.value == null ||
+    playerActionObject.value === ""
+  ) {
+    console.log("The value is empty or null");
+  } else {
+    console.log("The value is:", playerActionObject.value);
+  }
+
+  if (
+    !playerActionDurationObject ||
+    playerActionDurationObject.value == null ||
+    playerActionDurationObject.value === ""
+  ) {
+    console.log("The value is empty or null");
+  } else {
+    console.log("The value is:", playerActionDurationObject.value);
+  }
+
+  if (
+    !fireCoolDownObject ||
+    fireCoolDownObject.value == null ||
+    fireCoolDownObject.value === ""
+  ) {
+    console.log("The value is empty or null");
+  } else {
+    console.log("The value is:", fireCoolDownObject.value);
+  }
+
   // getCurrentMove
   // getCurrentMove duration
   // setCurrentMove duration
@@ -128,6 +164,7 @@ function movePlayer(player, singlePlayers) {
     fireCoolDownObject.value += fireSpeed;
     // console.log("fire cool down", fireCoolDownObject.value);
   }
+  //&& playerActionObject.value === "f" removed for semi functional ai
 
   if (player.target !== "") {
     target = getTarget(player.target, singlePlayers);
@@ -235,20 +272,20 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
-    // console.log(
-    //   "Pre fire state for player:",
-    //   player.playerId,
-    //   player,
-    //   "in range",
-    //   inRange,
-    //   fireCoolDownObject.value
-    // );
-    // the value can be bigger than 100 since the load speed is between 0.75 and 1.25
-    if (inRange && fireCoolDownObject.value >= 100) {
+    if (inRange && fireCoolDownObject.value >= 200 / fireSpeed) {
       emit("shootNpcBullet", player.playerId, player.direction);
       fireCoolDownObject.value = 0;
     }
   }
+
+  if (
+    playerActionObject.value === "i" &&
+    playerActionDurationObject.value >= 100
+  ) {
+    playerActionDurationObject.value += 1;
+    return player;
+  }
+
   return player;
 }
 
@@ -280,7 +317,7 @@ function setNPCTarget(targetId, npcPlayerId, singlePlayers) {
   return singlePlayers;
 }
 
-// removes the target from the player
+// removes the target from the player not used.
 export function removeTarget(targetId, singlePlayers) {
   singlePlayers.forEach((player, index) => {
     if (player.target === targetId) {
@@ -289,6 +326,8 @@ export function removeTarget(targetId, singlePlayers) {
   });
   return singlePlayers;
 }
+
+//Movements
 
 function moveUpRight(player) {
   let collision = isColliding(
