@@ -7,6 +7,7 @@ import {
   isOutOfBoundsX,
   isOutOfBoundsY,
 } from "../utils/collisionsSinglePlayer.js";
+import { ActionSequence } from "../models/actions.js";
 let counter = 0;
 const moveSpeed = 2;
 // const diagonalMoveSpeed = 1.5;
@@ -16,11 +17,19 @@ export function moveNpc(singlePlayers, deltaTime) {
   // singlePlayers = getRandomTargets(singlePlayers);
   if (counter === 0) {
     singlePlayers = getRandomTargets(singlePlayers);
+    singlePlayers.forEach((player, index) => {
+      player.actionSequence = null; // Does not set the value to null
+      console.log(" Player action sequence", player.actionSequence);
+      console.log("erased action sequence for ", player);
+      player.actionSequence = new ActionSequence();
+      console.log("created new action sequence for ", player);
+    });
     console.log("Players after targets", singlePlayers);
     counter++;
   } else {
     singlePlayers.forEach((player, index) => {
-      if (index !== 0) { // excludes the non NPC player
+      if (index !== 0) {
+        // excludes the non NPC player
         // singlePlayers = selectTarget(player.playerId, singlePlayers); // returns an update array with target set
         // singlePlayers = getRandomTargets(singlePlayers);
         movePlayer(player, singlePlayers);
@@ -31,6 +40,11 @@ export function moveNpc(singlePlayers, deltaTime) {
 
 function movePlayer(player, singlePlayers) {
   console.log("Moving player", player, "with target", player.target);
+  if (player.actionSequence === null) {
+    player.actionSequence = new ActionSequence();
+  } else {
+    console.log("Messed up!", player.actionSequence);
+  }
 
   // sets the default values.
   let minDistance = 100; // do not get closer to a target than
@@ -73,19 +87,19 @@ function movePlayer(player, singlePlayers) {
   let moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
-  let fireCoolDownObject = player.actionSequence.find(
+  let fireCoolDownObject = player.actionSequence.sequence.find(
     (item) => item.name === "fireRate"
   );
 
-  let playerNextActionsObject = player.actionSequence.find(
+  let playerNextActionsObject = player.actionSequence.sequence.find(
     (item) => item.name === "actions"
   );
 
-  let playerActionObject = player.actionSequence.find(
+  let playerActionObject = player.actionSequence.sequence.find(
     (item) => item.name === "action"
   );
 
-  let playerActionDurationObject = player.actionSequence.find(
+  let playerActionDurationObject = player.actionSequence.sequence.find(
     (item) => item.name === "actionDuration"
   );
 
@@ -97,7 +111,10 @@ function movePlayer(player, singlePlayers) {
   ) {
     console.log("The Players Next Actions object is empty or null");
   } else {
-    console.log("The value playerNextActionsOnjet is:", playerNextActionsObject.value);
+    console.log(
+      "The value playerNextActionsOnjet is:",
+      playerNextActionsObject.value
+    );
   }
 
   if (
@@ -138,12 +155,10 @@ function movePlayer(player, singlePlayers) {
     console.log("The fire cool down value is:", fireCoolDownObject.value);
   }
 
-  
   if (playerActionObject.value === "i") {
     // should just be stuck in idle
     playerActionDurationObject.value += 1;
   }
-
 
   // getCurrentMove
   // getCurrentMove duration
