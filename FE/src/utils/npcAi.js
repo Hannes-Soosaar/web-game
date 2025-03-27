@@ -38,17 +38,12 @@ export function moveNpc(singlePlayers, deltaTime) {
 function movePlayer(player, singlePlayers) {
   if (player.target === "") {
     selectTarget(player.playerId, singlePlayers);
+    console.log("Selecting target for player", player.playerId);
   }
-
-  console.log("Moving player", player, "with target", player.target);
   if (player.actionSequence === null) {
     player.actionSequence = new ActionSequence();
-    // console.log(
-    //   "Action sequence is null, setting new sequence",
-    //   player.actionSequence
-    // );
   }
-  console.log("Player Durations", player.actionSequence.actionDuration);
+  // console.log("Player Durations", player.actionSequence.actionDuration);
   // sets the default values.
   let minDistance = 100; // do not get closer to a target than
   let evading = false;
@@ -90,6 +85,15 @@ function movePlayer(player, singlePlayers) {
   moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
+  // console.log(
+  //   " player move speeds are ",
+  //   player.name,
+  //   "Speeds",
+  //   moveX,
+  //   moveY,
+  //   moveDiag
+  // );
+
   if (
     player.actionSequence.actions.length === 0 ||
     player.actionSequence.actions === null
@@ -103,11 +107,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.action === -1
   ) {
     setAction(player); // TODO set some new actions, based on the strategy, possibly save in const
-  } else {
-    // console.log(
-    // "The Player Action object  value is:",
-    // player.actionSequence.action
-    // );
   }
 
   if (
@@ -116,14 +115,13 @@ function movePlayer(player, singlePlayers) {
   ) {
     setAction(player);
     updatedActionDuration(player);
-  } else {
   }
   // This will remain the old way
-  if (
-    player.actionSequence.fireRate === 0 ||
-    player.actionSequence.fireRate === null
-  ) {
-  }
+  // if (
+  //   player.actionSequence.fireRate === 0 ||
+  //   player.actionSequence.fireRate === null
+  // ) {
+  // }
 
   if (player.actionSequence.action === "i") {
     player.actionSequence.actionDuration -= 1;
@@ -204,15 +202,17 @@ function movePlayer(player, singlePlayers) {
     // IDLE
     player.actionSequence.actionDuration -= 1;
   }
+  // stops all movement if the player has no target.
+  if (target === null || target === undefined || target === "") {
+    console.log("There is No target", player.name);
+    return;
+  }
 
   if (player.target !== "" && player.actionSequence.action === "f") {
     console.log("Hunting");
     player.actionSequence.actionDuration -= 1;
     target = getTarget(player.target, singlePlayers);
-    if (target === null) {
-      console.log("target is null");
-      return;
-    }
+
     // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
@@ -289,30 +289,21 @@ function movePlayer(player, singlePlayers) {
 
     if (x < 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveDownRight(player);
-      // console.log("moving down right", player.playerId);
     } else if (x < 0 && y > 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveUpRight(player);
-      // console.log("moving up right", player.playerId);
     } else if (x > 0 && y > 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveUpLeft(player);
-      // console.log("moving up left", player.playerId);
     } else if (x > 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
       player = moveDownLeft(player);
-      // console.log("moving down left", player.playerId);
     } else if (x < 0 && !inRange) {
       player = moveRight(player);
-      // console.log("moving right", player.playerId);
     } else if (x > 0 && !inRange) {
       player = moveLeft(player);
-      // console.log("moving left", player.playerId);
     } else if (y < 0 && !inRange) {
       player = moveDown(player);
-      // console.log("moving down", player.playerId);
     } else if (y > 0 && !inRange) {
       player = moveUp(player);
-      // console.log("moving up", player.playerId);
     } else {
-      // console.log("Doing nothing");
     }
 
     // DRAWS THE PLAYER ELEMENT
@@ -337,6 +328,7 @@ function movePlayer(player, singlePlayers) {
       "fire rate",
       player.actionSequence.fireRate
     );
+
     if (inRange && player.actionSequence.fireRate >= 200) {
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
@@ -344,8 +336,9 @@ function movePlayer(player, singlePlayers) {
   }
 
   let playerElement = document.getElementById(player.playerId);
+
   if (!playerElement) {
-    // console.error(`Element with ID "${player.playerId}" not found.`);
+    console.error(`Element with ID "${player.playerId}" not found.`);
     return;
   }
 
@@ -376,7 +369,6 @@ function getTarget(targetId, singlePlayers) {
     (player) => player.playerId === targetId
   );
   if (targetPlayer) {
-    // console.log("player returning to get target", targetPlayer);
     return targetPlayer;
   }
   console.log("No player found with targetId:", targetId);
@@ -438,7 +430,6 @@ export function removeTarget(targetId, singlePlayers) {
 }
 
 //Movements
-
 function moveUpRight(player) {
   let collision = isColliding(
     player.x,
@@ -447,16 +438,15 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    player.x += moveDiag;
+    player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
-    // console.log("Collision detected! Movement blocked.");
-    return player;
+  } else {
+    player.x += moveDiag;
+    player.y -= moveDiag;
+    player.direction = "upright";
+    player.rotation = 45;
   }
-  player.x += moveDiag;
-  player.y -= moveDiag;
-  player.direction = "upright";
-  player.rotation = 45;
   return player;
 }
 
@@ -468,16 +458,15 @@ function moveUpLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.x -= moveDiag;
     player.direction = "left";
     player.rotation = -90;
-    return player;
+  } else {
+    player.x -= moveDiag;
+    player.y -= moveDiag;
+    player.direction = "upleft";
+    player.rotation = -45;
   }
-  player.x -= moveDiag;
-  player.y -= moveDiag;
-  player.direction = "upleft";
-  player.rotation = -45;
   return player;
 }
 
@@ -489,16 +478,15 @@ function moveDownRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.x += moveDiag;
     player.direction = "right";
     player.rotation = 90;
-    return player;
+  } else {
+    player.x += moveDiag;
+    player.y += moveDiag;
+    player.direction = "downright";
+    player.rotation = 135;
   }
-  player.x += moveDiag;
-  player.y += moveDiag;
-  player.direction = "downright";
-  player.rotation = 135;
   return player;
 }
 
@@ -510,16 +498,15 @@ function moveDownLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.x -= moveDiag;
     player.direction = "left";
     player.rotation = -90;
-    return player;
+  } else {
+    player.x -= moveDiag;
+    player.y += moveDiag;
+    player.direction = "downleft";
+    player.rotation = -135;
   }
-  player.x -= moveDiag;
-  player.y += moveDiag;
-  player.direction = "downleft";
-  player.rotation = -135;
   return player;
 }
 
@@ -531,15 +518,14 @@ function moveUp(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
-    return player;
+  } else {
+    player.y -= moveY;
+    player.direction = "up";
+    player.rotation = 0;
   }
-  player.y -= moveY;
-  player.direction = "up";
-  player.rotation = 0;
   return player;
 }
 
@@ -551,16 +537,14 @@ function moveDown(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.x -= moveX;
     player.direction = "left";
     player.rotation = -90;
-    return player;
-    // move left or right
+  } else {
+    player.y += moveY;
+    player.direction = "down";
+    player.rotation = 180;
   }
-  player.y += moveY;
-  player.direction = "down";
-  player.rotation = 180;
   return player;
 }
 
@@ -572,16 +556,14 @@ function moveLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
-    return player;
-    // move down or up
+  } else {
+    player.x -= moveY;
+    player.direction = "left";
+    player.rotation = -90;
   }
-  player.x -= moveY;
-  player.direction = "left";
-  player.rotation = -90;
   return player;
 }
 
@@ -593,16 +575,14 @@ function moveRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    // console.log("Collision detected! Movement blocked.");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
-    return player;
-    // move down or up
+  } else {
+    player.x += moveX;
+    player.direction = "right";
+    player.rotation = 90;
   }
-  player.x += moveX;
-  player.direction = "right";
-  player.rotation = 90;
   return player;
 }
 

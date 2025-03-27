@@ -58,10 +58,10 @@ DONE: remove target from npc if it was destroyed.
 DONE: Some players are harder to play against than others. ( with a grain of salt!) The effectiveness of a player is a combination of how good their strategy is, and how often they are able to successfully implement their chosen strategy.
 DONE: move based on input. action sequence.
 DONE: set movement based 
+DONE: fix collisions (switch actions to opposite for some time)
 
 
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-TODO: fix collisions (switch actions to opposite for some time)
 TODO: check target handling looks like there is a bug.
 TODO: initialize input based on difficulty level
 
