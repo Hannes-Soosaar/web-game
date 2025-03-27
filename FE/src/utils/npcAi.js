@@ -31,11 +31,10 @@ export function moveNpc(singlePlayers, deltaTime) {
 }
 
 function movePlayer(player, singlePlayers) {
-
   if (player.target === "") {
     selectTarget(player.playerId, singlePlayers);
   }
-  
+
   console.log("Moving player", player, "with target", player.target);
   if (player.actionSequence === null) {
     player.actionSequence = new ActionSequence();
@@ -214,7 +213,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration -= 1;
   }
 
-
   if (player.target !== "" && player.actionSequence.action === "f") {
     console.log("Hunting");
     target = getTarget(player.target, singlePlayers);
@@ -342,6 +340,22 @@ function movePlayer(player, singlePlayers) {
     }
   }
 
+  let playerElement = document.getElementById(player.playerId);
+  if (!playerElement) {
+    // console.error(`Element with ID "${player.playerId}" not found.`);
+    return;
+  }
+  player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
+  player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
+  playerElement.setAttribute("x", player.x.toString());
+  playerElement.setAttribute("y", player.y.toString());
+  playerElement.setAttribute(
+    "transform",
+    `rotate(${player.rotation} ${player.x + C.PLAYER_CENTER_X} ${
+      player.y + C.PLAYER_CENTER_Y
+    })`
+  );
+
   // if (
   //   playerActionObject.value === "i" &&
   //   playerActionDurationObject.value >= 100
@@ -364,7 +378,6 @@ function getTarget(targetId, singlePlayers) {
   console.log("No player found with targetId:", targetId);
   return null;
 }
-
 
 function selectTarget(npcPlayerId, singlePlayers) {
   let closestTargetId = "";
@@ -626,7 +639,6 @@ export function shootNpcBullet(pId, playerDirection) {
 export function restartCounter() {
   counter = 0;
 }
-
 
 // Helper texts for the HMTL element
 /**
