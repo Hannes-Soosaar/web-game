@@ -34,4 +34,8 @@ export const C = {
   MOVE_LEFT_SHOOT: ["a", "f", "d"],
   SHOOT_IDLE: ["f", "i"],
   IDLE_SHOOT: ["i", "f"],
+  EASY_OPTIONS: ["a", "d", "w", "s", "f", "i"],
+  MEDIUM_OPTIONS: ["a", "d", "w", "s", "f", "e", "q", "z", "c", "i"],
+  HARD_OPTIONS: ["a", "d", "w", "s", "f", "e", "q", "z", "c"],
 };
+S;

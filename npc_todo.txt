@@ -59,11 +59,12 @@ DONE: Some players are harder to play against than others. ( with a grain of sal
 DONE: move based on input. action sequence.
 DONE: set movement based 
 DONE: fix collisions (switch actions to opposite for some time)
-
+DONE: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > need debugging.
 
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-TODO: check target handling looks like there is a bug.
-TODO: initialize input based on difficulty level
+TODO: Keep at range
+
+TODO: initialize input based on difficulty level start
 
 
 ---
@@ -72,10 +73,15 @@ DONE: Their game play will need to be diverse to avoid ending up in an infinite 
 
 
 
-TODO: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed)
-TODO: Medium: Good strategy, high chance of implementing their plan.  (normal)
+TODO: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed) strategy do stupid stuff some times does good stuff
+TODO: Medium: Good strategy, high chance of implementing their plan.  (normal) 
 TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (cheats)
 
 
 optional
-TODO: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > need debugging.
+
+
+
+BUG:
+-- multiplayer on "quit" crashes the be
+-- check target handling for the NPC looks like there is a bug.
