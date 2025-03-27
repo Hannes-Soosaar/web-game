@@ -19,9 +19,7 @@ export function moveNpc(singlePlayers, deltaTime) {
     singlePlayers = getRandomTargets(singlePlayers);
     singlePlayers.forEach((player, index) => {
       player.actionSequence = null;
-      // console.log("Player action sequence nulled", player.actionSequence);
     });
-    // console.log("Players after targets", singlePlayers);
     counter++;
   } else {
     singlePlayers.forEach((player, index) => {
@@ -33,6 +31,11 @@ export function moveNpc(singlePlayers, deltaTime) {
 }
 
 function movePlayer(player, singlePlayers) {
+
+  if (player.target === "") {
+    selectTarget(player.playerId, singlePlayers);
+  }
+  
   console.log("Moving player", player, "with target", player.target);
   if (player.actionSequence === null) {
     player.actionSequence = new ActionSequence();
@@ -211,6 +214,7 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration -= 1;
   }
 
+
   if (player.target !== "" && player.actionSequence.action === "f") {
     console.log("Hunting");
     target = getTarget(player.target, singlePlayers);
@@ -359,6 +363,34 @@ function getTarget(targetId, singlePlayers) {
   }
   console.log("No player found with targetId:", targetId);
   return null;
+}
+
+
+function selectTarget(npcPlayerId, singlePlayers) {
+  let closestTargetId = "";
+  let closestPlayer = -1;
+  let playerDistance = -1;
+  let npcPlayerObject = {};
+  singlePlayers.forEach((player, index) => {
+    if (player.playerId === npcPlayerId) {
+      npcPlayerObject = player;
+      if (player.target !== "") {
+        return singlePlayers;
+      }
+    }
+  });
+
+  singlePlayers.forEach((player, index) => {
+    if (player.playerId !== npcPlayerId && player.target === "") {
+      playerDistance = getTargetDistance(npcPlayerObject, player);
+      console.log("player distance", playerDistance);
+      if (playerDistance < closestPlayer || closestPlayer === -1) {
+        closestPlayer = playerDistance;
+        closestTargetId = player.playerId;
+      }
+    }
+  });
+  return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
 function getTargetDistance(npcPlayerObject, player) {
@@ -595,33 +627,6 @@ export function restartCounter() {
   counter = 0;
 }
 
-function selectTarget(npcPlayerId, singlePlayers) {
-  let closestTargetId = "";
-  let closestPlayer = -1;
-  let playerDistance = -1;
-  let npcPlayerObject = {};
-  //See if there is a target
-  singlePlayers.forEach((player, index) => {
-    if (player.playerId === npcPlayerId) {
-      npcPlayerObject = player;
-      if (player.target !== "") {
-        return singlePlayers;
-      }
-    }
-  });
-
-  singlePlayers.forEach((player, index) => {
-    if (player.playerId !== npcPlayerId && player.target === "") {
-      playerDistance = getTargetDistance(npcPlayerObject, player);
-      // console.log("player distance", playerDistance);
-      if (playerDistance < closestPlayer || closestPlayer === -1) {
-        closestPlayer = playerDistance;
-        closestTargetId = player.playerId;
-      }
-    }
-  });
-  return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
-}
 
 // Helper texts for the HMTL element
 /**

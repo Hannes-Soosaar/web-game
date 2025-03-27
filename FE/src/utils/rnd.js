@@ -25,3 +25,4 @@ export function getRandomTargets(singlePlayers) {
   });
   return singlePlayers;
 }
+  
