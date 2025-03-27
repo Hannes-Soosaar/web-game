@@ -2,8 +2,8 @@ export class ActionSequence {
   constructor(
     fireRate = 100,
     action = -1,
-    actionDuration = 15,
-    actions = ["a", "w", "d", "s"]
+    actionDuration = 100,
+    actions = ["f"]
   ) {
     this.fireRate = fireRate;
     this.action = action;

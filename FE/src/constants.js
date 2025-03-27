@@ -28,4 +28,10 @@ export const C = {
   HALF: 30, // 0.5 seconds at 60 fps
   SECOND: 60, // 1 second at 60 fps
   TWO_SECONDS: 120, // 2 seconds at 60 fps
+  MOVE_CIRCLE_RIGHT: ["d", "s", "a", "w"],
+  MOVE_CIRCLE_LEFT: ["a", "s", "d", "w"],
+  MOVE_RIGHT_SHOOT: ["d", "f", "a"],
+  MOVE_LEFT_SHOOT: ["a", "f", "d"],
+  SHOOT_IDLE: ["f", "i"],
+  IDLE_SHOOT: ["i", "f"],
 };

@@ -10,6 +10,11 @@ import {
 import { ActionSequence } from "../models/actions.js";
 let counter = 0;
 const moveSpeed = 2;
+// Default move speed if not set differently
+let moveX = C.MOVE_SPEED;
+let moveY = C.MOVE_SPEED;
+let moveDiag = C.DIAGONAL_MOVE_SPEED;
+
 // const diagonalMoveSpeed = 1.5;
 
 // On startup a random target is selected afterwards first kill the closest target is selected
@@ -81,9 +86,9 @@ function movePlayer(player, singlePlayers) {
   }
 
   // Modifies the  default by difficulty and strategy
-  let moveX = C.MOVE_SPEED * speedCoefficient * 0.75;
-  let moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
-  let moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
+  moveX = C.MOVE_SPEED * speedCoefficient * 0.75;
+  moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
+  moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
   if (
     player.actionSequence.actions.length === 0 ||
@@ -215,6 +220,7 @@ function movePlayer(player, singlePlayers) {
 
   if (player.target !== "" && player.actionSequence.action === "f") {
     console.log("Hunting");
+    player.actionSequence.actionDuration -= 1;
     target = getTarget(player.target, singlePlayers);
     if (target === null) {
       console.log("target is null");
@@ -232,13 +238,14 @@ function movePlayer(player, singlePlayers) {
     let distance = Math.sqrt(x * x + y * y);
 
     //TODO  update this check
-    if (Math.abs(y) < 10) {
+    if (Math.abs(y) < 1) {
       centeredOnY = true;
     } else {
       centeredOnY = false;
     }
+
     //TODO  update this check
-    if (Math.abs(x) < 10) {
+    if (Math.abs(x) < 1) {
       centeredOnX = true;
     } else {
       centeredOnX = false;
@@ -250,7 +257,9 @@ function movePlayer(player, singlePlayers) {
     // +y is enemy above
     // If the player is in range of the target then the npc player will turn to the target and attack
 
-    if (distance < attackRange) {
+    // TODO: make the tracking smoother.
+
+    if (distance < attackRange && player.actionSequence.action === "f") {
       // TODO: add angles to the fire rate for different difficulties.
       inRange = true;
       if (centeredOnX && y < 10) {
@@ -271,16 +280,23 @@ function movePlayer(player, singlePlayers) {
       }
     }
 
+    // normalize the move speed.
     if (distance > attackRange) {
       inRange = false;
     }
-
+    // reverse the move speed.
     if (distance < minDistance) {
       //  TODO setAction and Actions to Evade.
+      moveX = moveX * -1;
+      moveY = moveY * -1;
+      moveDiag = moveDiag * -1;
       evading = true;
     }
 
     if (distance > minDistance) {
+      moveX = Math.abs(moveX);
+      moveY = Math.abs(moveY);
+      moveDiag = Math.abs(moveDiag);
       evading = false;
     }
 
@@ -345,6 +361,7 @@ function movePlayer(player, singlePlayers) {
     // console.error(`Element with ID "${player.playerId}" not found.`);
     return;
   }
+
   player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
   player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
   playerElement.setAttribute("x", player.x.toString());
@@ -356,13 +373,13 @@ function movePlayer(player, singlePlayers) {
     })`
   );
 
-  // if (
-  //   playerActionObject.value === "i" &&
-  //   playerActionDurationObject.value >= 100
-  // ) {
-  //   playerActionDurationObject.value += 1;
-  //   return player;
-  // }
+  if (
+    player.actionSequence.action === "i" &&
+    player.actionSequence.actionDuration >= 100
+  ) {
+    player.actionSequence.actionDuration += 1;
+    return player;
+  }
 
   return player;
 }
@@ -396,7 +413,7 @@ function selectTarget(npcPlayerId, singlePlayers) {
   singlePlayers.forEach((player, index) => {
     if (player.playerId !== npcPlayerId && player.target === "") {
       playerDistance = getTargetDistance(npcPlayerObject, player);
-      console.log("player distance", playerDistance);
+      // console.log("player distance", playerDistance);
       if (playerDistance < closestPlayer || closestPlayer === -1) {
         closestPlayer = playerDistance;
         closestTargetId = player.playerId;
@@ -406,6 +423,7 @@ function selectTarget(npcPlayerId, singlePlayers) {
   return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
+// this can also take in  a player  as long as  myObject.x and myObject.y are valid.
 function getTargetDistance(npcPlayerObject, player) {
   let x = npcPlayerObject.x - player.x;
   let y = npcPlayerObject.y - player.y;
@@ -442,14 +460,14 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    player.x += C.DIAGONAL_MOVE_SPEED;
+    player.x += moveDiag;
     player.direction = "right";
     player.rotation = 90;
     // console.log("Collision detected! Movement blocked.");
     return player;
   }
-  player.x += C.DIAGONAL_MOVE_SPEED;
-  player.y -= C.DIAGONAL_MOVE_SPEED;
+  player.x += moveDiag;
+  player.y -= moveDiag;
   player.direction = "upright";
   player.rotation = 45;
   return player;
@@ -464,13 +482,13 @@ function moveUpLeft(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.x -= C.DIAGONAL_MOVE_SPEED;
+    player.x -= moveDiag;
     player.direction = "left";
     player.rotation = -90;
     return player;
   }
-  player.x -= C.DIAGONAL_MOVE_SPEED;
-  player.y -= C.DIAGONAL_MOVE_SPEED;
+  player.x -= moveDiag;
+  player.y -= moveDiag;
   player.direction = "upleft";
   player.rotation = -45;
   return player;
@@ -485,13 +503,13 @@ function moveDownRight(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.x += C.DIAGONAL_MOVE_SPEED;
+    player.x += moveDiag;
     player.direction = "right";
     player.rotation = 90;
     return player;
   }
-  player.x += C.DIAGONAL_MOVE_SPEED;
-  player.y += C.DIAGONAL_MOVE_SPEED;
+  player.x += moveDiag;
+  player.y += moveDiag;
   player.direction = "downright";
   player.rotation = 135;
   return player;
@@ -506,13 +524,13 @@ function moveDownLeft(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.x -= C.DIAGONAL_MOVE_SPEED;
+    player.x -= moveDiag;
     player.direction = "left";
     player.rotation = -90;
     return player;
   }
-  player.x -= C.DIAGONAL_MOVE_SPEED;
-  player.y += C.DIAGONAL_MOVE_SPEED;
+  player.x -= moveDiag;
+  player.y += moveDiag;
   player.direction = "downleft";
   player.rotation = -135;
   return player;
@@ -527,12 +545,12 @@ function moveUp(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.x += C.MOVE_SPEED;
+    player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
     return player;
   }
-  player.y -= C.MOVE_SPEED;
+  player.y -= moveY;
   player.direction = "up";
   player.rotation = 0;
   return player;
@@ -547,13 +565,13 @@ function moveDown(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.x -= C.MOVE_SPEED;
+    player.x -= moveX;
     player.direction = "left";
     player.rotation = -90;
     return player;
     // move left or right
   }
-  player.y += C.MOVE_SPEED;
+  player.y += moveY;
   player.direction = "down";
   player.rotation = 180;
   return player;
@@ -568,13 +586,13 @@ function moveLeft(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.y += C.MOVE_SPEED;
+    player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
     return player;
     // move down or up
   }
-  player.x -= C.MOVE_SPEED;
+  player.x -= moveY;
   player.direction = "left";
   player.rotation = -90;
   return player;
@@ -589,13 +607,13 @@ function moveRight(player) {
   );
   if (collision !== "0") {
     // console.log("Collision detected! Movement blocked.");
-    player.y += C.MOVE_SPEED;
+    player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
     return player;
     // move down or up
   }
-  player.x += C.MOVE_SPEED;
+  player.x += moveX;
   player.direction = "right";
   player.rotation = 90;
   return player;
@@ -609,7 +627,16 @@ function updatedActionDuration(player) {
 }
 
 function setActions(player) {
-  let newActions = ["a", "w", "d", "s", "q", "e", "c", "z", "f", "i"]; // for testing
+  let newActions = [];
+  if (player.difficulty === "1") {
+    newActions = ["a", "w", "d", "f", "f", "i"]; // for testing
+  }
+  if (player.difficulty === "2") {
+    newActions = ["i", "f", "f", "a", "w", "d"];
+  }
+  if (player.difficulty === "3") {
+    newActions = ["a", "w", "d", "s", "q", "e", "c", "f", "f", "f"];
+  }
   // console.log("Setting new actions", newActions);
   player.actionSequence.actions = newActions;
 }
