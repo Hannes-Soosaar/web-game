@@ -62,8 +62,9 @@ DONE: fix collisions (switch actions to opposite for some time)
 DONE: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > need debugging.
 
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
+TODO: Make sure the target is lined up and in the right direction before fireIng
 TODO: Keep at range
-
+TODO: shift aggro, select new targets
 TODO: initialize input based on difficulty level start
 
 

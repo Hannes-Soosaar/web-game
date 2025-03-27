@@ -38,4 +38,3 @@ export const C = {
   MEDIUM_OPTIONS: ["a", "d", "w", "s", "f", "e", "q", "z", "c", "i"],
   HARD_OPTIONS: ["a", "d", "w", "s", "f", "e", "q", "z", "c"],
 };
-S;

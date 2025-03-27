@@ -14,6 +14,8 @@ const moveSpeed = 2;
 let moveX = C.MOVE_SPEED;
 let moveY = C.MOVE_SPEED;
 let moveDiag = C.DIAGONAL_MOVE_SPEED;
+let targetSwap = 0;
+let minDistance = 150;
 
 // const diagonalMoveSpeed = 1.5;
 
@@ -26,6 +28,12 @@ export function moveNpc(singlePlayers, deltaTime) {
       player.actionSequence = null;
     });
     counter++;
+  } else if (targetSwap == 1000) {
+    singlePlayers.forEach((player, index) => {
+      singlePlayers = selectTarget(player, singlePlayers);
+      console.log("Target Swapped for the closest player", player.name);
+      targetSwap = 0;
+    });
   } else {
     singlePlayers.forEach((player, index) => {
       if (index !== 0) {
@@ -33,6 +41,7 @@ export function moveNpc(singlePlayers, deltaTime) {
       }
     });
   }
+  targetSwap++;
 }
 
 function movePlayer(player, singlePlayers) {
@@ -43,8 +52,7 @@ function movePlayer(player, singlePlayers) {
   if (player.actionSequence === null) {
     player.actionSequence = new ActionSequence();
   }
-  // console.log("Player Durations", player.actionSequence.actionDuration);
-  // sets the default values.
+
   let minDistance = 100; // do not get closer to a target than
   let evading = false;
   let speedCoefficient = 1;
@@ -85,15 +93,6 @@ function movePlayer(player, singlePlayers) {
   moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
-  // console.log(
-  //   " player move speeds are ",
-  //   player.name,
-  //   "Speeds",
-  //   moveX,
-  //   moveY,
-  //   moveDiag
-  // );
-
   if (
     player.actionSequence.actions.length === 0 ||
     player.actionSequence.actions === null
@@ -116,18 +115,12 @@ function movePlayer(player, singlePlayers) {
     setAction(player);
     updatedActionDuration(player);
   }
-  // This will remain the old way
-  // if (
-  //   player.actionSequence.fireRate === 0 ||
-  //   player.actionSequence.fireRate === null
-  // ) {
-  // }
 
   if (player.actionSequence.action === "i") {
     player.actionSequence.actionDuration -= 1;
   }
 
-  if (player.actionSequence.fireRate < 200) {
+  if (player.actionSequence.fireRate < 250) {
     player.actionSequence.fireRate += fireSpeed;
   }
 
@@ -278,6 +271,7 @@ function movePlayer(player, singlePlayers) {
       moveY = moveY * -1;
       moveDiag = moveDiag * -1;
       evading = true;
+      console.log("Evading");
     }
 
     if (distance > minDistance) {
@@ -285,23 +279,24 @@ function movePlayer(player, singlePlayers) {
       moveY = Math.abs(moveY);
       moveDiag = Math.abs(moveDiag);
       evading = false;
+      console.log("Targeting");
     }
 
-    if (x < 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
+    if (x < 0 && y < 0 && !centeredOnX && !centeredOnY) {
       player = moveDownRight(player);
-    } else if (x < 0 && y > 0 && !inRange && !centeredOnX && !centeredOnY) {
+    } else if (x < 0 && y > 0 && !centeredOnX && !centeredOnY) {
       player = moveUpRight(player);
-    } else if (x > 0 && y > 0 && !inRange && !centeredOnX && !centeredOnY) {
+    } else if (x > 0 && y > 0 && !centeredOnX && !centeredOnY) {
       player = moveUpLeft(player);
-    } else if (x > 0 && y < 0 && !inRange && !centeredOnX && !centeredOnY) {
+    } else if (x > 0 && y < 0 && !centeredOnX && !centeredOnY) {
       player = moveDownLeft(player);
-    } else if (x < 0 && !inRange) {
+    } else if (x < 0) {
       player = moveRight(player);
-    } else if (x > 0 && !inRange) {
+    } else if (x > 0) {
       player = moveLeft(player);
-    } else if (y < 0 && !inRange) {
+    } else if (y < 0) {
       player = moveDown(player);
-    } else if (y > 0 && !inRange) {
+    } else if (y > 0) {
       player = moveUp(player);
     } else {
     }
@@ -329,9 +324,19 @@ function movePlayer(player, singlePlayers) {
       player.actionSequence.fireRate
     );
 
-    if (inRange && player.actionSequence.fireRate >= 200) {
+    // let hasTargetLock = checkTargetLock(player, target);
+    // let hasLineOfSight = checkLineOfSight(player, target);
+
+    if (
+      inRange &&
+      player.actionSequence.fireRate >= 200
+      //  &&
+      // hasTargetLock &&
+      // hasLineOfSight
+    ) {
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
+      overrideActions(player);
     }
   }
 
@@ -360,7 +365,6 @@ function movePlayer(player, singlePlayers) {
     player.actionSequence.actionDuration += 1;
     return player;
   }
-
   return player;
 }
 
@@ -438,10 +442,13 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.x += moveDiag;
     player.y -= moveDiag;
     player.direction = "upright";
@@ -458,10 +465,13 @@ function moveUpLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    player.x -= moveDiag;
+    console.log("is colliding");
+    player.x -= moveX;
     player.direction = "left";
     player.rotation = -90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.x -= moveDiag;
     player.y -= moveDiag;
     player.direction = "upleft";
@@ -478,10 +488,13 @@ function moveDownRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.x += moveDiag;
     player.direction = "right";
     player.rotation = 90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.x += moveDiag;
     player.y += moveDiag;
     player.direction = "downright";
@@ -498,10 +511,13 @@ function moveDownLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.x -= moveDiag;
     player.direction = "left";
     player.rotation = -90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.x -= moveDiag;
     player.y += moveDiag;
     player.direction = "downleft";
@@ -518,10 +534,13 @@ function moveUp(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.y -= moveY;
     player.direction = "up";
     player.rotation = 0;
@@ -537,10 +556,13 @@ function moveDown(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.x -= moveX;
     player.direction = "left";
     player.rotation = -90;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
@@ -556,10 +578,13 @@ function moveLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
+    return player;
   } else {
+    console.log("is colliding ELSE");
     player.x -= moveY;
     player.direction = "left";
     player.rotation = -90;
@@ -575,9 +600,11 @@ function moveRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
+    console.log("is colliding");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
+    return player;
   } else {
     player.x += moveX;
     player.direction = "right";
@@ -586,25 +613,46 @@ function moveRight(player) {
   return player;
 }
 
-// Setters and getters for the npc movements
-
 function updatedActionDuration(player) {
-  //TODO modify the duration based on the difficulty or other factors ( probably a good idea to go based off of what the current actions is)
-  player.actionSequence.actionDuration = 200;
+  if (player.actionSequence.actions === "f") {
+    player.actionSequence.actionDuration = 400;
+  } else {
+    player.actionSequence.actionDuration = 60;
+  }
 }
 
 function setActions(player) {
   let newActions = [];
   if (player.difficulty === "1") {
-    newActions = ["a", "w", "d", "f", "f", "i"]; // for testing
+    newActions = ["f"]; // for testing
   }
   if (player.difficulty === "2") {
-    newActions = ["i", "f", "f", "a", "w", "d"];
+    newActions = ["f"];
   }
   if (player.difficulty === "3") {
-    newActions = ["a", "w", "d", "s", "q", "e", "c", "f", "f", "f"];
+    newActions = ["f"];
   }
-  // console.log("Setting new actions", newActions);
+  console.log("Setting new actions array empty", newActions);
+  player.actionSequence.actions = newActions;
+}
+
+// After a shot, this will be called to set the next action
+function overrideActions(player) {
+  console.log("Overriding actions");
+  let newActions = [];
+  if (player.difficulty === "1") {
+    newActions = ["w"];
+    console.log("New actions array low", newActions);
+  }
+  if (player.difficulty === "2") {
+    newActions = ["s"];
+    console.log("New actions array Med", newActions);
+  }
+  if (player.difficulty === "3") {
+    newActions = ["d"];
+    console.log("New actions array Difficult", newActions);
+  }
+  console.log("New actions array", newActions);
   player.actionSequence.actions = newActions;
 }
 
@@ -633,6 +681,8 @@ export function shootNpcBullet(pId, playerDirection) {
 export function restartCounter() {
   counter = 0;
 }
+
+function generateActionSequence(ActionsArray) {}
 
 // Helper texts for the HMTL element
 /**
