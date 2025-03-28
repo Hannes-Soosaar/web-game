@@ -3,6 +3,7 @@ import { getRandomTargets } from "../utils/rnd.js";
 import { C } from "../constants.js";
 import { emit } from "../utils/eventSystem.js";
 import {
+  hasLineOfSight,
   isColliding,
   isOutOfBoundsX,
   isOutOfBoundsY,
@@ -20,6 +21,7 @@ let hasTargetLock = false;
 let inRange = false;
 let evading = false;
 let targetAligned = null;
+let playerHasLineOfSight = false;
 
 // const diagonalMoveSpeed = 1.5;
 
@@ -49,10 +51,10 @@ export function moveNpc(singlePlayers, deltaTime) {
 }
 
 function movePlayer(player, singlePlayers) {
-  console.log("Player before move", player);
+  // console.log("Player before move", player);
   if (player.target === "" || player.target === player.playerId) {
-    // Cheating to  self targeting
-    selectTarget(player.playerId, singlePlayers);
+    // TODO: this does not work with two players.
+    singlePlayers = getRandomTargets(singlePlayers);
     console.log("Selecting target for player", player.playerId);
   }
   if (player.actionSequence === null) {
@@ -91,6 +93,7 @@ function movePlayer(player, singlePlayers) {
   let target = ""; // why is this an array?
   let targetIdle = false;
   hasTargetLock = false;
+  playerHasLineOfSight = false;
   inRange = false;
 
   // console.log(
@@ -135,18 +138,19 @@ function movePlayer(player, singlePlayers) {
   if (player.actionSequence.fireRate < 250) {
     player.actionSequence.fireRate += fireSpeed;
   }
- 
+
   // HUNTING ACTION
   console.log("Player Action", player.actionSequence.action);
 
   if (player.target !== "" && player.actionSequence.action === "f") {
+
     player.actionSequence.actionDuration -= 1;
     target = getTarget(player.target, singlePlayers);
     // console.log("Target", target, "For Player", player.name);
     // stores the direction of the target
     let x = player.x - target.x; // should be marked as dx
     let y = player.y - target.y; // should be marked as dy
-    console.log("dx and dy", x, y);
+    // console.log("dx and dy", x, y);
 
     let centeredOnX = false;
     let centeredOnY = false;
@@ -155,6 +159,9 @@ function movePlayer(player, singlePlayers) {
     // console.log("attack range", attackRange, "for player:", player.playerId);
     inRange = false;
     let distance = Math.sqrt(x * x + y * y);
+
+    playerHasLineOfSight = hasLineOfSight(player, target); // TODO: move to targeting section to cut cost.
+    console.log("Player has line of sight", playerHasLineOfSight);
 
     //TODO  update this check
     if (Math.abs(y) < 10) {
@@ -178,34 +185,17 @@ function movePlayer(player, singlePlayers) {
       } else {
         player.rotation = targetAligned.rotation;
         player.direction = targetAligned.direction;
+
         hasTargetLock = true;
         inRange = true;
       }
-      console.log("Target Aligned", player.rotation, player.direction);
+      // console.log("Target Aligned", player.rotation, player.direction);
     } else {
       targetAligned = null;
     }
 
     if (targetAligned === null) {
       console.log("Getting to range");
-      // if (distance < attackRange) {
-      //   if (centeredOnX && y < 10) {
-      //     player.direction = "down";
-      //     player.rotation = 180;
-      //   }
-      //   if (centeredOnX && y > 10) {
-      //     player.direction = "up";
-      //     player.rotation = 0;
-      //   }
-      //   if (centeredOnY && x < 10) {
-      //     player.direction = "right";
-      //     player.rotation = 90;
-      //   }
-      //   if (centeredOnY && x > 10) {
-      //     player.direction = "left";
-      //     player.rotation = -90;
-      //   }
-      // }
 
       // reverse the move speed.
       if (distance < minDistance) {
@@ -264,19 +254,6 @@ function movePlayer(player, singlePlayers) {
         return;
       }
 
-      // TODO not working
-      // if (evading === true) {
-      //   console.log("Evading rotation flip", evading);
-      //   if (player.rotation === 0) player.rotation = 180; // Y axis
-      //   if (player.rotation === 180) player.rotation = 0; // Y axis
-      //   if (player.rotation === 90) player.rotation = -90; // X axis
-      //   if (player.rotation === -90) player.rotation = 90; // X axis
-      //   if (player.rotation === 45) player.rotation = -135; // Diagonal
-      //   if (player.rotation === -135) player.rotation = 45; // Diagonal
-      //   if (player.rotation === 135) player.rotation = -45; // Diagonal
-      //   if (player.rotation === -45) player.rotation = 45; // Diagonal
-      // }
-
       player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds //TODO handle with the quadrants, and set direction
       player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds //TODO handle with the quadrants, and override acctions
       playerElement.setAttribute("x", player.x.toString());
@@ -308,17 +285,6 @@ function movePlayer(player, singlePlayers) {
       })`
     );
 
-    // console.log(
-    //   "Player after move: ",
-    //   player,
-    //   "inRange",
-    //   inRange,
-    //   "fireRate",
-    //   player.actionSequence.fireRate,
-    //   "hasTargetLock",
-    //   hasTargetLock
-    // );
-
     if (inRange && distance < minDistance && hasTargetLock === false) {
       console.log("In range and not locked");
       player = setCustomAction(player, "s");
@@ -330,14 +296,16 @@ function movePlayer(player, singlePlayers) {
       hasTargetLock === true
     ) {
       console.log("Firing");
+      //TODO: based on player difficulty make it so that there is a chance to not fire
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
+
       overrideActions(player);
     }
     // HUNT LOOP END
   }
 
-  console.log(" NON hunt mode player", player);
+  // console.log(" NON hunt mode player", player);
   let playerElement = document.getElementById(player.playerId);
 
   if (!playerElement) {
@@ -357,6 +325,7 @@ function movePlayer(player, singlePlayers) {
     })`
   );
 
+  player = targetCorrection(player); // checks if the target is still valid and un assigns the target.
   return player;
 }
 
@@ -378,15 +347,14 @@ function selectTarget(npcPlayerId, singlePlayers) {
   let closestPlayer = -1;
   let playerDistance = -1;
   let npcPlayerObject = {};
-  //TODO: get Elements form the DOM
 
   singlePlayers.forEach((player, index) => {
-    console.log(
-      "Selecting target Player for ",
-      npcPlayerId,
-      "Available",
-      player.playerId
-    );
+    // console.log(
+    //   "Selecting target Player for ",
+    //   npcPlayerId,
+    //   "Available",
+    //   player.playerId
+    // );
     if (player.playerId === npcPlayerId) {
       npcPlayerObject = player;
       if (player.target !== "") {
@@ -443,14 +411,14 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  console.log("player movement S", "x", player.x, "y", player.y);
+  // console.log("player movement S", "x", player.x, "y", player.y);
   if (collision === true) {
-    console.log(
-      "is colliding",
-      player.playerId,
-      "player is in quadrant:",
-      getPlayerQuadrant(player)
-    );
+    // console.log(
+    //   "is colliding",
+    //   player.playerId,
+    //   "player is in quadrant:",
+    //   getPlayerQuadrant(player)
+    // );
     player.x -= moveDiag * 3;
     player.y += moveDiag * 3;
     player = setCustomAction(player, "d");
@@ -466,6 +434,20 @@ function moveUpRight(player) {
     player.rotation = 45;
   }
   // console.log("player movement x", player.x, "y", player.y);
+  return player;
+}
+
+function targetCorrection(player) {
+  let targetElement = document.getElementById(player.target);
+
+  if (!targetElement) {
+    console.error(
+      `Target element with ID "${player.target}" not found for player "${player.playerId}". Resetting target.`
+    );
+    player.target = "";
+    return player;
+  }
+
   return player;
 }
 
@@ -824,6 +806,10 @@ function verifyActions(player) {
     player.actionSequence.actionDuration += 1;
   }
   return player;
+}
+
+function selectTargetForPlayer(npcPlayer) {
+  // TODO: if time permits
 }
 
 // Helper texts for the HMTL element

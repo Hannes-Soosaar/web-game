@@ -68,14 +68,15 @@ DONE: Their game play will need to be diverse to avoid ending up in an infinite 
 DONE: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed) strategy do stupid stuff some times does good stuff
 DONE: Medium: Good strategy, high chance of implementing their plan.  (normal) 
 DONE: Hard: Awesome strategy, and almost never fails to achieve its objectives. (cheats)
+DONE: add tolerance to rotation and move.
+DONE: Keep at range > needs to turn around. if keeping at range.
+DONE: shift aggro, select new targets
 
-
-
-TODO: Keep at range > needs to turn around. if keeping at range.
-TODO: shift aggro, select new targets
+TODO: modify keep at range to consider quadrant and player current direction. 
+TODO: aggro element check
 TODO: initialize input based on difficulty level start (set to same)
 TODO: collision reaction according to quadrant.
-TODO: add tolerance to rotation and move.
+
 
 
 ---
@@ -83,7 +84,7 @@ optional (if time)
 TODO: mover from time to distance when giving an order. 
 TODO: calculate waypoint for next movement.
 TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-
+TODO: player collisions (not done in multiplayer mode)
 
 BUG:
 -- multiplayer on "quit" crashes the be
