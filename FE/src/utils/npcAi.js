@@ -443,9 +443,10 @@ function moveUpRight(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x += moveX;
-    player.direction = "right";
-    player.rotation = 90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x += moveX;
+    // player.direction = "right";
+    // player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -466,9 +467,10 @@ function moveUpLeft(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x -= moveX;
-    player.direction = "left";
-    player.rotation = -90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x -= moveX;
+    // player.direction = "left";
+    // player.rotation = -90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -489,9 +491,10 @@ function moveDownRight(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x += moveDiag;
-    player.direction = "right";
-    player.rotation = 90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x += moveDiag;
+    // player.direction = "right";
+    // player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -512,9 +515,10 @@ function moveDownLeft(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x -= moveDiag;
-    player.direction = "left";
-    player.rotation = -90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x -= moveDiag;
+    // player.direction = "left";
+    // player.rotation = -90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -535,9 +539,10 @@ function moveUp(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x += moveX;
-    player.direction = "right";
-    player.rotation = 90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x += moveX;
+    // player.direction = "right";
+    // player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -557,12 +562,13 @@ function moveDown(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.x -= moveX;
-    player.direction = "left";
-    player.rotation = -90;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+    // player.x -= moveX;
+    // player.direction = "left";
+    // player.rotation = -90;
     return player;
   } else {
-    console.log("is colliding ELSE");
+    console.log("is not colliding");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
@@ -577,11 +583,21 @@ function moveLeft(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
+
+  let collisionY = isColliding(
+    player.x,
+    player.y,
+    C.PLAYER_SIZE_X,
+    C.PLAYER_SIZE_Y
+  );
+
   if (collision !== "0") {
     console.log("is colliding");
-    player.y += moveY;
-    player.direction = "down";
-    player.rotation = 180;
+    console.log("player is in quadrant:", getPlayerQuadrant(player));
+
+    // player.y += moveY;
+    // player.direction = "down";
+    // player.rotation = 180;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -601,9 +617,10 @@ function moveRight(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-    player.y += moveY;
-    player.direction = "down";
-    player.rotation = 180;
+
+    // player.y += moveY;
+    // player.direction = "down";
+    // player.rotation = 180;
     return player;
   } else {
     player.x += moveX;
@@ -682,7 +699,23 @@ export function restartCounter() {
   counter = 0;
 }
 
-function generateActionSequence(ActionsArray) {}
+function getPlayerQuadrant(player) {
+  if (player.x >= C.ARENA_SIZE_X / 2 && player.y >= C.ARENA_SIZE_Y / 2) {
+    console.log("Quadrant 4");
+    return 4;
+  } else if (player.x < C.ARENA_SIZE_X / 2 && player.y > C.ARENA_SIZE_Y / 2) {
+    console.log("Quadrant 3");
+    return 3;
+  } else if (player.x <= C.ARENA_SIZE_X / 2 && player.y <= C.ARENA_SIZE_Y / 2) {
+    console.log("Quadrant 2");
+    return 2;
+  } else if (player.x > C.ARENA_SIZE_X / 2 && player.y < C.ARENA_SIZE_Y / 2) {
+    console.log("Quadrant 1");
+    return 1;
+  } else {
+    return 0;
+  }
+}
 
 // Helper texts for the HMTL element
 /**
