@@ -41,7 +41,7 @@ export function isColliding(x, y, width, height) {
 }
 
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
-  console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
+  // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
   // Determine if the collision is on the X-axis or Y-axis
   const buffer = 0.1;
   const obstacleX = parseFloat(obstacle.x);
@@ -75,10 +75,9 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   // console.log("obstacleTop:", obstacleTop);
   // console.log("objectTop:", objectTop);
   // console.log("obstacleBottom:", obstacleBottom);
-
   // const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
   // const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
-  console.log("isColliding Check : ", isColliding);
+  // console.log("isColliding Check : ", isColliding);
   return isColliding;
 }
 

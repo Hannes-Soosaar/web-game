@@ -62,27 +62,27 @@ DONE: fix collisions (switch actions to opposite for some time)
 DONE: Avoid obstacles in game  > Gets "stuck" and if stuck move to a direction, with no collision detections > need debugging.
 DONE: "fixed" collisions as the current collison system was still failing more than not.
 DONE: Added quadrant detection
+DONE: Make sure the targetis lined up and in the right direction before fireIng
+Main check points.
+DONE: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
+DONE: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed) strategy do stupid stuff some times does good stuff
+DONE: Medium: Good strategy, high chance of implementing their plan.  (normal) 
+DONE: Hard: Awesome strategy, and almost never fails to achieve its objectives. (cheats)
 
-TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-TODO: Make sure the target is lined up and in the right direction before fireIng
+
+
 TODO: Keep at range > needs to turn around. if keeping at range.
 TODO: shift aggro, select new targets
-TODO: initialize input based on difficulty level start
+TODO: initialize input based on difficulty level start (set to same)
 TODO: collision reaction according to quadrant.
+TODO: add tolerance to rotation and move.
 
 
 ---
-Main check points.
-DONE: Their game play will need to be diverse to avoid ending up in an infinite loop. (random target select for the first target selected)
-
-TODO: Easy: Weak strategy, occasionally fails to complete its objectives.  (nerfed) strategy do stupid stuff some times does good stuff
-TODO: Medium: Good strategy, high chance of implementing their plan.  (normal) 
-TODO: Hard: Awesome strategy, and almost never fails to achieve its objectives. (cheats)
-
-
-optional
+optional (if time)
 TODO: mover from time to distance when giving an order. 
 TODO: calculate waypoint for next movement.
+TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
 
 
 BUG:
