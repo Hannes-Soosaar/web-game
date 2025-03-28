@@ -442,11 +442,11 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x += moveX;
-    // player.direction = "right";
-    // player.rotation = 90;
+    player.x += moveX;
+    player.direction = "right";
+    player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -466,11 +466,11 @@ function moveUpLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x -= moveX;
-    // player.direction = "left";
-    // player.rotation = -90;
+    player.x -= moveX;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -490,11 +490,11 @@ function moveDownRight(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x += moveDiag;
-    // player.direction = "right";
-    // player.rotation = 90;
+    player.x += moveDiag;
+    player.direction = "right";
+    player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -514,11 +514,11 @@ function moveDownLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x -= moveDiag;
-    // player.direction = "left";
-    // player.rotation = -90;
+    player.x -= moveDiag;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -540,9 +540,9 @@ function moveUp(player) {
   if (collision !== "0") {
     console.log("is colliding");
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x += moveX;
-    // player.direction = "right";
-    // player.rotation = 90;
+    player.x += moveX;
+    player.direction = "right";
+    player.rotation = 90;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -561,11 +561,11 @@ function moveDown(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
-    // player.x -= moveX;
-    // player.direction = "left";
-    // player.rotation = -90;
+    player.x -= moveX;
+    player.direction = "left";
+    player.rotation = -90;
     return player;
   } else {
     console.log("is not colliding");
@@ -584,7 +584,7 @@ function moveLeft(player) {
     C.PLAYER_SIZE_Y
   );
 
-  let collisionY = isColliding(
+  let collisionNext = isColliding(
     player.x,
     player.y,
     C.PLAYER_SIZE_X,
@@ -592,12 +592,14 @@ function moveLeft(player) {
   );
 
   if (collision !== "0") {
-    console.log("is colliding");
+    console.log("is colliding", player.playerId);
     console.log("player is in quadrant:", getPlayerQuadrant(player));
 
-    // player.y += moveY;
-    // player.direction = "down";
-    // player.rotation = 180;
+    let nextMove += moveY;
+     if (isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y) !== "0") {
+
+    player.direction = "down";
+    player.rotation = 180;
     return player;
   } else {
     console.log("is colliding ELSE");
@@ -617,10 +619,9 @@ function moveRight(player) {
   );
   if (collision !== "0") {
     console.log("is colliding");
-
-    // player.y += moveY;
-    // player.direction = "down";
-    // player.rotation = 180;
+    player.y += moveY;
+    player.direction = "down";
+    player.rotation = 180;
     return player;
   } else {
     player.x += moveX;
