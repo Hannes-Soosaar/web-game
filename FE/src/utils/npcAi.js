@@ -85,25 +85,11 @@ function movePlayer(player, singlePlayers) {
   // let fireAngle = 0;
   let fireSpeed = 1;
   let fireAngleAccuracy = 0;
-  // let isCollidingObjectX = false;
-  // let isCollidingObjectY = false;
-  // let isCollidingObjectXY = false;
   let target = ""; // why is this an array?
   let targetIdle = false;
   hasTargetLock = false;
   playerHasLineOfSight = false;
   inRange = false;
-
-  // console.log(
-  //   "Player status before move Target ",
-  //   player.target,
-  //   "hasTargetLoc ",
-  //   hasTargetLock,
-  //   " inRange",
-  //   inRange,
-  //   " evading",
-  //   evading
-  // );
 
   // modifies the default by difficulty
   if (player.difficulty === "1") {
@@ -248,9 +234,10 @@ function movePlayer(player, singlePlayers) {
         return;
       }
 
-      player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds //TODO handle with the quadrants, and set direction
-      player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds //TODO handle with the quadrants, and override
+      // player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds //
+      // player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds //
 
+      player = reactOutOfBounds(player);
       playerElement.setAttribute("x", player.x.toString());
       playerElement.setAttribute("y", player.y.toString());
       playerElement.setAttribute(
@@ -298,7 +285,6 @@ function movePlayer(player, singlePlayers) {
     // HUNT LOOP END
   }
 
-  // console.log(" NON hunt mode player", player);
   let playerElement = document.getElementById(player.playerId);
 
   if (!playerElement) {
@@ -307,8 +293,10 @@ function movePlayer(player, singlePlayers) {
     return;
   }
 
-  player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
-  player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
+  // player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
+  // player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
+
+  player = reactOutOfBounds(player);
   playerElement.setAttribute("x", player.x.toString());
   playerElement.setAttribute("y", player.y.toString());
   playerElement.setAttribute(

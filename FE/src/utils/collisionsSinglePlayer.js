@@ -89,7 +89,7 @@ export function isOutOfBoundsX(value) {
   return Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value));
 }
 
-// Ideally would add a function to check what the opponents are doing
+// Ideally would add a function to check what the opponents are doing and could be improved by what the player is doing
 function reactOutOfBounds(player) {
   const playerQuadrant = getPlayerQuadrant(player);
   const outOfBoundsTop = player.y < 0;
@@ -112,11 +112,11 @@ function reactOutOfBounds(player) {
       break;
     case 2:
       if (outOfBoundsTop) {
-        player = setCustomAction(player, "s");
+        player = setCustomAction(player, "d");
       } else if (outOfBoundsBottom) {
         console.log("Not possible!");
       } else if (outOfBoundsLeft) {
-        player = setCustomAction(player, "c");
+        player = setCustomAction(player, "s");
       } else if (outOfBoundsRight) {
         console.log("Not possible!");
       }
@@ -126,9 +126,9 @@ function reactOutOfBounds(player) {
       if (outOfBoundsTop) {
         console.log("Not possible!");
       } else if (outOfBoundsBottom) {
-        player = setCustomAction(player, "w");
-      } else if (outOfBoundsLeft) {
         player = setCustomAction(player, "d");
+      } else if (outOfBoundsLeft) {
+        player = setCustomAction(player, "w");
       } else if (outOfBoundsRight) {
         console.log("Not possible!");
       }
@@ -138,11 +138,11 @@ function reactOutOfBounds(player) {
       if (outOfBoundsTop) {
         console.log("Not possible!");
       } else if (outOfBoundsBottom) {
-        player = setCustomAction(player, "w");
+        player = setCustomAction(player, "a");
       } else if (outOfBoundsLeft) {
         console.log("Not possible!");
       } else if (outOfBoundsRight) {
-        player = setCustomAction(player, "d");
+        player = setCustomAction(player, "w");
       }
       return player;
       break;
