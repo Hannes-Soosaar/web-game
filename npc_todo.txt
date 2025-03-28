@@ -73,9 +73,11 @@ DONE: Keep at range > needs to turn around. if keeping at range.
 DONE: shift aggro, select new targets
 
 TODO: modify keep at range to consider quadrant and player current direction. 
-TODO: aggro element check
 TODO: initialize input based on difficulty level start (set to same)
 TODO: collision reaction according to quadrant.
+
+
+TODO: aggro element check
 
 
 
@@ -83,8 +85,7 @@ TODO: collision reaction according to quadrant.
 optional (if time)
 TODO: mover from time to distance when giving an order. 
 TODO: calculate waypoint for next movement.
-TODO: check line of straight if line of sight see if blocked.  if player.x - obstacle.x  if player.y and obstacle.y are equal  then distance to obstacle is player.x - obstacle.x  if the player and target x are smaller abs values... then line of sight.
-TODO: player collisions (not done in multiplayer mode)
+TODO: check line of straight if line of sight see if blocked. 
 
 BUG:
 -- multiplayer on "quit" crashes the be
