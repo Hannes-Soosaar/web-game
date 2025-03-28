@@ -80,13 +80,78 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   // console.log("isColliding Check : ", isColliding);
   return isColliding;
 }
-
+// Returns player Y coordinate
 export function isOutOfBoundsY(value) {
   return Math.max(0, Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, value));
 }
 
 export function isOutOfBoundsX(value) {
   return Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value));
+}
+
+// Ideally would add a function to check what the opponents are doing
+function reactOutOfBounds(player) {
+  const playerQuadrant = getPlayerQuadrant(player);
+  const outOfBoundsTop = player.y < 0;
+  const outOfBoundsBottom = player.y > C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y;
+  const outOfBoundsLeft = player.x < 0;
+  const outOfBoundsRight = player.x > C.ARENA_SIZE_X - C.PLAYER_SIZE_X;
+  // 1-topright 2-topleft 3-bottomleft 4-bottomright
+  switch (playerQuadrant) {
+    case 1:
+      if (outOfBoundsTop) {
+        player = setCustomAction(player, "s");
+      } else if (outOfBoundsBottom) {
+        console.log("Not possible!");
+      } else if (outOfBoundsLeft) {
+        console.log("Not possible!");
+      } else if (outOfBoundsRight) {
+        player = setCustomAction(player, "s");
+      }
+      return player;  
+      break;
+    case 2:
+      if (outOfBoundsTop) {
+        player = setCustomAction(player, "s");
+      } else if (outOfBoundsBottom) {
+        console.log("Not possible!");
+      } else if (outOfBoundsLeft) {
+        player = setCustomAction(player, "c");
+      } else if (outOfBoundsRight) {
+        console.log("Not possible!");
+      }
+      return player;
+      break;
+    case 3:
+      if (outOfBoundsTop) {
+        console.log("Not possible!");
+      } else if (outOfBoundsBottom) {
+        player = setCustomAction(player, "w");
+      } else if (outOfBoundsLeft) {
+        player = setCustomAction(player, "d");
+      } else if (outOfBoundsRight) {
+        console.log("Not possible!");
+      }
+      return player;
+      break;
+    case 4:
+      if (outOfBoundsTop) {
+        console.log("Not possible!");
+      } else if (outOfBoundsBottom) {
+        player = setCustomAction(player, "w");
+      } else if (outOfBoundsLeft) {
+        console.log("Not possible!");
+      } else if (outOfBoundsRight) {
+        player = setCustomAction(player, "d");
+      }
+      return player;
+      break;
+    default:
+      console.log("Player is glitched from quadrants");
+      player = setCustomAction(player, "s");
+      break;
+  }
+  return player;
 }
 
 // export function hasLineOfSight(player, target) {
@@ -160,7 +225,7 @@ export function isOutOfBoundsX(value) {
 //   //   x4,
 //   //   y4,
 //   // });
-//   const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4); 
+//   const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
 
 //   console.log("denominator:", den);
 //   if (den === 0) return false;
@@ -174,17 +239,19 @@ export function isOutOfBoundsX(value) {
 function isPathBlocked(player, target, obstacles) {
   if (player.x === target.x) {
     // Vertical alignment: check for obstacles between Y positions
-    return obstacles.some(obstacle =>
-      isBetween(player.y, target.y, obstacle.y) &&
-      isBetween(player.x, player.x, obstacle.x) // X must match
+    return obstacles.some(
+      (obstacle) =>
+        isBetween(player.y, target.y, obstacle.y) &&
+        isBetween(player.x, player.x, obstacle.x) // X must match
     );
   }
 
   if (player.y === target.y) {
     // Horizontal alignment: check for obstacles between X positions
-    return obstacles.some(obstacle =>
-      isBetween(player.x, target.x, obstacle.x) &&
-      isBetween(player.y, player.y, obstacle.y) // Y must match
+    return obstacles.some(
+      (obstacle) =>
+        isBetween(player.x, target.x, obstacle.x) &&
+        isBetween(player.y, player.y, obstacle.y) // Y must match
     );
   }
 

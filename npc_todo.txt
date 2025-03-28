@@ -71,14 +71,13 @@ DONE: Hard: Awesome strategy, and almost never fails to achieve its objectives. 
 DONE: add tolerance to rotation and move.
 DONE: Keep at range > needs to turn around. if keeping at range.
 DONE: shift aggro, select new targets
+DONE: collision reaction according to quadrant.
 
 TODO: modify keep at range to consider quadrant and player current direction. 
+
 TODO: initialize input based on difficulty level start (set to same)
-TODO: collision reaction according to quadrant.
-
-
-TODO: aggro element check
-
+TODO: aggro collision check
+TODO: handle boarder collisions.
 
 
 ---

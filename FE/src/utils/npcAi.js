@@ -874,7 +874,7 @@ function selectTargetForPlayer(npcPlayer) {
   // TODO: if time permits
 }
 
-// Helper texts for the HMTL element
+// Helper texts for the HTML element
 /**
  * Sets attributes for an SVG element by its ID.
  * @param {string} id - The ID of the element to update.
