@@ -33,17 +33,15 @@ export function isColliding(x, y, width, height) {
   for (const obstacle of obstacleHitBoxes) {
     // console.log("counter:", counter);
     counter++;
-    let collision = checkRectCollision(x, y, width, height, obstacle);
-    if (collision !== "0") {
-      console.log("collision type Returned:", collision);
-      return collision;
+    if (checkRectCollision(x, y, width, height, obstacle)) {
+      return true;
     }
   }
-  return "0";
+  return false;
 }
 
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
-  // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
+  console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
   // Determine if the collision is on the X-axis or Y-axis
   const buffer = 0.1;
   const obstacleX = parseFloat(obstacle.x);
@@ -80,13 +78,8 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
 
   // const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
   // const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
-  // console.log("isColliding Check : ", isColliding);
-
-  if (!isColliding) {
-    return "0"; // No collision
-  } else {
-    return "1"; // Collision
-  }
+  console.log("isColliding Check : ", isColliding);
+  return isColliding;
 }
 
 export function isOutOfBoundsY(value) {

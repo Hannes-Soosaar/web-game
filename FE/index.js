@@ -556,7 +556,7 @@ ws.onerror = (error) => {
 
 // GAME LOOP
 let lastTime = performance.now();
-const targetFPS = 60; // 60 FPS
+const targetFPS = 60; // TEMP FPS slow down
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;

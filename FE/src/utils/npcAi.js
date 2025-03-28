@@ -264,8 +264,9 @@ function movePlayer(player, singlePlayers) {
     if (distance > attackRange) {
       inRange = false;
     }
+
     // reverse the move speed.
-    if (distance < minDistance) {
+    if (distance < minDistance && !evading) {
       //  TODO setAction and Actions to Evade.
       moveX = moveX * -1;
       moveY = moveY * -1;
@@ -274,7 +275,7 @@ function movePlayer(player, singlePlayers) {
       console.log("Evading");
     }
 
-    if (distance > minDistance) {
+    if (distance > minDistance && evading) {
       moveX = Math.abs(moveX);
       moveY = Math.abs(moveY);
       moveDiag = Math.abs(moveDiag);
@@ -283,20 +284,28 @@ function movePlayer(player, singlePlayers) {
     }
 
     if (x < 0 && y < 0 && !centeredOnX && !centeredOnY) {
+      console.log("Moving Down Right");
       player = moveDownRight(player);
     } else if (x < 0 && y > 0 && !centeredOnX && !centeredOnY) {
+      console.log("Moving Up Right");
       player = moveUpRight(player);
     } else if (x > 0 && y > 0 && !centeredOnX && !centeredOnY) {
+      console.log("Moving Up Left");
       player = moveUpLeft(player);
     } else if (x > 0 && y < 0 && !centeredOnX && !centeredOnY) {
+      console.log("Moving Down Left");
       player = moveDownLeft(player);
     } else if (x < 0) {
+      console.log("Moving Right");
       player = moveRight(player);
     } else if (x > 0) {
+      console.log("Moving Left");
       player = moveLeft(player);
     } else if (y < 0) {
+      console.log("Moving Down");
       player = moveDown(player);
     } else if (y > 0) {
+      console.log("Moving Up");
       player = moveUp(player);
     } else {
     }
@@ -441,13 +450,21 @@ function moveUpRight(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x += moveX;
-    player.direction = "right";
-    player.rotation = 90;
-    return player;
+  console.log("player movement S", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.x -= moveDiag * 3;
+    player.y += moveDiag * 3;
+    player = setCustomAction(player, "d");
+    // player.x += moveX;
+    // player.direction = "right";
+    // player.rotation = 90;
+    // console.log("player movement ", "x", player.x, "y", player.y);
   } else {
     console.log("is colliding ELSE");
     player.x += moveDiag;
@@ -455,6 +472,7 @@ function moveUpRight(player) {
     player.direction = "upright";
     player.rotation = 45;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -465,13 +483,21 @@ function moveUpLeft(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x -= moveX;
-    player.direction = "left";
-    player.rotation = -90;
-    return player;
+  console.log("player movement S", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.x += moveDiag * 3;
+    player.y += moveDiag * 3;
+    player = setCustomAction(player, "a");
+    // player.x -= moveX;
+    // player.direction = "left";
+    // player.rotation = -90;
+    // console.log("player movement :", "x", player.x, "y", player.y);
   } else {
     console.log("is colliding ELSE");
     player.x -= moveDiag;
@@ -479,6 +505,7 @@ function moveUpLeft(player) {
     player.direction = "upleft";
     player.rotation = -45;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -489,20 +516,29 @@ function moveDownRight(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x += moveDiag;
-    player.direction = "right";
-    player.rotation = 90;
-    return player;
+  console.log("player movement S to down right ", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.x -= moveDiag * 3;
+    player.y -= moveDiag * 3;
+    player = setCustomAction(player, "d");
+    // player.x += moveX;
+    // player.direction = "right";
+    // player.rotation = 90;
+    // console.log("player movement ", "x", player.x, "y", player.y);
   } else {
-    console.log("is colliding ELSE");
+    console.log("is colliding  Not", player);
     player.x += moveDiag;
     player.y += moveDiag;
     player.direction = "downright";
     player.rotation = 135;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -513,13 +549,21 @@ function moveDownLeft(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x -= moveDiag;
-    player.direction = "left";
-    player.rotation = -90;
-    return player;
+  console.log("player movement S to down left", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player = setCustomAction(player, "a");
+    player.x += moveDiag * 3;
+    player.y -= moveDiag * 3;
+    // player.x -= moveDiag;
+    // player.direction = "left";
+    // player.rotation = -90;
+    // console.log("player movement", "x", player.x, "y", player.y);
   } else {
     console.log("is colliding ELSE");
     player.x -= moveDiag;
@@ -527,6 +571,7 @@ function moveDownLeft(player) {
     player.direction = "downleft";
     player.rotation = -135;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -537,19 +582,27 @@ function moveUp(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding");
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x += moveX;
-    player.direction = "right";
-    player.rotation = 90;
-    return player;
+  console.log("player movement S to up ", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.y += moveY * 3;
+    player = setCustomAction(player, "d");
+    // player.x += moveX;
+    // player.direction = "right";
+    // player.rotation = 90;
+    // console.log("player movement:", "x", player.x, "y", player.y);
   } else {
     console.log("is colliding ELSE");
     player.y -= moveY;
     player.direction = "up";
     player.rotation = 0;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -560,19 +613,28 @@ function moveDown(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-    player.x -= moveX;
-    player.direction = "left";
-    player.rotation = -90;
-    return player;
+  console.log("player movement S to down", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.y -= moveY * 3;
+    player = setCustomAction(player, "d");
+
+    // player.x -= moveX;
+    // player.direction = "left";
+    // player.rotation = -90;
+    // console.log("player movement :", "x", player.x, "y", player.y);
   } else {
     console.log("is not colliding");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
   }
+  console.log("player movement  x ", player.x, "y", player.y);
   return player;
 }
 
@@ -584,29 +646,27 @@ function moveLeft(player) {
     C.PLAYER_SIZE_Y
   );
 
-  let collisionNext = isColliding(
-    player.x,
-    player.y,
-    C.PLAYER_SIZE_X,
-    C.PLAYER_SIZE_Y
-  );
-
-  if (collision !== "0") {
-    console.log("is colliding", player.playerId);
-    console.log("player is in quadrant:", getPlayerQuadrant(player));
-
-    let nextMove += moveY;
-     if (isColliding(player.x, player.y, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y) !== "0") {
-
-    player.direction = "down";
-    player.rotation = 180;
-    return player;
+  console.log("player movement S to left", "x", player.x, "y", player.y);
+  if (collision === true) {
+    console.log(
+      "is colliding",
+      player.playerId,
+      "player is in quadrant:",
+      getPlayerQuadrant(player)
+    );
+    player.x += moveY * 3;
+    player = setCustomAction(player, "s");
+    // player.y -= moveY;
+    // player.direction = "down";
+    // player.rotation = 180;
+    // console.log("player movement :", "x", player.x, "y", player.y);
   } else {
     console.log("is colliding ELSE");
     player.x -= moveY;
     player.direction = "left";
     player.rotation = -90;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -617,17 +677,29 @@ function moveRight(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  if (collision !== "0") {
-    console.log("is colliding");
-    player.y += moveY;
-    player.direction = "down";
-    player.rotation = 180;
-    return player;
+  console.log("player movement S  to right", "x", player.x, "y", player.y);
+  console.log("player movement collision ", collision);
+  if (collision === true) {
+    player.x -= moveX * 3;
+    player = setCustomAction(player, "w");
+
+    // console.log(
+    //   "is colliding",
+    //   player.playerId,
+    //   "player is in quadrant:",
+    //   getPlayerQuadrant(player)
+    // );
+    // player.y += moveY;
+    // player.direction = "down";
+    // player.rotation = 180;
+    // console.log("player movement : x", player.x, "y", player.y);
+    // overrideActions(player);
   } else {
     player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
   }
+  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -691,6 +763,14 @@ function setAction(player) {
   //   player.actionSequence.actions
   // );
 }
+
+function setCustomAction(player, action) {
+  player.actionSequence.action = action;
+  player.actionSequence.actionDuration = 30;
+  console.log("Set custom action to", player);
+  return player;
+}
+
 // emits the shoot bullet function to the index.js file
 export function shootNpcBullet(pId, playerDirection) {
   emit("shootNpcBullet", pId, playerDirection);

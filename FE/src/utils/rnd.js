@@ -17,6 +17,7 @@ export function randomExcludedInt(min, max, exclude) {
   }
   return randomNumber;
 }
+
 export function getRandomTargets(singlePlayers) {
   singlePlayers.forEach((player, index) => {
     let rndPlayerIndex = randomExcludedInt(0, singlePlayers.length - 1, index);
@@ -25,4 +26,3 @@ export function getRandomTargets(singlePlayers) {
   });
   return singlePlayers;
 }
-  
