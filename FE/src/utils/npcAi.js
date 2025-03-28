@@ -65,7 +65,8 @@ function movePlayer(player, singlePlayers) {
   let isCollidingObjectY = false;
   let isCollidingObjectXY = false;
   let inRange = false;
-  let target = [];
+  let target = []; // why is this an array?
+  let hasTargetLock = false;
 
   // modifies the default by difficulty
   if (player.difficulty === "1") {
@@ -92,6 +93,12 @@ function movePlayer(player, singlePlayers) {
   moveX = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
+
+  // stops all movement if the player has no target.
+  if (target === null || target === undefined || target === "") {
+    console.log("NO TARGET FOR PLAYER", player.name, "Target", player.target);
+    return;
+  }
 
   if (
     player.actionSequence.actions.length === 0 ||
@@ -190,31 +197,27 @@ function movePlayer(player, singlePlayers) {
   }
   if (
     player.actionSequence.action === "i" &&
-    player.actionSequence.actionDuration >= 0
+    player.actionSequence.actionDuration >= 100
   ) {
-    // IDLE
-    player.actionSequence.actionDuration -= 1;
+    player.actionSequence.actionDuration += 1;
   }
-  // stops all movement if the player has no target.
-  if (target === null || target === undefined || target === "") {
-    console.log("There is No target", player.name);
-    return;
-  }
+
+  // HUNTING ACTION
 
   if (player.target !== "" && player.actionSequence.action === "f") {
     console.log("Hunting");
     player.actionSequence.actionDuration -= 1;
     target = getTarget(player.target, singlePlayers);
-
+    console.log("Target", target, "For Player", player.name);
     // stores the direction of the target
     let x = player.x - target.x;
     let y = player.y - target.y;
     let centeredOnX = false;
     let centeredOnY = false;
-
+    let targetAligned = null;
     let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
     // console.log("attack range", attackRange, "for player:", player.playerId);
-    let inRange = false;
+    inRange = false;
     let distance = Math.sqrt(x * x + y * y);
 
     //TODO  update this check
@@ -223,7 +226,6 @@ function movePlayer(player, singlePlayers) {
     } else {
       centeredOnY = false;
     }
-
     //TODO  update this check
     if (Math.abs(x) < 1) {
       centeredOnX = true;
@@ -231,91 +233,119 @@ function movePlayer(player, singlePlayers) {
       centeredOnX = false;
     }
 
-    // +x is enemy on left
-    // -x is enemy on right
-    // -y is enemy below
-    // +y is enemy above
-    // If the player is in range of the target then the npc player will turn to the target and attack
-
-    // TODO: make the tracking smoother.
-
-    if (distance < attackRange && player.actionSequence.action === "f") {
-      // TODO: add angles to the fire rate for different difficulties.
-      inRange = true;
-      if (centeredOnX && y < 10) {
-        player.direction = "down";
-        player.rotation = 180;
+    if (distance <= attackRange) {
+      targetAligned = getAlignmentAngleOfTarget(player, target);
+      if (targetAligned === null) {
+        console.log("Target Not Aligned");
+        hasTargetLock = false;
+      } else {
+        player.rotation = targetAligned.rotation;
+        player.direction = targetAligned.direction;
+        hasTargetLock = true;
+        inRange = true;
       }
-      if (centeredOnX && y > 10) {
-        player.direction = "up";
-        player.rotation = 0;
+      console.log("Target Aligned", player.rotation, player.direction);
+    } else if (targetAligned === null) {
+      console.log("Getting to range");
+      // +x is enemy on left
+      // -x is enemy on right
+      // -y is enemy below
+      // +y is enemy above
+      // normalize the move speed.
+      // if (distance > attackRange) {
+      //   inRange = false;
+      // }
+
+      if (distance < attackRange) {
+        if (centeredOnX && y < 10) {
+          player.direction = "down";
+          player.rotation = 180;
+        }
+        if (centeredOnX && y > 10) {
+          player.direction = "up";
+          player.rotation = 0;
+        }
+        if (centeredOnY && x < 10) {
+          player.direction = "right";
+          player.rotation = 90;
+        }
+        if (centeredOnY && x > 10) {
+          player.direction = "left";
+          player.rotation = -90;
+        }
       }
-      if (centeredOnY && x < 10) {
-        player.direction = "right";
-        player.rotation = 90;
+
+      // reverse the move speed.
+      if (distance < minDistance && !evading) {
+        //  TODO setAction and Actions to Evade.
+        moveX = moveX * -1;
+        moveY = moveY * -1;
+        moveDiag = moveDiag * -1;
+        evading = true;
+        console.log("Evading");
       }
-      if (centeredOnY && x > 10) {
-        player.direction = "left";
-        player.rotation = -90;
+
+      if (distance > minDistance && evading) {
+        moveX = Math.abs(moveX);
+        moveY = Math.abs(moveY);
+        moveDiag = Math.abs(moveDiag);
+        evading = false;
+        console.log("Targeting");
       }
+
+      if (x < 0 && y < 0 && !centeredOnX && !centeredOnY) {
+        console.log("Moving Down Right");
+        player = moveDownRight(player);
+      } else if (x < 0 && y > 0 && !centeredOnX && !centeredOnY) {
+        console.log("Moving Up Right");
+        player = moveUpRight(player);
+      } else if (x > 0 && y > 0 && !centeredOnX && !centeredOnY) {
+        console.log("Moving Up Left");
+        player = moveUpLeft(player);
+      } else if (x > 0 && y < 0 && !centeredOnX && !centeredOnY) {
+        console.log("Moving Down Left");
+        player = moveDownLeft(player);
+      } else if (x < 0) {
+        console.log("Moving Right");
+        player = moveRight(player);
+      } else if (x > 0) {
+        console.log("Moving Left");
+        player = moveLeft(player);
+      } else if (y < 0) {
+        console.log("Moving Down");
+        player = moveDown(player);
+      } else if (y > 0) {
+        console.log("Moving Up");
+        player = moveUp(player);
+      } else {
+      }
+
+      // DRAWS THE PLAYER ELEMENT
+      let playerElement = document.getElementById(player.playerId);
+      if (!playerElement) {
+        // console.error(`Element with ID "${player.playerId}" not found.`);
+        return;
+      }
+      player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
+      player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
+      playerElement.setAttribute("x", player.x.toString());
+      playerElement.setAttribute("y", player.y.toString());
+      playerElement.setAttribute(
+        "transform",
+        `rotate(${player.rotation} ${player.x + C.PLAYER_CENTER_X} ${
+          player.y + C.PLAYER_CENTER_Y
+        })`
+      );
     }
 
-    // normalize the move speed.
-    if (distance > attackRange) {
-      inRange = false;
-    }
-
-    // reverse the move speed.
-    if (distance < minDistance && !evading) {
-      //  TODO setAction and Actions to Evade.
-      moveX = moveX * -1;
-      moveY = moveY * -1;
-      moveDiag = moveDiag * -1;
-      evading = true;
-      console.log("Evading");
-    }
-
-    if (distance > minDistance && evading) {
-      moveX = Math.abs(moveX);
-      moveY = Math.abs(moveY);
-      moveDiag = Math.abs(moveDiag);
-      evading = false;
-      console.log("Targeting");
-    }
-
-    if (x < 0 && y < 0 && !centeredOnX && !centeredOnY) {
-      console.log("Moving Down Right");
-      player = moveDownRight(player);
-    } else if (x < 0 && y > 0 && !centeredOnX && !centeredOnY) {
-      console.log("Moving Up Right");
-      player = moveUpRight(player);
-    } else if (x > 0 && y > 0 && !centeredOnX && !centeredOnY) {
-      console.log("Moving Up Left");
-      player = moveUpLeft(player);
-    } else if (x > 0 && y < 0 && !centeredOnX && !centeredOnY) {
-      console.log("Moving Down Left");
-      player = moveDownLeft(player);
-    } else if (x < 0) {
-      console.log("Moving Right");
-      player = moveRight(player);
-    } else if (x > 0) {
-      console.log("Moving Left");
-      player = moveLeft(player);
-    } else if (y < 0) {
-      console.log("Moving Down");
-      player = moveDown(player);
-    } else if (y > 0) {
-      console.log("Moving Up");
-      player = moveUp(player);
-    } else {
-    }
-
-    // DRAWS THE PLAYER ELEMENT
     let playerElement = document.getElementById(player.playerId);
+
     if (!playerElement) {
-      // console.error(`Element with ID "${player.playerId}" not found.`);
+      console.error(`Element with ID "${player.playerId}" not found.`);
+      // removeTarget(player.target, singlePlayers); //TODO implement
       return;
     }
+
     player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds
     player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds
     playerElement.setAttribute("x", player.x.toString());
@@ -326,33 +356,33 @@ function movePlayer(player, singlePlayers) {
         player.y + C.PLAYER_CENTER_Y
       })`
     );
+
     console.log(
-      " in range",
+      "inRange",
       inRange,
-      "fire rate",
-      player.actionSequence.fireRate
+      "fireRate",
+      player.actionSequence.fireRate,
+      "hasTargetLock",
+      hasTargetLock
     );
-
-    // let hasTargetLock = checkTargetLock(player, target);
-    // let hasLineOfSight = checkLineOfSight(player, target);
-
     if (
       inRange &&
-      player.actionSequence.fireRate >= 200
-      //  &&
-      // hasTargetLock &&
-      // hasLineOfSight
+      player.actionSequence.fireRate >= 200 &&
+      hasTargetLock === true
     ) {
+      console.log("Firing");
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
       overrideActions(player);
     }
+    // HUNT LOOP END
   }
 
   let playerElement = document.getElementById(player.playerId);
 
   if (!playerElement) {
     console.error(`Element with ID "${player.playerId}" not found.`);
+    // removeTarget(player.target, singlePlayers); //TODO implement
     return;
   }
 
@@ -367,16 +397,28 @@ function movePlayer(player, singlePlayers) {
     })`
   );
 
-  if (
-    player.actionSequence.action === "i" &&
-    player.actionSequence.actionDuration >= 100
-  ) {
-    player.actionSequence.actionDuration += 1;
-    return player;
-  }
+  // console.log(
+  //   "inRange",
+  //   inRange,
+  //   "fireRate",
+  //   player.actionSequence.fireRate,
+  //   "hasTargetLock",
+  //   hasTargetLock
+  // );
+  // if (
+  //   inRange &&
+  //   player.actionSequence.fireRate >= 200 &&
+  //   hasTargetLock === true
+  // ) {
+  //   console.log("Firing");
+  //   emit("shootNpcBullet", player.playerId, player.direction);
+  //   player.actionSequence.fireRate = 0;
+  //   overrideActions(player);
+  // }
   return player;
 }
 
+// Helper Functions
 function getTarget(targetId, singlePlayers) {
   const targetPlayer = singlePlayers.find(
     (player) => player.playerId === targetId
@@ -393,6 +435,8 @@ function selectTarget(npcPlayerId, singlePlayers) {
   let closestPlayer = -1;
   let playerDistance = -1;
   let npcPlayerObject = {};
+  //TODO: get Elements form the DOM
+
   singlePlayers.forEach((player, index) => {
     if (player.playerId === npcPlayerId) {
       npcPlayerObject = player;
@@ -549,29 +593,16 @@ function moveDownLeft(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  console.log("player movement S to down left", "x", player.x, "y", player.y);
   if (collision === true) {
-    console.log(
-      "is colliding",
-      player.playerId,
-      "player is in quadrant:",
-      getPlayerQuadrant(player)
-    );
-    player = setCustomAction(player, "a");
     player.x += moveDiag * 3;
     player.y -= moveDiag * 3;
-    // player.x -= moveDiag;
-    // player.direction = "left";
-    // player.rotation = -90;
-    // console.log("player movement", "x", player.x, "y", player.y);
+    player = setCustomAction(player, "a");
   } else {
-    console.log("is colliding ELSE");
     player.x -= moveDiag;
     player.y += moveDiag;
     player.direction = "downleft";
     player.rotation = -135;
   }
-  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -582,27 +613,14 @@ function moveUp(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  console.log("player movement S to up ", "x", player.x, "y", player.y);
   if (collision === true) {
-    console.log(
-      "is colliding",
-      player.playerId,
-      "player is in quadrant:",
-      getPlayerQuadrant(player)
-    );
     player.y += moveY * 3;
     player = setCustomAction(player, "d");
-    // player.x += moveX;
-    // player.direction = "right";
-    // player.rotation = 90;
-    // console.log("player movement:", "x", player.x, "y", player.y);
   } else {
-    console.log("is colliding ELSE");
     player.y -= moveY;
     player.direction = "up";
     player.rotation = 0;
   }
-  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -613,28 +631,16 @@ function moveDown(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  console.log("player movement S to down", "x", player.x, "y", player.y);
+
   if (collision === true) {
-    console.log(
-      "is colliding",
-      player.playerId,
-      "player is in quadrant:",
-      getPlayerQuadrant(player)
-    );
     player.y -= moveY * 3;
     player = setCustomAction(player, "d");
-
-    // player.x -= moveX;
-    // player.direction = "left";
-    // player.rotation = -90;
-    // console.log("player movement :", "x", player.x, "y", player.y);
   } else {
     console.log("is not colliding");
     player.y += moveY;
     player.direction = "down";
     player.rotation = 180;
   }
-  console.log("player movement  x ", player.x, "y", player.y);
   return player;
 }
 
@@ -646,27 +652,14 @@ function moveLeft(player) {
     C.PLAYER_SIZE_Y
   );
 
-  console.log("player movement S to left", "x", player.x, "y", player.y);
   if (collision === true) {
-    console.log(
-      "is colliding",
-      player.playerId,
-      "player is in quadrant:",
-      getPlayerQuadrant(player)
-    );
     player.x += moveY * 3;
     player = setCustomAction(player, "s");
-    // player.y -= moveY;
-    // player.direction = "down";
-    // player.rotation = 180;
-    // console.log("player movement :", "x", player.x, "y", player.y);
   } else {
-    console.log("is colliding ELSE");
     player.x -= moveY;
     player.direction = "left";
     player.rotation = -90;
   }
-  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -677,29 +670,14 @@ function moveRight(player) {
     C.PLAYER_SIZE_X,
     C.PLAYER_SIZE_Y
   );
-  console.log("player movement S  to right", "x", player.x, "y", player.y);
-  console.log("player movement collision ", collision);
   if (collision === true) {
     player.x -= moveX * 3;
     player = setCustomAction(player, "w");
-
-    // console.log(
-    //   "is colliding",
-    //   player.playerId,
-    //   "player is in quadrant:",
-    //   getPlayerQuadrant(player)
-    // );
-    // player.y += moveY;
-    // player.direction = "down";
-    // player.rotation = 180;
-    // console.log("player movement : x", player.x, "y", player.y);
-    // overrideActions(player);
   } else {
     player.x += moveX;
     player.direction = "right";
     player.rotation = 90;
   }
-  console.log("player movement x", player.x, "y", player.y);
   return player;
 }
 
@@ -722,11 +700,9 @@ function setActions(player) {
   if (player.difficulty === "3") {
     newActions = ["f"];
   }
-  console.log("Setting new actions array empty", newActions);
   player.actionSequence.actions = newActions;
 }
-
-// After a shot, this will be called to set the next action
+// TODO based on difficulty set the after shot actions
 function overrideActions(player) {
   console.log("Overriding actions");
   let newActions = [];
@@ -742,7 +718,6 @@ function overrideActions(player) {
     newActions = ["d"];
     console.log("New actions array Difficult", newActions);
   }
-  console.log("New actions array", newActions);
   player.actionSequence.actions = newActions;
 }
 
@@ -758,16 +733,11 @@ function setAction(player) {
     setActions(player);
   }
   player.actionSequence.action = player.actionSequence.actions.shift(); // remove the first element from the array and sets it as a new value for the current action
-  // console.log(
-  //   `Set action to "${player.actionSequence.action}" and updated actions array:`,
-  //   player.actionSequence.actions
-  // );
 }
 
 function setCustomAction(player, action) {
   player.actionSequence.action = action;
-  player.actionSequence.actionDuration = 30;
-  console.log("Set custom action to", player);
+  player.actionSequence.actionDuration = 45;
   return player;
 }
 
@@ -780,22 +750,45 @@ export function restartCounter() {
   counter = 0;
 }
 
+// This function works
 function getPlayerQuadrant(player) {
   if (player.x >= C.ARENA_SIZE_X / 2 && player.y >= C.ARENA_SIZE_Y / 2) {
-    console.log("Quadrant 4");
     return 4;
   } else if (player.x < C.ARENA_SIZE_X / 2 && player.y > C.ARENA_SIZE_Y / 2) {
-    console.log("Quadrant 3");
     return 3;
   } else if (player.x <= C.ARENA_SIZE_X / 2 && player.y <= C.ARENA_SIZE_Y / 2) {
-    console.log("Quadrant 2");
     return 2;
   } else if (player.x > C.ARENA_SIZE_X / 2 && player.y < C.ARENA_SIZE_Y / 2) {
-    console.log("Quadrant 1");
     return 1;
   } else {
     return 0;
   }
+}
+
+function getAlignmentAngleOfTarget(player, target) {
+  const tolerance = 5;
+  const dx = target.x - player.x;
+  const dy = target.y - player.y;
+  console.log("target aligning to ");
+  if (Math.abs(dx - dy) <= tolerance && dx > 0)
+    return { rotation: 135, direction: "downright" };
+  if (Math.abs(dx + dy) <= tolerance && dx > 0)
+    return { rotation: -135, direction: "downleft" };
+  if (Math.abs(dx - dy) <= tolerance && dx < 0)
+    return { rotation: -45, direction: "upleft" };
+  if (Math.abs(dx + dy) <= tolerance && dx < 0)
+    return { rotation: 45, direction: "upright" };
+
+  // Cardinal
+  if (Math.abs(dx) <= tolerance && dy > 0)
+    return { rotation: 180, direction: "down" };
+  if (Math.abs(dx) <= tolerance && dy < 0)
+    return { rotation: 0, direction: "up" };
+  if (Math.abs(dy) <= tolerance && dx > 0)
+    return { rotation: 90, direction: "right" };
+  if (Math.abs(dy) <= tolerance && dx < 0)
+    return { rotation: -90, direction: "left" };
+  return null; // Not aligned
 }
 
 // Helper texts for the HMTL element
