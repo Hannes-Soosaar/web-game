@@ -130,112 +130,12 @@ function movePlayer(player, singlePlayers) {
   moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
 
-  // if (
-  //   player.actionSequence.actions.length === 0 ||
-  //   player.actionSequence.actions === null
-  // ) {
-  //   console.log("The Players Next Actions object is empty or null");
-  // }
-  // console.log("Player Action Sequence", player.actionSequence);
-  // if (
-  //   player.actionSequence.action === "" ||
-  //   player.actionSequence.action === null ||
-  //   player.actionSequence.action === "-1"
-  // ) {
-  //   setAction(player); // Default is set ot hunt
-  // }
-
   player = verifyActions(player);
 
   if (player.actionSequence.fireRate < 250) {
     player.actionSequence.fireRate += fireSpeed;
   }
-  // if (
-  //   player.actionSequence.actionDuration <= 0 ||
-  //   player.actionSequence.actionDuration === null
-  // ) {
-  //   setAction(player);
-  //   updatedActionDuration(player);
-  // }
-
-  // if (player.actionSequence.action === "i") {
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-
-  // if (player.actionSequence.fireRate < 250) {
-  //   player.actionSequence.fireRate += fireSpeed;
-  // }
-
-  // if (
-  //   player.actionSequence.action === "w" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // UP
-  //   player = moveUp(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "s" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // DOWN
-  //   player = moveDown(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "a" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // LEFT
-  //   player = moveLeft(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "d" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // RIGHT
-  //   player = moveRight(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "q" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // UP_LEFT
-  //   player = moveUpLeft(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "e" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // UP_RIGHT
-  //   player = moveUpRight(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "c" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // DOWN_RIGHT
-  //   player = moveDownRight(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "z" &&
-  //   player.actionSequence.actionDuration >= 0
-  // ) {
-  //   // DOWN_LEFT
-  //   player = moveDownLeft(player);
-  //   player.actionSequence.actionDuration -= 1;
-  // }
-  // if (
-  //   player.actionSequence.action === "i" &&
-  //   player.actionSequence.actionDuration >= 100
-  // ) {
-  //   player.actionSequence.actionDuration += 1;
-  // }
+ 
   // HUNTING ACTION
   console.log("Player Action", player.actionSequence.action);
 
