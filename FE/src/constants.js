@@ -10,6 +10,8 @@ export const C = {
   BULLET_SPEED: 5, //Reduced bullet speed
   SINGLE_PLAYER: 1,
   MULTI_PLAYER: 2,
+
+  // Variables for the game that are not used but should be refactored
   NPC_EASY: 1,
   NPC_MEDIUM: 2,
   NPC_HARD: 3,

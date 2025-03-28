@@ -72,12 +72,12 @@ DONE: add tolerance to rotation and move.
 DONE: Keep at range > needs to turn around. if keeping at range.
 DONE: shift aggro, select new targets
 DONE: collision reaction according to quadrant.
+DONE: handle boarder collisions. > not tested.
 
 TODO: modify keep at range to consider quadrant and player current direction. 
-
 TODO: initialize input based on difficulty level start (set to same)
 TODO: aggro collision check
-TODO: handle boarder collisions.
+
 
 
 ---
@@ -85,6 +85,7 @@ optional (if time)
 TODO: mover from time to distance when giving an order. 
 TODO: calculate waypoint for next movement.
 TODO: check line of straight if line of sight see if blocked. 
+TODO: if hit check if player can retaliate.
 
 BUG:
 -- multiplayer on "quit" crashes the be

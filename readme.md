@@ -103,25 +103,12 @@ To check the score of opponents, press the "tab" key, this will bring up the sco
 
 In the single player mode you can choose to play against up to 3 NPC opponents. With the following difficulty settings
 
-Easy -  slower speed, sometimes forgets to shoot. only shoots, when either left, right, below or above. moves to range and stops.
-Medium - normal speed, always shoots if above or to the side, sometimes shoots when at an angle.
-Hard - faster speed , very accurate always shoots, with a hight rate of fire.
+Easy -  slower speed, sometimes forgets to shoot, has a chance to get brain freeze.  keeps range long.
+Medium - normal speed, always shoots, no chance to freeze, keeps range medium
+Hard - faster speed , very accurate always shoots, with a hight rate of fire, does a dodge after every shot. Keep range close
 
 in addition you can choose the engagement distance for each NPC opponent.
 
 Close - 300 du
 Medium - 400 du
 Long - 500 du
-
-
-npc actions sequence description
-
-The standard action is to get a target, move to range stop and attack.
-
-random moves will be introduced.
-
-moves will be implemented by 
-
-giving in actions as an array, with a duration, to determine the distance.
-
-

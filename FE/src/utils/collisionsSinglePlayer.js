@@ -90,69 +90,7 @@ export function isOutOfBoundsX(value) {
 }
 
 // Ideally would add a function to check what the opponents are doing and could be improved by what the player is doing
-function reactOutOfBounds(player) {
-  const playerQuadrant = getPlayerQuadrant(player);
-  const outOfBoundsTop = player.y < 0;
-  const outOfBoundsBottom = player.y > C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y;
-  const outOfBoundsLeft = player.x < 0;
-  const outOfBoundsRight = player.x > C.ARENA_SIZE_X - C.PLAYER_SIZE_X;
-  // 1-topright 2-topleft 3-bottomleft 4-bottomright
-  switch (playerQuadrant) {
-    case 1:
-      if (outOfBoundsTop) {
-        player = setCustomAction(player, "s");
-      } else if (outOfBoundsBottom) {
-        console.log("Not possible!");
-      } else if (outOfBoundsLeft) {
-        console.log("Not possible!");
-      } else if (outOfBoundsRight) {
-        player = setCustomAction(player, "s");
-      }
-      return player;  
-      break;
-    case 2:
-      if (outOfBoundsTop) {
-        player = setCustomAction(player, "d");
-      } else if (outOfBoundsBottom) {
-        console.log("Not possible!");
-      } else if (outOfBoundsLeft) {
-        player = setCustomAction(player, "s");
-      } else if (outOfBoundsRight) {
-        console.log("Not possible!");
-      }
-      return player;
-      break;
-    case 3:
-      if (outOfBoundsTop) {
-        console.log("Not possible!");
-      } else if (outOfBoundsBottom) {
-        player = setCustomAction(player, "d");
-      } else if (outOfBoundsLeft) {
-        player = setCustomAction(player, "w");
-      } else if (outOfBoundsRight) {
-        console.log("Not possible!");
-      }
-      return player;
-      break;
-    case 4:
-      if (outOfBoundsTop) {
-        console.log("Not possible!");
-      } else if (outOfBoundsBottom) {
-        player = setCustomAction(player, "a");
-      } else if (outOfBoundsLeft) {
-        console.log("Not possible!");
-      } else if (outOfBoundsRight) {
-        player = setCustomAction(player, "w");
-      }
-      return player;
-      break;
-    default:
-      console.log("Player is glitched from quadrants");
-      player = setCustomAction(player, "s");
-      break;
-  }
-  return player;
-}
+
 
 // export function hasLineOfSight(player, target) {
 //   // console.log("Line of sigh player:", player)
@@ -261,3 +199,5 @@ function isPathBlocked(player, target, obstacles) {
 function isBetween(a, b, c) {
   return Math.min(a, b) <= c && c <= Math.max(a, b);
 }
+
+
