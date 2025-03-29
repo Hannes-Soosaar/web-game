@@ -69,7 +69,7 @@ function movePlayer(player, singlePlayersIn) {
     player.actionSequence.actions === null
   ) {
     // console.log("The Players Next Actions object is empty or null"); // This is a too common error with the current logic.
-    setActions(player, "");
+    setActions(player);
   }
   // console.log("Player Action Sequence", player.actionSequence.action);
   if (
@@ -78,7 +78,7 @@ function movePlayer(player, singlePlayersIn) {
     player.actionSequence.action === -1
   ) {
     // console.log("Player Action Sequence is empty");
-    setAction(player, "", null); // Default is set ot hunt
+    setAction(player); // Default is set ot hunt
   }
 
   let minDistance = 100; // do not get closer to a target than
@@ -130,13 +130,6 @@ function movePlayer(player, singlePlayersIn) {
     player.actionSequence.fireRate += fireSpeed;
   }
 
-  // HUNTING ACTION
-  // console.log(
-  //   "Player:",
-  //   player.playerId,
-  //   " Action :",
-  //   player.actionSequence.action
-  // );
   if (player.target !== "" && player.actionSequence.action === "f") {
     player.actionSequence.actionDuration -= 1;
     const target = getTarget(player.target, singlePlayers);
@@ -151,18 +144,17 @@ function movePlayer(player, singlePlayersIn) {
     let centeredOnY = false;
     targetAligned = null;
     let attackRange = player.strategy * 100; // low range is 300, medium range is 400, high range is 500
-    // console.log("attack range", attackRange, "for player:", player.playerId);
+    console.log("attack range", attackRange, "for player:", player.playerId);
     inRange = false;
     let distance = Math.sqrt(x * x + y * y);
 
-    //TODO  update this check
-    if (Math.abs(y) < 15) {
+    if (Math.abs(y) < 10) {
       centeredOnY = true;
     } else {
       centeredOnY = false;
     }
-    //TODO  update this check
-    if (Math.abs(x) < 15) {
+
+    if (Math.abs(x) < 10) {
       centeredOnX = true;
     } else {
       centeredOnX = false;
@@ -179,20 +171,16 @@ function movePlayer(player, singlePlayersIn) {
         hasTargetLock = true;
         inRange = true;
       }
-      // console.log("Target Aligned", player.rotation, player.direction);
+      console.log("Target Aligned", player.rotation, player.direction);
     }
 
     if (!hasTargetLock) {
       console.log("Getting to range");
-      // reverse the move speed.
       if (distance < minDistance) {
-        //  TODO setAction and Actions to Evade.
         moveX = moveX * -1;
         moveY = moveY * -1;
         moveDiag = moveDiag * -1;
-        player = setCustomAction(player, "s"); 
-        // console.log("player target", target);
-        // setActions(player, "toRange");
+        player = setCustomAction(player,"s");
         evading = true;
         // console.log("Evading");
       }
@@ -230,7 +218,6 @@ function movePlayer(player, singlePlayersIn) {
         player = moveUp(player);
       } else {
         console.log("Moving no");
-        // TODO if this works add a logic to decide where to go based on the player direction.
         player = setCustomAction(player, "w");
       }
 
@@ -242,10 +229,10 @@ function movePlayer(player, singlePlayersIn) {
         return;
       }
 
-      // player.x = isOutOfBoundsX(player.x); // sets the x coordinate on the player element  set the value to bounds //
-      // player.y = isOutOfBoundsY(player.y); // sets the y coordinate on the player element  set the value to bounds //
+      player.x = isOutOfBoundsX(player.x);
+      player.y = isOutOfBoundsY(player.y);
 
-      player = reactOutOfBounds(player);
+      // player = reactOutOfBounds(player); // this made the game worse, getting stuck more often
       playerElement.setAttribute("x", player.x.toString());
       playerElement.setAttribute("y", player.y.toString());
       playerElement.setAttribute(
@@ -254,6 +241,18 @@ function movePlayer(player, singlePlayersIn) {
           player.y + C.PLAYER_CENTER_Y
         })`
       );
+    }
+
+    if (evading === true) {
+      console.log("Evading rotation flip", evading);
+      if (player.rotation === 0) player.rotation = 180; // Y axis
+      if (player.rotation === 180) player.rotation = 0; // Y axis
+      if (player.rotation === 90) player.rotation = -90; // X axis
+      if (player.rotation === -90) player.rotation = 90; // X axis
+      if (player.rotation === 45) player.rotation = -135; // Diagonal
+      if (player.rotation === -135) player.rotation = 45; // Diagonal
+      if (player.rotation === 135) player.rotation = -45; // Diagonal
+      if (player.rotation === -45) player.rotation = 45; // Diagonal
     }
 
     let playerElement = document.getElementById(player.playerId);
@@ -275,7 +274,7 @@ function movePlayer(player, singlePlayersIn) {
 
     if (inRange && distance < minDistance && hasTargetLock === false) {
       console.log("In range and not locked");
-      player = setCustomAction(player, "s"); // TOOD: create a function to determine how to move to deal with too close.
+      player = setCustomAction(player, "d");
     }
 
     if (
@@ -287,11 +286,24 @@ function movePlayer(player, singlePlayersIn) {
       //TODO: based on player difficulty make it so that there is a chance to not fire
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
-      setActions(player, "afterShot");
-      // overrideActions(player);
+      // setActions(player, "afterShot");
+      overrideActions(player);
     }
     // HUNT LOOP END
   }
+
+  if (evading === true) {
+    console.log("Evading rotation flip", evading);
+    if (player.rotation === 0) player.rotation = 180; // Y axis
+    if (player.rotation === 180) player.rotation = 0; // Y axis
+    if (player.rotation === 90) player.rotation = -90; // X axis
+    if (player.rotation === -90) player.rotation = 90; // X axis
+    if (player.rotation === 45) player.rotation = -135; // Diagonal
+    if (player.rotation === -135) player.rotation = 45; // Diagonal
+    if (player.rotation === 135) player.rotation = -45; // Diagonal
+    if (player.rotation === -45) player.rotation = 45; // Diagonal
+  }
+
   let playerElement = document.getElementById(player.playerId);
 
   if (!playerElement) {
@@ -299,8 +311,9 @@ function movePlayer(player, singlePlayersIn) {
     removeTarget(player.target, singlePlayers);
     return;
   }
-
-  player = reactOutOfBounds(player);
+  player.x = isOutOfBoundsX(player.x);
+  player.y = isOutOfBoundsY(player.y);
+  // player = reactOutOfBounds(player);
   playerElement.setAttribute("x", player.x.toString());
   playerElement.setAttribute("y", player.y.toString());
   playerElement.setAttribute(
@@ -422,12 +435,6 @@ function moveUpLeft(player) {
     C.PLAYER_SIZE_Y
   );
   if (collision === true) {
-    // console.log(
-    //   "is colliding",
-    //   player.playerId,
-    //   "player is in quadrant:",
-    //   getPlayerQuadrant(player)
-    // );
     player.x += moveDiag * 3;
     player.y += moveDiag * 3;
     player = reactCollisionObstacle(player);
@@ -563,6 +570,7 @@ function updatedActionDuration(player) {
   }
 }
 
+// NOT USED,
 function getTargetQuadrant(player) {
   const target = getTarget(player.target, singlePlayers);
   const dx = player.x - target.x;
@@ -676,9 +684,10 @@ function reactCollisionObstacle(player) {
   }
   return player;
 }
-
-function setActions(player, reactionType) {
+// REVERTED TO THE OLD LOGIC
+function setActions(player) {
   // console.log("Setting actions for player against", target);
+  const reactionType = "";
   let newActions = [];
   const targetQuadrant = getTargetQuadrant(player);
 
@@ -838,14 +847,13 @@ function setActions(player, reactionType) {
   }
   player.actionSequence.actions = newActions;
 }
-
+// NOT USED MADE GAME WORSE
 function reactTooClose(player, target) {
   const dx = player.x - target.x;
   const dy = player.y - target.y;
   const distance = Math.sqrt(dx * dx + dy * dy);
 }
 
-// TODO based on difficulty set the after shot actions, take into account  the player and target position
 function overrideActions(player) {
   console.log("Overriding actions");
   let newActions = [];
@@ -898,7 +906,7 @@ export function restartCounter() {
 // }
 
 function getAlignmentAngleOfTarget(player, target) {
-  const tolerance = 2;
+  const tolerance = 5;
   const dx = target.x - player.x;
   const dy = target.y - player.y;
   console.log("target aligning to ");
@@ -1014,22 +1022,7 @@ export function shootNpcBullet(pId, playerDirection) {
   emit("shootNpcBullet", pId, playerDirection);
 }
 
-// Helper texts for the HTML element
-/**
- * Sets attributes for an SVG element by its ID.
- * @param {string} id - The ID of the element to update.
- * @param {Object} attributes - An object containing the attributes to set.
- * @param {string} [attributes.className] - The class name to set for the element.
- * @param {string} [attributes.href] - The href attribute (e.g., for an image source).
- * @param {number} [attributes.width] - The width of the element.
- * @param {number} [attributes.height] - The height of the element.
- * @param {number} [attributes.x] - needs to be a float
- * @param {number} [attributes.y] - needs to be a float
- * @param {string} [attributes.transform] - The transform attribute (e.g., rotation).
- * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
- * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
- */
-
+// NOT USED
 export function getPlayerQuadrant(player) {
   if (player.x >= C.ARENA_SIZE_X / 2 && player.y >= C.ARENA_SIZE_Y / 2) {
     return 4;
@@ -1043,7 +1036,7 @@ export function getPlayerQuadrant(player) {
     return 0;
   }
 }
-
+// NOT USED MADE GAME WORSE
 export function reactOutOfBounds(player) {
   const playerQuadrant = getPlayerQuadrant(player);
   const outOfBoundsTop = player.y < 0;
@@ -1107,7 +1100,7 @@ export function reactOutOfBounds(player) {
   }
   return player;
 }
-
+// NOT USED
 function getRightDirection(player) {
   const RIGHT_DIRECTIONS = {
     up: "right",
@@ -1122,7 +1115,7 @@ function getRightDirection(player) {
 
   return RIGHT_DIRECTIONS[player.direction] || null;
 }
-
+// NOT USED
 function getLeftDirection(player) {
   const LEFT_DIRECTIONS = {
     up: "left",
@@ -1137,7 +1130,7 @@ function getLeftDirection(player) {
 
   return LEFT_DIRECTIONS[player.direction] || null;
 }
-
+// NOT USED
 function getBackwardDirection(player) {
   const BACKWARD_DIRECTIONS = {
     up: "down",
@@ -1152,3 +1145,19 @@ function getBackwardDirection(player) {
 
   return BACKWARD_DIRECTIONS[player.direction] || null;
 }
+
+// Helper texts for the HTML element
+/**
+ * Sets attributes for an SVG element by its ID.
+ * @param {string} id - The ID of the element to update.
+ * @param {Object} attributes - An object containing the attributes to set.
+ * @param {string} [attributes.className] - The class name to set for the element.
+ * @param {string} [attributes.href] - The href attribute (e.g., for an image source).
+ * @param {number} [attributes.width] - The width of the element.
+ * @param {number} [attributes.height] - The height of the element.
+ * @param {number} [attributes.x] - needs to be a float
+ * @param {number} [attributes.y] - needs to be a float
+ * @param {string} [attributes.transform] - The transform attribute (e.g., rotation).
+ * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
+ * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
+ */
