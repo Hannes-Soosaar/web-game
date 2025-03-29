@@ -556,7 +556,7 @@ ws.onerror = (error) => {
 
 // GAME LOOP
 let lastTime = performance.now();
-const targetFPS = 60; // TEMP FPS slow down
+const targetFPS = 60; 
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -586,7 +586,7 @@ function gameLoop(currentTime) {
       fps = frameCount;
       frameCount = 0;
       fpsLastUpdate = currentTime;
-      console.log(`FPS: ${fps}`); //TODO: reactivate log.
+      console.log(`FPS: ${fps}`); 
     }
   }
   requestAnimationFrame(gameLoop);
@@ -614,7 +614,7 @@ function startNextRound() {
   players.forEach((player, index) => {
     console.log("Player in next round", player);
     console.log("Players adding to allive list", playersAlive);
-    playersAlive++; // TDO check homany are allive
+    playersAlive++; 
     if (index < playerData.length) {
       const img = document.createElementNS(
         "http://www.w3.org/2000/svg",
@@ -625,7 +625,7 @@ function startNextRound() {
       img.setAttribute("height", "52");
       img.setAttribute("x", playerData[index].x);
       img.setAttribute("y", playerData[index].y);
-      img.setAttribute("id", player.playerId); //TODO: the backend is not sending the correct playerId here
+      img.setAttribute("id", player.playerId); 
       img.classList.add("player");
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {

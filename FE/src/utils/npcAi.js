@@ -865,7 +865,7 @@ function verifyActions(player) {
     player.actionSequence.action === "i" &&
     player.actionSequence.actionDuration >= 100
   ) {
-    player.actionSequence.actionDuration += 1;
+    player.actionSequence.actionDuration += 1;x
   }
   return player;
 }
