@@ -5,7 +5,7 @@ const port = process.env.PORT || 8080;
 const server = new WebSocket.Server({ port });
 const GAME_TIME = 180; // number
 let players = {};
-let singlePlayers = {}; // TODO : Implement this for the single player mode might no be needed.
+let singlePlayers = {}; 
 let gameRunning = false; // not used at the moment
 let playerCounter = 0;
 let time = 0;
@@ -25,9 +25,8 @@ setInterval(() => {
     if (remainingTime == 0) {
       timer.resetTimer();
     }
-    // console.log("Time Remaining", remainingTime);
-    broadcast({ type: "time", remainingTime, activePlayers }); // send the time to the front end if -1 meaning the timer is not running, this sends also the active player data we are interested in the health and score
-  }
+    broadcast({ type: "time", remainingTime, activePlayers }); 
+    }
 }, 1000);
 
 server.on("connection", (ws) => {
@@ -45,7 +44,7 @@ server.on("connection", (ws) => {
   if (!singlePlayer && Object.keys(players).length >= 4) {
     ws.send(JSON.stringify({ type: "error", message: "Game is full" }));
     setTimeout(() => ws.close(), 100);
-    console.log("Game is full"); // should send a message to the front end
+    console.log("Game is full"); 
     return;
   }
 
@@ -74,8 +73,8 @@ server.on("connection", (ws) => {
       ws,
     };
   } else {
-    const playerIndex = Object.keys(players).length; // Get the current number of players
-    const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
+    const playerIndex = Object.keys(players).length;
+    const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; 
     console.log("Spawn Point", spawnPoint, "for player:", playerId);
     players[playerId] = {
       playerId: playerId,
@@ -89,8 +88,6 @@ server.on("connection", (ws) => {
   }
 
   ws.send(JSON.stringify({ type: "assignPlayerId", playerId }));
-
-  // It will broadcast the player data but only the real player
   broadcastLobby();
 
   ws.on("message", (message) => {
@@ -108,7 +105,7 @@ server.on("connection", (ws) => {
     // SINGLE PLAYER MODE
     if (data.type === "startSinglePlayer") {
       console.log("Single Player Game started");
-      singlePlayers = data.players; // Get the single player data from the front end
+      singlePlayers = data.players; 
       gameRunning = true;
       singlePlayers.forEach((player, i) => {
         addNewNpcPlayer(player, i);
@@ -155,18 +152,10 @@ server.on("connection", (ws) => {
       });
     }
 
-    // TODO:  Handle this for the single player mode
     if (data.type === "startNextRound") {
       console.log("Next Round");
       // activePlayers = []; // clear the active players
       playersWithoutWs = [];
-
-      // if (singlePlayer) {
-      //   singlePlayers.forEach((player, i) => {
-      //     addNewNpcPlayer(player, i);
-      //     console.log("Tank has been spawned", player.name);
-      //   });
-      // }
 
       broadcast({
         type: "nextRound",
@@ -178,12 +167,10 @@ server.on("connection", (ws) => {
 
     if (data.type === "sendPauseGame") {
       broadcast({ type: "pauseGame", whoPaused: data.whoPaused });
-      // console.log("Game Paused");
     }
 
     if (data.type === "sendResumeGame") {
       broadcast({ type: "resumeGame" });
-      // console.log("Game Resumed");
     }
 
     if (data.type === "sendQuitNotifier") {
@@ -192,7 +179,6 @@ server.on("connection", (ws) => {
         quittingPlayer: data.quittingPlayer,
         quittingPlayerId: data.quittingPlayerId,
       });
-      // console.log("Player Quit");
     }
 
     if (data.type === "sendWinNotifier") {
@@ -201,11 +187,9 @@ server.on("connection", (ws) => {
         winner: data.winner,
         winnerScore: data.winnerScore,
       });
-      // console.log("Game Over");
     }
 
     if (data.type === "updateScoreboard") {
-      // TODO: Implement this for the single player mode
       broadcast({
         type: "globalUpdateScoreboard",
         playerName: data.playerName,
@@ -219,7 +203,6 @@ server.on("connection", (ws) => {
       players[data.playerId].x += data.x;
       players[data.playerId].y += data.y;
       players[data.playerId].direction = data.direction;
-      //  Add updated player position to the player object
       broadcast({
         type: "move",
         playerId: data.playerId,
@@ -276,7 +259,7 @@ function broadcast(data) {
 }
 
 function broadcastLobby() {
-  console.log("Broadcasting Lobby players in lobby", players.length); // It gets undefined.
+  console.log("Broadcasting Lobby players in lobby", players.length); 
   broadcast({ type: "gameState", players: getPlayersWithoutWs() });
 }
 
@@ -310,7 +293,6 @@ function timerOperations(timerSwitch) {
     timer.resumeTimer();
   }
   if (timerSwitch === "reset") {
-    // regardless of the state of the timer it will reset
     runningTimer = true;
     pausedTimer = false;
     timer.resetTimer();
@@ -324,7 +306,6 @@ function timerOperations(timerSwitch) {
 
 // SINGLE PLAYER MODE PLAYER CREATION
 function addNewNpcPlayer(singlePlayer, i) {
-  // TODO : Implement the spawn points for the single player mode, hard code them
   const playerId = `player${playerCounter}`;
   const spawnPoints = [
     { x: 1314, y: 30 }, // always player 1
@@ -334,7 +315,6 @@ function addNewNpcPlayer(singlePlayer, i) {
   ];
 
   const playerIndex = i; // Get the current number of players
-
   const spawnPoint = spawnPoints[playerIndex % spawnPoints.length]; // Assign spawn point based on player index
   console.log("Spawn Point", spawnPoint, "for player:", playerId);
 

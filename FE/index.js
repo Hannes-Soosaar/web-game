@@ -33,7 +33,6 @@ import { gameModeSelect, isSinglePlayer } from "./src/utils/buttons.js";
 import { displaySingleMenu, removeSingleMenu } from "./elements/singleMenu.js";
 import { moveNpc, restartCounter } from "./src/utils/npcAi.js";
 import { on, emit } from "./src/utils/eventSystem.js";
-// Triggers the shootBullet(pId, direction) function.
 on("shootNpcBullet", shootBullet);
 const bulletShot = new Audio("./audio/shell_shot.wav");
 bulletShot.volume = 0.1;
@@ -57,7 +56,6 @@ const obstacles = [
   { x: 370, y: 306, width: 40, height: 35, image: "" },
 ];
 
-//TODO move y down by about 15 px after redo the image height.
 const obstacleHitBoxes = [
   { x: 705, y: 235, width: 60.2, height: 60, image: "./images/rock_1.png" },
   { x: 225, y: 75, width: 85, height: 80, image: "./images/rock_2.png" },
@@ -95,15 +93,10 @@ const ambientSound = new Audio("./audio/menu_beat_2_27.mp3");
 ambientSound.loop = true;
 ambientSound.volume = 0.03; // Adjust volume (0.0 to 1.0)
 
-// Disabled background music for now
 window.addEventListener("load", () => {
-  // ambientSound.play().catch((error) => console.log("Audio playback error:", error));
 });
-// Play background music on user interaction
+
 document.addEventListener("click", () => {
-  // if (ambientSound.paused) {
-  //     ambientSound.play().catch((error) => console.log("Audio playback error:", error));
-  // }
 });
 
 window.onbeforeunload = (event) => {
@@ -116,16 +109,6 @@ window.onbeforeunload = (event) => {
     })
   );
   ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-  // setTimeout(() => {}, 100);
-  // ws.send(
-  //   JSON.stringify({
-  //     type: "sendQuitNotifier",
-  //     quittingPlayer: playerName,
-  //     quittingPlayerId: playerId,
-  //   })
-  // );
-  // ws.send(JSON.stringify({ type: "timer", status: "stop" }));
-  // setTimeout(() => {}, 100);
 };
 
 let bullets = []; // Array to store active bullets
@@ -151,8 +134,6 @@ let activePlayers = [];
 export let singlePlayers = [];
 let inGame = false;
 let singlePlayerPaused = false;
-// let hitSomething = false;
-// let hitObstacle = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   displayMenu();
@@ -181,13 +162,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ws.send(
           JSON.stringify({ type: "startSinglePlayer", players: singlePlayers })
         );
-        playerIdList = []; // Restarts the player list
+        playerIdList = []; 
       });
     } else if (selectedMode === C.MULTI_PLAYER) {
       ws.send(JSON.stringify({ type: "gameMode", mode: "multi" }));
       removeGameModeMenu();
       menu.setAttribute("style", "display: block");
-      // updateHUD.getElementById; // Why is this here
     }
   });
 
@@ -234,10 +214,10 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "singlePlayersToDraw") {
-    playerNameList = Object.keys(data.players) // populates this list OK
+    playerNameList = Object.keys(data.players) 
       .map((playerId) => data.players[playerId]?.name)
       .filter((name) => name !== null && name !== undefined);
-    playerIdList = Object.keys(data.players); // Populates the list OK
+    playerIdList = Object.keys(data.players); 
     console.log("Player To the setSinglePlayerId function ", singlePlayers);
     setSinglePlayerPlayerId(singlePlayers, playerIdList);
     ws.send(
@@ -246,7 +226,6 @@ ws.onmessage = (event) => {
   }
 
   if (data.type === "singlePlayerLoaded") {
-    //TODO implement a check
     ws.send(JSON.stringify({ type: "timer", status: "start" }));
     ws.send(JSON.stringify({ type: "startGame" }));
   }
@@ -259,8 +238,8 @@ ws.onmessage = (event) => {
       hideScoreboard();
       setGameStatus("over");
       displayGame();
-      restartCounter(); // Resets the multiplayer counter.
-      singlePlayers = {}; // Resets the single player object.
+      restartCounter(); 
+      singlePlayers = {}; 
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
         window.location.reload();
@@ -307,7 +286,6 @@ ws.onmessage = (event) => {
       explosion.setAttribute("x", explosionX);
       explosion.setAttribute("y", explosionY);
       document.getElementById("arena").appendChild(explosion);
-      // Remove explosion after 500ms
       setTimeout(() => {
         explosion.remove();
       }, 500);
@@ -349,7 +327,6 @@ ws.onmessage = (event) => {
         let quitPlayer = document.getElementById(data.quittingPlayerId);
         quitPlayer.remove();
       }
-      //TODO is this required ?
       delete players[playerId];
       playersAlive--;
       setGameStatus("over");
@@ -357,7 +334,7 @@ ws.onmessage = (event) => {
       ws.send(JSON.stringify({ type: "timer", status: "stop" }));
       setTimeout(() => {
         window.location.reload();
-      }, 3000); // 10,000 milliseconds = 10 seconds
+      }, 3000); 
       inGame = false;
     }
   }
@@ -502,7 +479,6 @@ ws.onmessage = (event) => {
     requestAnimationFrame(gameLoop);
   }
 
-  // ROUND OVER --RELOAD OK FOR SP kill, not for restart
   if (data.type === "nextRound") {
     console.log(
       "Next Round input from BE",
@@ -556,7 +532,7 @@ ws.onerror = (error) => {
 
 // GAME LOOP
 let lastTime = performance.now();
-const targetFPS = 60; // TEMP FPS slow down
+const targetFPS = 60; 
 const interval = 1000 / targetFPS;
 let frameCount = 0;
 let fps = 0;
@@ -567,7 +543,6 @@ function gameLoop(currentTime) {
 
   if (deltaTime >= interval) {
     lastTime = currentTime - (deltaTime % interval); // Prevents drift
-    // console.log("IS round over", isRoundOver);
     if (isRoundOver) {
       startNextRound();
       restartCounter();
@@ -586,7 +561,7 @@ function gameLoop(currentTime) {
       fps = frameCount;
       frameCount = 0;
       fpsLastUpdate = currentTime;
-      console.log(`FPS: ${fps}`); //TODO: reactivate log.
+      console.log(`FPS: ${fps}`);
     }
   }
   requestAnimationFrame(gameLoop);
@@ -614,7 +589,7 @@ function startNextRound() {
   players.forEach((player, index) => {
     console.log("Player in next round", player);
     console.log("Players adding to allive list", playersAlive);
-    playersAlive++; // TDO check homany are allive
+    playersAlive++; 
     if (index < playerData.length) {
       const img = document.createElementNS(
         "http://www.w3.org/2000/svg",
@@ -625,7 +600,7 @@ function startNextRound() {
       img.setAttribute("height", "52");
       img.setAttribute("x", playerData[index].x);
       img.setAttribute("y", playerData[index].y);
-      img.setAttribute("id", player.playerId); //TODO: the backend is not sending the correct playerId here
+      img.setAttribute("id", player.playerId);
       img.classList.add("player");
       if (playerId === player.playerId) {
         if (playerData[index].href === "./images/player1tank.png") {
@@ -699,7 +674,7 @@ document.addEventListener("keydown", (e) => {
     }
   }
   if (e.key === "Tab") {
-    e.preventDefault(); // Prevents default tab behavior (switching focus)
+    e.preventDefault(); 
     displayScoreboard();
   }
   if (e.key === " ") {
@@ -707,8 +682,7 @@ document.addEventListener("keydown", (e) => {
       const now = Date.now();
       if (now - lastShotTime > FIRE_RATE) {
         if (bulletDirection) {
-          // Ensure a valid direction before shooting
-          lastShotTime = now; // Update before shooting
+          lastShotTime = now; 
           shootBullet(playerId, bulletDirection);
         } else {
         }
@@ -755,7 +729,6 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   return isColliding;
 }
 
-// Send player movement to the BE
 function sendPlayerMove(x, y, direction, rotation) {
   let player = document.getElementById(playerId);
   if (player !== null) {
@@ -779,11 +752,10 @@ function sendPlayerMove(x, y, direction, rotation) {
   }
 }
 
-// Get player movement type to be sent to the BE.
+
 function updateLocalPlayer(deltaTime) {
   const moveSpeed = (C.MOVE_SPEED * deltaTime) / (1000 / 60);
   const diagonalMoveSpeed = (C.DIAGONAL_MOVE_SPEED * deltaTime) / (1000 / 60);
-  // Handle diagonal movement first (since it's the higher-priority check)
   if ((keys.ArrowUp && keys.ArrowLeft) || (keys.w && keys.a)) {
     sendPlayerMove(-diagonalMoveSpeed, -diagonalMoveSpeed, "upleft", -45);
   } else if ((keys.ArrowUp && keys.ArrowRight) || (keys.w && keys.d)) {
@@ -793,7 +765,6 @@ function updateLocalPlayer(deltaTime) {
   } else if ((keys.ArrowDown && keys.ArrowRight) || (keys.s && keys.d)) {
     sendPlayerMove(diagonalMoveSpeed, diagonalMoveSpeed, "downright", 135);
   }
-  // Now handle the regular movement (up, down, left, right, angle)
   else if (keys.ArrowUp || keys.w) {
     sendPlayerMove(0, -moveSpeed, "up", 0);
   } else if (keys.ArrowDown || keys.s) {
@@ -803,13 +774,11 @@ function updateLocalPlayer(deltaTime) {
   } else if (keys.ArrowRight || keys.d) {
     sendPlayerMove(moveSpeed, 0, "right", 90);
   }
-  // If we leave it here it will update on player movement
   if (isSinglePlayer && !singlePlayerPaused) {
     moveNpc(singlePlayers, deltaTime);
   }
 }
 
-// Moves the player locally
 function movePlayer(id, direction, rotation, addX, addY) {
   let player = document.getElementById(id);
   if (id === playerId) {
@@ -828,7 +797,6 @@ function movePlayer(id, direction, rotation, addX, addY) {
     0,
     Math.min(C.ARENA_SIZE_Y - C.PLAYER_SIZE_Y, currentY + addY)
   );
-  // **Check if the new position collides with an obstacle**
   if (!isColliding(newX, newY, C.PLAYER_SIZE_X, C.PLAYER_SIZE_Y)) {
     player.setAttribute("x", newX);
     player.setAttribute("y", newY);
@@ -840,7 +808,7 @@ function movePlayer(id, direction, rotation, addX, addY) {
     })`
   );
 }
-// Bullets are created OK.
+
 function shootBullet(pId, direction) {
   if (!direction) return;
   if (!isSinglePlayer) {
@@ -921,7 +889,7 @@ function shootBullet(pId, direction) {
   if (playerId === pId) {
     bulletImage = bulletImg;
   } else {
-    let tankImage = player.getAttribute("href"); // CHECK THIS IS OK
+    let tankImage = player.getAttribute("href");
     switch (tankImage) {
       case "./images/player1tank.png":
         bulletImage = "./images/bullet1.png";
@@ -958,18 +926,16 @@ function shootBullet(pId, direction) {
   });
 }
 
-// How to tie this with the NPCs TODO: bug here
-
 function checkBulletCollision(bullet) {
   const testPlayerElements = Object.values(playerElements);
   for (const player of testPlayerElements) {
     if (player) {
       const bulletBox = bullet.element.getBBox();
       const playerBox = player.getBBox();
-      let isHit = isOverlapping(bulletBox, playerBox); // This works
+      let isHit = isOverlapping(bulletBox, playerBox); 
       if (isHit) {
         if (player.id !== bullet.shooter) {
-          handlePlayerHit(player, bullet); // Pass bullet position to explosion
+          handlePlayerHit(player, bullet); 
           return { hitSomething: true, deleteBullet: true };
         }
       }
@@ -978,41 +944,6 @@ function checkBulletCollision(bullet) {
 
   return { hitSomething: false, deleteBullet: false };
 }
-
-// function checkBulletCollision(bullet) {
-//   let hitSomething = false;
-//   let deleteBullet = false;
-//   const testPlayerElements = Object.values(playerElements);
-
-//   testPlayerElements.forEach((player) => {
-//     if (player) {
-//       const bulletBox = bullet.element.getBBox();
-//       const playerBox = player.getBBox();
-//       // console.log("player box", playerBox, "player id", player.id); // Gets ok for single player
-//       // console.log("bullet box", bulletBox);
-
-//       let isHit = isOverlapping(bulletBox, playerBox); // This works
-//       console.log(" Player is Hit", isHit);
-
-//       if (isHit) {
-//         console.log(
-//           "Player.id from collision check",
-//           player,
-//           "other Id ",
-//           playerId
-//         );
-//         if (player.id !== bullet.shooter) {
-//           console.log("Player hit:", player.id, "bullet:", bullet.shooter);
-//           handlePlayerHit(player, bullet); // Pass bullet position to explosion
-//           hitSomething = true;
-//           deleteBullet = true;
-//           return { hitSomething, deleteBullet };
-//         }
-//       }
-//     }
-//   });
-//   return { hitSomething: false, deleteBullet: false };
-// }
 
 function isOverlapping(box1, box2) {
   return !(
@@ -1024,7 +955,7 @@ function isOverlapping(box1, box2) {
     ) // box1 is below box2
   );
 }
-// TODO : update the player score, hp and kill animation.
+
 function handlePlayerHit(player, bullet) {
   if (isSinglePlayer) {
     const explosionX = player.x.baseVal.value;
@@ -1081,18 +1012,15 @@ function handlePlayerHit(player, bullet) {
           tankExplosion.setAttribute("href", "./images/Explosion53.gif");
           tankExplosion.setAttribute("width", "100"); // Adjust size as needed
           tankExplosion.setAttribute("height", "100");
-          // Center explosion on tank
           const tankX = player.x.baseVal.value - 25; // Offset to center
           const tankY = player.y.baseVal.value - 25; // Offset to center
           tankExplosion.setAttribute("x", tankX);
           tankExplosion.setAttribute("y", tankY);
-          // Add explosion to the arena
           document.getElementById("arena").appendChild(tankExplosion);
           setTimeout(() => {
             console.log("Player removed", player);
             player.remove();
             playersAlive--;
-            // TODO handle single player
             delete players[player.id]; // Remove from the players object
 
             console.log("Players Alive Single player Removed", playersAlive);
@@ -1103,31 +1031,13 @@ function handlePlayerHit(player, bullet) {
                 "can not be",
                 player.id
               );
-              // if (playerId != player.id) {
-              //   console.log("need to update score 50", playerName);
-              //   score += 50;
-              //   ws.send(
-              //     JSON.stringify({
-              //       type: "updateScoreboard",
-              //       playerName,
-              //       score,
-              //     })
-              //   );
-              //   console.log(
-              //     "start next round Single player",
-              //     playerId,
-              //     player.id
-              //   );
-              // }
               ws.send(JSON.stringify({ type: "startNextRound" }));
             }
           }, 100);
-          // Remove explosion after 800ms for a more dramatic effect
           setTimeout(() => {
             tankExplosion.remove();
           }, 800);
         } else {
-          // Use normal explosion for non-lethal hits (Bullet impact)
           explosion.setAttribute("href", "./images/Explosion52.gif");
           explosion.setAttribute("width", "52");
           explosion.setAttribute("height", "52");
@@ -1163,11 +1073,9 @@ function handlePlayerHit(player, bullet) {
     );
   }
 
-  // multiplayer path and player
   if (bullet.shooter === playerId) {
     player.dataset.health -= 20;
     player.setAttribute("data-health", player.dataset.health);
-    // Apply glow effect
     player.style.filter = "brightness(2)";
     setTimeout(() => {
       player.style.filter = "none";
@@ -1184,7 +1092,6 @@ function handlePlayerHit(player, bullet) {
       })
     );
     ws.send(JSON.stringify({ type: "updateScoreboard", playerName, score }));
-    // Determine explosion position based on bullet impact
     const explosionX = player.x.baseVal.value;
     const explosionY = player.y.baseVal.value;
     const explosion = document.createElementNS(
@@ -1201,17 +1108,14 @@ function handlePlayerHit(player, bullet) {
       tankExplosion.setAttribute("href", "./images/Explosion53.gif");
       tankExplosion.setAttribute("width", "100"); // Adjust size as needed
       tankExplosion.setAttribute("height", "100");
-      // Center explosion on tank
       const tankX = player.x.baseVal.value - 25; // Offset to center
       const tankY = player.y.baseVal.value - 25; // Offset to center
       tankExplosion.setAttribute("x", tankX);
       tankExplosion.setAttribute("y", tankY);
-      // Add explosion to the arena
       document.getElementById("arena").appendChild(tankExplosion);
       setTimeout(() => {
         player.remove();
-        // TODO handle single player
-        delete players[player.id]; // Remove from the players object
+        delete players[player.id]; 
         playersAlive--;
         if (playersAlive === 1) {
           if (playerId != player.id) {
@@ -1223,19 +1127,16 @@ function handlePlayerHit(player, bullet) {
           }
         }
       }, 100);
-      // Remove explosion after 800ms for a more dramatic effect
       setTimeout(() => {
         tankExplosion.remove();
       }, 800);
     } else {
-      // Use normal explosion for non-lethal hits (Bullet impact)
       explosion.setAttribute("href", "./images/Explosion52.gif");
       explosion.setAttribute("width", "52");
       explosion.setAttribute("height", "52");
       explosion.setAttribute("x", explosionX);
       explosion.setAttribute("y", explosionY);
       bulletExplosion.play();
-      //TODO update the player score for single player
       ws.send(
         JSON.stringify({
           type: "updateScore",
@@ -1245,10 +1146,8 @@ function handlePlayerHit(player, bullet) {
       );
       ws.send(
         JSON.stringify({ type: "updateHp", playerId: player.id, hp: 20 })
-      ); // reduce health by 20
-      // Add explosion to the arena
+      ); 
       document.getElementById("arena").appendChild(explosion);
-      // Remove explosion after 500ms
       setTimeout(() => {
         explosion.remove();
       }, 500);
@@ -1310,7 +1209,6 @@ function updateBullets(deltaTime) {
       `rotate(${angle} ${bullet.x + 5} ${bullet.y + 7})`
     );
 
-    // Remove bullet if out of bounds T
     if (bullet.x < 0 || bullet.x > 1344 || bullet.y < 0 || bullet.y > 768) {
       bullet.element.remove();
       bullets.splice(i, 1);
@@ -1324,7 +1222,6 @@ function handlePauseAction(action) {
     ws.send(JSON.stringify({ type: "timer", status: "resume" }));
   }
   if (action === "restart") {
-    // TODO HANDLE single player for button
     ws.send(
       JSON.stringify({
         type: "startNextRound",

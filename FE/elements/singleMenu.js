@@ -68,7 +68,6 @@ const content = `
 
 `;
 
-//  This is the structure of the data that will be returned by the form
 export class playerForm {
   constructor(
     isPlayer = false,

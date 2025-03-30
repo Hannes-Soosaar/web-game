@@ -1,11 +1,9 @@
-// Enter a value between 0 and 100. returns true at the percentage that isTureProbability was entered.
 export function chance(isTrueProbability) {
   if (isTrueProbability >= 100) return true;
   if (isTrueProbability <= 0) return false;
   return Math.random() * 100 < isTrueProbability;
 }
 
-// Returns a random number between min and max
 export function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
 }

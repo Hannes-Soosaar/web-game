@@ -1,10 +1,7 @@
-// create a map that holds the logic that the NPC will follow until the next move
 import { getRandomTargets } from "../utils/rnd.js";
 import { C } from "../constants.js";
 import { emit } from "../utils/eventSystem.js";
 import {
-  // getPlayerQuadrant,
-  // reactOutOfBounds,
   isColliding,
   isOutOfBoundsX,
   isOutOfBoundsY,
@@ -12,7 +9,6 @@ import {
 import { ActionSequence } from "../models/actions.js";
 let counter = 0;
 const moveSpeed = 2;
-// Default move speed if not set differently
 let moveX = C.MOVE_SPEED;
 let moveY = C.MOVE_SPEED;
 let moveDiag = C.DIAGONAL_MOVE_SPEED;
@@ -25,11 +21,8 @@ let targetAligned = null;
 let playerHasLineOfSight = false;
 let singlePlayers = null;
 
-// const diagonalMoveSpeed = 1.5;
 
-// On startup a random target is selected afterwards first kill the closest target is selected
 export function moveNpc(singlePlayers, deltaTime) {
-  // singlePlayers = getRandomTargets(singlePlayers);
   if (counter === 0) {
     singlePlayers = getRandomTargets(singlePlayers);
     singlePlayers.forEach((player, index) => {
@@ -56,7 +49,6 @@ function movePlayer(player, singlePlayersIn) {
   singlePlayers = singlePlayersIn;
   // console.log("Player before move", player);
   if (player.target === "" || player.target === player.playerId) {
-    // TODO: this does not work with two players.
     singlePlayers = getRandomTargets(singlePlayers);
     console.log("Selecting target for player", player.playerId);
   }
@@ -68,16 +60,13 @@ function movePlayer(player, singlePlayersIn) {
     player.actionSequence.actions.length === 0 ||
     player.actionSequence.actions === null
   ) {
-    // console.log("The Players Next Actions object is empty or null"); // This is a too common error with the current logic.
     setActions(player);
   }
-  // console.log("Player Action Sequence", player.actionSequence.action);
   if (
     player.actionSequence.action === "" ||
     player.actionSequence.action === null ||
     player.actionSequence.action === -1
   ) {
-    // console.log("Player Action Sequence is empty");
     setAction(player); // Default is set ot hunt
   }
 
@@ -86,7 +75,6 @@ function movePlayer(player, singlePlayersIn) {
   let speedCoefficient = 1;
   let difficulty = 1;
   let fireAccuracy = 1;
-  // let fireAngle = 0;
   let fireSpeed = 1;
   let fireAngleAccuracy = 0;
   let target = ""; // why is this an array?
@@ -95,31 +83,26 @@ function movePlayer(player, singlePlayersIn) {
   playerHasLineOfSight = false;
   inRange = false;
 
-  // modifies the default by difficulty
   if (player.difficulty === "1") {
     speedCoefficient = 0.75;
     fireAccuracy = 0.75;
     fireAngleAccuracy = 0;
     fireSpeed = 0.75;
-    // difficulty = 1; this is probably not needed
     minDistance = 150; // Check to see what effect this has
   } else if (player.difficulty === "2") {
     speedCoefficient = 1;
     fireAccuracy = 1;
     fireAngleAccuracy = 0.75;
     fireSpeed = 1;
-    // difficulty = 2; this is probably not needed
     minDistance = 150; // Check to see what effect this has
   } else if (player.difficulty === "3") {
     speedCoefficient = 1.25;
     fireAccuracy = 1;
     fireAngleAccuracy = 1;
     fireSpeed = 1.25;
-    // difficulty = 3; this is probably not needed
     minDistance = 150; // Check to see what effect this has
   }
 
-  // Modifies the  default by difficulty and strategy
   moveX = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveY = C.MOVE_SPEED * speedCoefficient * 0.75;
   moveDiag = C.DIAGONAL_MOVE_SPEED * speedCoefficient * 0.75;
@@ -134,11 +117,8 @@ function movePlayer(player, singlePlayersIn) {
     player.actionSequence.actionDuration -= 1;
     const target = getTarget(player.target, singlePlayers);
     console.log("Target", target);
-    // console.log("Target", target, "For Player", player.name);
-    // stores the direction of the target
     let x = player.x - target.x; // should be marked as dx
     let y = player.y - target.y; // should be marked as dy
-    // console.log("dx and dy", x, y);
 
     let centeredOnX = false;
     let centeredOnY = false;
@@ -283,10 +263,8 @@ function movePlayer(player, singlePlayersIn) {
       hasTargetLock === true
     ) {
       console.log("Firing");
-      //TODO: based on player difficulty make it so that there is a chance to not fire
       emit("shootNpcBullet", player.playerId, player.direction);
       player.actionSequence.fireRate = 0;
-      // setActions(player, "afterShot");
       overrideActions(player);
     }
     // HUNT LOOP END
@@ -313,7 +291,6 @@ function movePlayer(player, singlePlayersIn) {
   }
   player.x = isOutOfBoundsX(player.x);
   player.y = isOutOfBoundsY(player.y);
-  // player = reactOutOfBounds(player);
   playerElement.setAttribute("x", player.x.toString());
   playerElement.setAttribute("y", player.y.toString());
   playerElement.setAttribute(
@@ -327,7 +304,6 @@ function movePlayer(player, singlePlayersIn) {
   return player;
   // MOVE LOOP END
 }
-
 //TARGETING FUNCTIONS
 function getTarget(targetId, singlePlayers) {
   const targetPlayer = singlePlayers.find(
@@ -368,7 +344,6 @@ function selectTarget(npcPlayerId, singlePlayers) {
   return setNPCTarget(closestTargetId, npcPlayerId, singlePlayers); // Returns the updated singlePlayers array
 }
 
-// this can also take in  a player  as long as  myObject.x and myObject.y are valid.
 function getTargetDistance(npcPlayerObject, player) {
   let x = npcPlayerObject.x - player.x;
   let y = npcPlayerObject.y - player.y;
@@ -686,11 +661,9 @@ function reactCollisionObstacle(player) {
 }
 // REVERTED TO THE OLD LOGIC
 function setActions(player) {
-  // console.log("Setting actions for player against", target);
   const reactionType = "";
   let newActions = [];
   const targetQuadrant = getTargetQuadrant(player);
-
   if (
     reactionType === "" ||
     reactionType === null ||
@@ -872,7 +845,6 @@ function overrideActions(player) {
   player.actionSequence.actions = newActions;
 }
 
-// This will set the action once the last action duration has elapsed.
 function setAction(player) {
   if (player.actionSequence.actions.length === 0) {
     setActions(player, "");
@@ -890,21 +862,6 @@ export function restartCounter() {
   counter = 0;
 }
 
-//HELPER FUNCTIONS
-// function getPlayerQuadrant(player) {
-//   if (player.x >= C.ARENA_SIZE_X / 2 && player.y >= C.ARENA_SIZE_Y / 2) {
-//     return 4;
-//   } else if (player.x < C.ARENA_SIZE_X / 2 && player.y > C.ARENA_SIZE_Y / 2) {
-//     return 3;
-//   } else if (player.x <= C.ARENA_SIZE_X / 2 && player.y <= C.ARENA_SIZE_Y / 2) {
-//     return 2;
-//   } else if (player.x > C.ARENA_SIZE_X / 2 && player.y < C.ARENA_SIZE_Y / 2) {
-//     return 1;
-//   } else {
-//     return 0;
-//   }
-// }
-
 function getAlignmentAngleOfTarget(player, target) {
   const tolerance = 5;
   const dx = target.x - player.x;
@@ -919,7 +876,6 @@ function getAlignmentAngleOfTarget(player, target) {
   if (Math.abs(dx + dy) <= tolerance && dx < 0)
     return { rotation: -135, direction: "downleft" };
 
-  // Cardinal
   if (Math.abs(dx) <= tolerance && dy > 0)
     return { rotation: 180, direction: "down" };
   if (Math.abs(dx) <= tolerance && dy < 0)
@@ -1145,19 +1101,3 @@ function getBackwardDirection(player) {
 
   return BACKWARD_DIRECTIONS[player.direction] || null;
 }
-
-// Helper texts for the HTML element
-/**
- * Sets attributes for an SVG element by its ID.
- * @param {string} id - The ID of the element to update.
- * @param {Object} attributes - An object containing the attributes to set.
- * @param {string} [attributes.className] - The class name to set for the element.
- * @param {string} [attributes.href] - The href attribute (e.g., for an image source).
- * @param {number} [attributes.width] - The width of the element.
- * @param {number} [attributes.height] - The height of the element.
- * @param {number} [attributes.x] - needs to be a float
- * @param {number} [attributes.y] - needs to be a float
- * @param {string} [attributes.transform] - The transform attribute (e.g., rotation).
- * @param {number} [attributes.dataHealth] - The health value to set in the data-health attribute.
- * @returns {boolean} - Returns true if the element was found and updated, false otherwise.
- */

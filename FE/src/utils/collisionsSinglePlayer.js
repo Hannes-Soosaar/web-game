@@ -28,10 +28,8 @@ const obstacleHitBoxes = [
 
 // check when moving the NPC ai
 export function isColliding(x, y, width, height) {
-  // console.log("obstacleHitBoxes:", obstacleHitBoxes);
   let counter = 0;
   for (const obstacle of obstacleHitBoxes) {
-    // console.log("counter:", counter);
     counter++;
     if (checkRectCollision(x, y, width, height, obstacle)) {
       return true;
@@ -41,8 +39,6 @@ export function isColliding(x, y, width, height) {
 }
 
 function checkRectCollision(x1, y1, width1, height1, obstacle) {
-  // console.log("checkRectCollision", x1, y1, width1, height1, obstacle);
-  // Determine if the collision is on the X-axis or Y-axis
   const buffer = 0.1;
   const obstacleX = parseFloat(obstacle.x);
   const obstacleY = parseFloat(obstacle.y);
@@ -59,7 +55,6 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
   const objectTop = parseFloat(y1);
   const objectBottom = parseFloat(y1 + height1);
 
-  // Check for intersection
   const isColliding = !(
     objectRight <= obstacleLeft + buffer ||
     objectLeft >= obstacleRight - buffer ||
@@ -67,17 +62,6 @@ function checkRectCollision(x1, y1, width1, height1, obstacle) {
     objectTop >= obstacleBottom - buffer
   );
 
-  // console.log("objectRight:", objectRight);
-  // console.log("obstacleLeft:", obstacleLeft);
-  // console.log("objectLeft:", objectLeft);
-  // console.log("obstacleRight:", obstacleRight);
-  // console.log("objectBottom:", objectBottom);
-  // console.log("obstacleTop:", obstacleTop);
-  // console.log("objectTop:", objectTop);
-  // console.log("obstacleBottom:", obstacleBottom);
-  // const collisionOnX = objectRight > obstacleLeft && objectLeft < obstacleRight;
-  // const collisionOnY = objectBottom > obstacleTop && objectTop < obstacleBottom;
-  // console.log("isColliding Check : ", isColliding);
   return isColliding;
 }
 // Returns player Y coordinate
@@ -89,94 +73,10 @@ export function isOutOfBoundsX(value) {
   return Math.max(0, Math.min(C.ARENA_SIZE_X - C.PLAYER_SIZE_X, value));
 }
 
-// Ideally would add a function to check what the opponents are doing and could be improved by what the player is doing
 
-
-// export function hasLineOfSight(player, target) {
-//   // console.log("Line of sigh player:", player)
-//   // console.log("Line of sight target:", target)
-//   let lineOfSight = true;
-//   let playerX = player.x + C.PLAYER_SIZE_X / 2;
-//   let playerY = player.y + C.PLAYER_SIZE_Y / 2;
-//   let targetX = parseFloat(target.x) + C.PLAYER_SIZE_X / 2;
-//   let targetY = parseFloat(target.y) + C.PLAYER_SIZE_Y / 2;
-
-//   // console.log(
-//   //   "playerX:",
-//   //   playerX,
-//   //   "playerY:",
-//   //   playerY,
-//   //   "targetX:",
-//   //   targetX,
-//   //   "targetY:",
-//   //   targetY
-//   // );
-
-//   for (const obstacle of obstacleHitBoxes) {
-//     // console.log("in the for Each loop :");
-//     const obstacleX = parseFloat(obstacle.x);
-//     const obstacleY = parseFloat(obstacle.y);
-//     const obstacleWidth = parseFloat(obstacle.width);
-//     const obstacleHeight = parseFloat(obstacle.height);
-
-//     const obstacleLeft = obstacleX;
-//     const obstacleRight = obstacleX + obstacleWidth;
-//     const obstacleTop = obstacleY;
-//     const obstacleBottom = obstacleY + obstacleHeight;
-//     if (
-//       lineIntersectsRect(
-//         playerX,
-//         playerY,
-//         targetX,
-//         targetY,
-//         obstacleLeft,
-//         obstacleTop,
-//         obstacleRight,
-//         obstacleBottom
-//       )
-//     ) {
-//       lineOfSight = false;
-//       return lineOfSight;
-//     }
-//   }
-
-//   return lineOfSight;
-// }
-
-// function lineIntersectsRect(x1, y1, x2, y2, left, top, right, bottom) {
-//   return (
-//     lineIntersectsLine(x1, y1, x2, y2, left, top, left, bottom) || // Left edge
-//     lineIntersectsLine(x1, y1, x2, y2, right, top, right, bottom) || // Right edge
-//     lineIntersectsLine(x1, y1, x2, y2, left, top, right, top) || // Top edge
-//     lineIntersectsLine(x1, y1, x2, y2, left, bottom, right, bottom) // Bottom edge
-//   );
-// }
-
-// function lineIntersectsLine(x1, y1, x2, y2, x3, y3, x4, y4) {
-//   // console.log("Inputs to lineIntersectsLine:", {
-//   //   x1,
-//   //   y1,
-//   //   x2,
-//   //   y2,
-//   //   x3,
-//   //   y3,
-//   //   x4,
-//   //   y4,
-//   // });
-//   const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-
-//   console.log("denominator:", den);
-//   if (den === 0) return false;
-//   const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
-//   const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / den;
-//   //  console.log( "return from lines intersecting", t >= 0 && t <= 1 && u >= 0 && u <= 1)
-//   return t >= 0 && t <= 1 && u >= 0 && u <= 1;
-// }
-
-// TODO if time permits use this function to check for line of sight
+// For the next version this should be implemented.
 function isPathBlocked(player, target, obstacles) {
   if (player.x === target.x) {
-    // Vertical alignment: check for obstacles between Y positions
     return obstacles.some(
       (obstacle) =>
         isBetween(player.y, target.y, obstacle.y) &&
@@ -185,7 +85,6 @@ function isPathBlocked(player, target, obstacles) {
   }
 
   if (player.y === target.y) {
-    // Horizontal alignment: check for obstacles between X positions
     return obstacles.some(
       (obstacle) =>
         isBetween(player.x, target.x, obstacle.x) &&
@@ -193,7 +92,7 @@ function isPathBlocked(player, target, obstacles) {
     );
   }
 
-  return false; // Not aligned, so no direct blocking
+  return false;
 }
 
 function isBetween(a, b, c) {

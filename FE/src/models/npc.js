@@ -30,7 +30,7 @@ export class NPC {
     target = "",
     actionSequence = null 
   ) {
-    this.playerId = playerId; // named playerId instead of npcId to use the multiplayer structures where possible.
+    this.playerId = playerId;
     this.name = name;
     this.x = x;
     this.y = y;

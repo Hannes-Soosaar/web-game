@@ -1,5 +1,3 @@
-// NOT USED IN THIS VERSION
-
 export let isModeSelected = false; //
 export let isMultiplayer = true; //
 let content = "";

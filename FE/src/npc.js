@@ -95,7 +95,6 @@ export function setSinglePlayerPlayerId(singlePlayers, playerIdList) {
   console.log("Single player after values set", singlePlayers);
   return singlePlayers;
 }
-//TODO update to the latest version with the correct amount of fields.
 export function resetSinglePlayers(singlePlayers) {
   singlePlayers.forEach((player) => {
     player.x = 0;
@@ -104,9 +103,7 @@ export function resetSinglePlayers(singlePlayers) {
     player.rotation = 0;
     player.score = 0;
     player.target = "";
-    // player.actionSequence = [];
   });
-  console.log("Single player after reste", singlePlayers);
   return singlePlayers;
 }
 
@@ -137,12 +134,3 @@ export function resetSinglePlayerPositions(singlePlayers) {
   console.log("Single player", singlePlayers);
   return singlePlayers;
 }
-
-// export function setUniqueActionSequence(player) {
-//   player.actionSequence = [
-//     { name: "fireRate", value: 100 },
-//     { name: "action", value: -1 },
-//     { name: "actionDuration", value: 15 },
-//     { name: "actions", value: ["a", "w", "d", "s"] },
-//   ].map((item) => ({ ...item })); // Clone each object to ensure uniqueness
-// }

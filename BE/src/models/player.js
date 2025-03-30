@@ -1,5 +1,3 @@
-// player data that needs to be set. 
-
 class Player  {
  /**
    * Create a player.

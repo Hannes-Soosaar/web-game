@@ -21,7 +21,7 @@ function getTimeNow() {
 
 function pauseTimer() {
   pauseStartTime = getTimeNow();
-  elapseTime += pauseStartTime - startTime; // add the time that was paused to the elapse time.
+  elapseTime += pauseStartTime - startTime; 
   startTime = 0;
 }
 
@@ -31,7 +31,6 @@ function resumeTimer() {
   pauseStartTime = 0;
 }
 
-// restarts the timer sets start to now erases all values
 function resetTimer() {
   startTime = getTimeNow();
   elapseTime = 0;
@@ -61,7 +60,7 @@ function getElapseTime(isPaused) {
   }
   if (timerRunning) {
     let timeInSeconds = getSeconds(elapseTime + (getTimeNow() - startTime));
-    return timeInSeconds; // stores the time that has passed since the last call to elapseTime
+    return timeInSeconds; 
   } else {
     return -1;
   }

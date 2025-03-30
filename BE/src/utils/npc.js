@@ -1,1 +1,0 @@
-// logic for the npc can go here
